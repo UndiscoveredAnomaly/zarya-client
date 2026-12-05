@@ -87,7 +87,6 @@ public class ZaryaClient {
             ShockwaveTriggers.reset();
             StartupEffects.reset();
             CollapseEffects.reset();
-            EndingEffects.reset();
             ScreenShakes.reset();
         }
 
