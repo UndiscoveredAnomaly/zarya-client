@@ -67,6 +67,7 @@
   "block.zarya.breaker_sd_core": "Breaker SD Core",
   "block.zarya.breaker_wu_core": "Breaker WU Core",
   "block.zarya.breaker_wd_core": "Breaker WD Core",
+  "block.zarya.qpu_faceplate": "QPU Faceplate",
   "block.zarya.qpu_mount_1": "QPU Mount 1",
   "block.zarya.qpu_mount_2": "QPU Mount 2",
   "block.zarya.qpu_mount_3": "QPU Mount 3",

@@ -32,6 +32,7 @@ import dev.mirny.zarya.block.MiniMonitorBlock;
 import dev.mirny.zarya.block.MiniMonitorVariant;
 import dev.mirny.zarya.block.MonitorBE;
 import dev.mirny.zarya.block.MrsaBE;
+import dev.mirny.zarya.block.QpuFaceplateBlock;
 import dev.mirny.zarya.block.QpuMountBE;
 import dev.mirny.zarya.block.QpuMountBlock;
 import dev.mirny.zarya.block.MrsaBlock;
@@ -70,6 +71,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -231,6 +233,9 @@ public class ZaryaMod {
             QPU_MOUNT_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
         }
     }
+
+    public static final DeferredBlock<QpuFaceplateBlock> QPU_FACEPLATE = BLOCKS.registerBlock("qpu_faceplate", QpuFaceplateBlock::new,
+            BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable().instabreak().pushReaction(PushReaction.DESTROY));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QpuMountBE>> QPU_MOUNT_BE =
             BLOCK_ENTITIES.register("qpu_mount", () -> BlockEntityType.Builder.of(QpuMountBE::new,

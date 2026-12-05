@@ -51,4 +51,17 @@ public final class QpuFaceplate {
         double lz = x * Math.sin(a) + z * Math.cos(a);
         return new double[]{lx * 16 + 8, y * 16 + 8, lz * 16 + 8};
     }
+
+    public static int[][] ringOffsets(int stepX, int stepZ) {
+        boolean alongZ = stepZ != 0;
+        int[][] out = new int[8][];
+        int n = 0;
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                if (a == 0 && b == 0) continue;
+                out[n++] = new int[]{stepX + (alongZ ? a : 0), b, stepZ + (alongZ ? 0 : a)};
+            }
+        }
+        return out;
+    }
 }

@@ -72,8 +72,17 @@ public class QpuMountBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide && !oldState.is(this)) QpuFaceplateBlock.ensure(level, pos, state.getValue(FACING));
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock())) ServerLogic.get().qpuRemoved(level, pos, state);
+        if (!state.is(newState.getBlock())) {
+            ServerLogic.get().qpuRemoved(level, pos, state);
+            if (!level.isClientSide) QpuFaceplateBlock.clear(level, pos, state.getValue(FACING));
+        }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 

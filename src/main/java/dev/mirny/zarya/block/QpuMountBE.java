@@ -41,6 +41,7 @@ public class QpuMountBE extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, QpuMountBE be) {
+        if (level.getGameTime() % 40 == 0) QpuFaceplateBlock.ensure(level, pos, state.getValue(QpuMountBlock.FACING));
         ServerLogic.get().qpuTick(level, pos, state, be);
     }
 
