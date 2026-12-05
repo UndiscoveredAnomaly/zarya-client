@@ -1,0 +1,157 @@
+{
+    "vertex": "zarya:glow_quad",
+    "fragment": "zarya:beacon_light",
+    "attributes": [
+        "Position",
+        "UV0"
+    ],
+    "samplers": [
+        {
+            "name": "Sampler0"
+        },
+        {
+            "name": "Sampler1"
+        },
+        {
+            "name": "Sampler2"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Beacons",
+            "type": "float",
+            "count": 192,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Count",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Proj",
+            "type": "float",
+            "count": 4,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "Proj2",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "Right",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "Up",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "Back",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "CamFrac",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "PixelAngle",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.001
+            ]
+        },
+        {
+            "name": "BeamK",
+            "type": "float",
+            "count": 1,
+            "values": [
+                10.0
+            ]
+        },
+        {
+            "name": "SpreadTan",
+            "type": "float",
+            "count": 1,
+            "values": [
+                2.0
+            ]
+        },
+        {
+            "name": "Ambient",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.08
+            ]
+        },
+        {
+            "name": "Floor",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.6
+            ]
+        },
+        {
+            "name": "Compose",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "Peak",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.7
+            ]
+        },
+        {
+            "name": "Gain",
+            "type": "float",
+            "count": 1,
+            "values": [
+                6.0
+            ]
+        },
+        {
+            "name": "Debug",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        }
+    ]
+}

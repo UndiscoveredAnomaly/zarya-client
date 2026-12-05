@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "zarya:block/signal_meltdown_4_off"
+    },
+    "powered=true": {
+      "model": "zarya:block/signal_meltdown_4_on"
+    }
+  }
+}

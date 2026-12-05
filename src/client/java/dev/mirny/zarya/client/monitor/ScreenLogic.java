@@ -1,0 +1,104 @@
+package dev.mirny.zarya.client.monitor;
+
+import dev.mirny.zarya.common.Meltdown;
+import dev.mirny.zarya.common.Mode;
+import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.EvacScript;
+import dev.mirny.zarya.common.Snapshot;
+import java.util.Locale;
+
+public final class ScreenLogic {
+    public enum ChamberState {
+        SAFE_TO_ENTER, SUIT_REQUIRED, DO_NOT_ENTER
+    }
+
+    public enum EvacStage {
+        CLOSED, INBOUND, ARRIVING, BOARDING, DOORS_CLOSING, DEPARTED
+    }
+
+    public record Weather(double tempC, double windMs, int windDir, double visibilityKm, double dose) {
+        private static final String[] COMPASS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+
+        public String windDirName() {
+            return COMPASS[Math.floorMod(windDir, COMPASS.length)];
+        }
+    }
+
+    private ScreenLogic() {
+    }
+
+    public static boolean lockdown(Snapshot s, double p4Age) {
+        return s.meltdown() == Meltdown.P4.ordinal() && p4Age >= ReactorConstants.P4_LOCKDOWN_AT;
+    }
+
+    public static ChamberState chamberState(Snapshot s) {
+        if (s.meltdown() >= Meltdown.P2.ordinal()) return ChamberState.DO_NOT_ENTER;
+        if (s.mode() == Mode.OFFLINE.ordinal()) return ChamberState.SAFE_TO_ENTER;
+        return ChamberState.SUIT_REQUIRED;
+    }
+
+    public static EvacStage evacStage(double evacAge) {
+        if (evacAge < 0) return EvacStage.CLOSED;
+        if (evacAge < EvacScript.ARRIVE_AT) return EvacStage.INBOUND;
+        if (evacAge < EvacScript.DOORS_OPEN_AT) return EvacStage.ARRIVING;
+        if (evacAge < EvacScript.DOORS_CLOSE_AT) return EvacStage.BOARDING;
+        if (evacAge < EvacScript.DEPART_AT) return EvacStage.DOORS_CLOSING;
+        return EvacStage.DEPARTED;
+    }
+
+    public static double evacSecondsToNext(double evacAge) {
+        return switch (evacStage(evacAge)) {
+            case INBOUND -> EvacScript.ARRIVE_AT - evacAge;
+            case ARRIVING -> EvacScript.DOORS_OPEN_AT - evacAge;
+            case BOARDING -> EvacScript.DOORS_CLOSE_AT - evacAge;
+            case DOORS_CLOSING -> EvacScript.DEPART_AT - evacAge;
+            case CLOSED, DEPARTED -> 0;
+        };
+    }
+
+    public static String evacHeadline(EvacStage stage) {
+        return switch (stage) {
+            case CLOSED -> "EVACUATION CLOSED";
+            case INBOUND -> "EVACUATION AUTHORIZED";
+            case ARRIVING -> "TRAIN ARRIVING";
+            case BOARDING -> "BOARD THE TRAIN NOW";
+            case DOORS_CLOSING -> "DOORS CLOSING";
+            case DEPARTED -> "TRAIN DEPARTED";
+        };
+    }
+
+    public static String evacDetail(EvacStage stage) {
+        return switch (stage) {
+            case CLOSED -> "NON-ESSENTIAL PERSONNEL REMAIN AT STATIONS";
+            case INBOUND -> "PROCEED TO THE PLATFORM";
+            case ARRIVING -> "STAND CLEAR OF THE PLATFORM EDGE";
+            case BOARDING -> "NON-ESSENTIAL PERSONNEL ONLY";
+            case DOORS_CLOSING -> "STAND BACK FROM THE DOORS";
+            case DEPARTED -> "REMAINING PERSONNEL REPORT TO SHELTER";
+        };
+    }
+
+    public static Weather weather(float time) {
+        double temp = -18 + 6 * Math.sin(time / 900.0) + 2 * Math.sin(time / 137.0 + 0.7);
+        double wind = clamp(9 + 6 * Math.sin(time / 420.0 + 1.3) + 2 * Math.sin(time / 97.0), 0.4, 32);
+        double bearing = 0.5 + 0.5 * Math.sin(time / 730.0 + 0.4);
+        int dir = (int) Math.floor(bearing * 8) % 8;
+        double visibility = clamp(6 + 5 * Math.sin(time / 600.0 + 2), 0.4, 20);
+        double dose = clamp(0.12 + 0.04 * Math.sin(time / 700.0), 0.04, 0.24);
+        return new Weather(temp, wind, dir, visibility, dose);
+    }
+
+    public static int noticeIndex(float time, int count) {
+        if (count <= 0) return 0;
+        return (int) Math.floor(Math.max(0, time) / 13) % count;
+    }
+
+    public static String clock(float time) {
+        long seconds = (long) Math.max(0, time);
+        return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600 % 24, seconds / 60 % 60, seconds % 60);
+    }
+
+    public static double clamp(double v, double lo, double hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
+}

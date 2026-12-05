@@ -1,0 +1,20 @@
+Project ZARYA client
+Copyright (c) 2026 UndiscoveredAnomaly. All rights reserved.
+
+BY DOWNLOADING "PROJECT ZARYA", YOU AGREE TO THESE TERMS:
+
+You may download an unmodified copy of Project ZARYA (the "Mod") from GitHub or any official release authorized by UndiscoveredAnomaly (the "Licensor") and install and run it on your own devices, for the sole purpose of playing on servers explicitly authorized by the Licensor, and nowhere else.
+
+No other use is permitted. In particular, you may not:
+- Use the Mod in singleplayer, or on any other server;
+- Redistribute, re-upload, share, sell, or include it in a modpack;
+- Modify it or create derivative works from it;
+- Decompile, disassemble, or reverse engineer it, or reuse any of its code or assets, except where the law allows this regardless.
+
+You may download an authorized copy of the source code from the Licensor's GitHub to review the code for transparency and security. All other uses are prohibited, including but not limited to republication, modification, redistribution, and reuse. You may also build the .jar from the source code itself, solely to verify that it matches the official release; you may not run the result on any server or share the result.
+
+The music and sound effects in this project belong to their respective owners. These permissions give you no rights to them.
+
+These permissions end automatically if you break these terms, or if the Licensor revokes them; upon the end of your license, you must remove all copies of the Mod.
+
+THE JAR AND THE SOURCE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE JAR OR THE SOURCE OR THEIR USE.

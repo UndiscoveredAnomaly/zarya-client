@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "zarya:block/signal_outcome_kaboom_off"
+    },
+    "powered=true": {
+      "model": "zarya:block/signal_outcome_kaboom_on"
+    }
+  }
+}

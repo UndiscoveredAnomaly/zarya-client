@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "zarya:block/signal_alert_gold_off"
+    },
+    "powered=true": {
+      "model": "zarya:block/signal_alert_gold_on"
+    }
+  }
+}

@@ -1,0 +1,294 @@
+{
+  "music.phase1": {
+    "sounds": [
+      {
+        "name": "zarya:phase1",
+        "stream": true
+      }
+    ]
+  },
+  "music.phase2": {
+    "sounds": [
+      {
+        "name": "zarya:phase2",
+        "stream": true
+      }
+    ]
+  },
+  "music.phase3": {
+    "sounds": [
+      {
+        "name": "zarya:phase3",
+        "stream": true
+      }
+    ]
+  },
+  "music.phase4": {
+    "sounds": [
+      {
+        "name": "zarya:phase4",
+        "stream": true
+      }
+    ]
+  },
+  "music.reactor_purge": {
+    "sounds": [
+      {
+        "name": "zarya:reactor_purge",
+        "stream": true
+      }
+    ]
+  },
+  "music.startup": {
+    "sounds": [
+      {
+        "name": "zarya:startup_music",
+        "stream": true
+      }
+    ]
+  },
+  "music.mrsa_instability_1": {
+    "sounds": [
+      {
+        "name": "zarya:mrsa_instability_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.mrsa_instability_2": {
+    "sounds": [
+      {
+        "name": "zarya:mrsa_instability_2",
+        "stream": true
+      }
+    ]
+  },
+  "sfx.notice": {
+    "sounds": [
+      "zarya:notice"
+    ]
+  },
+  "sfx.notice_important": {
+    "sounds": [
+      "zarya:notice_b"
+    ]
+  },
+  "sfx.caution": {
+    "sounds": [
+      "zarya:caution"
+    ]
+  },
+  "sfx.warning": {
+    "sounds": [
+      "zarya:warning"
+    ]
+  },
+  "sfx.danger": {
+    "sounds": [
+      "zarya:danger"
+    ]
+  },
+  "sfx.critical": {
+    "sounds": [
+      "zarya:critical"
+    ]
+  },
+  "sfx.click_error": {
+    "sounds": [
+      "zarya:click_error"
+    ]
+  },
+  "sfx.startup": {
+    "sounds": [
+      "zarya:startup"
+    ]
+  },
+  "sfx.terminal_boot": {
+    "sounds": [
+      "zarya:terminal_boot"
+    ]
+  },
+  "sfx.alarm_ams": {
+    "sounds": [
+      "zarya:alarm_ams"
+    ]
+  },
+  "sfx.alarm_bass": {
+    "sounds": [
+      "zarya:alarm_bass"
+    ]
+  },
+  "sfx.alarm_md": {
+    "sounds": [
+      "zarya:alarm_md"
+    ]
+  },
+  "sfx.blare": {
+    "sounds": [
+      "zarya:blare"
+    ]
+  },
+  "sfx.alarm_roblox": {
+    "sounds": [
+      "zarya:alarm_roblox"
+    ]
+  },
+  "sfx.alarm_damaged": {
+    "sounds": [
+      "zarya:alarm_damaged"
+    ]
+  },
+  "sfx.vent_pump_loop": {
+    "sounds": [
+      "zarya:vent_pump_loop"
+    ]
+  },
+  "sfx.reactor_loop": {
+    "sounds": [
+      {
+        "name": "zarya:reactor_loop",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "sfx.scaffolding_moan": {
+    "sounds": [
+      "zarya:scaffolding_moan"
+    ]
+  },
+  "sfx.creak": {
+    "sounds": [
+      {
+        "name": "zarya:creak_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "zarya:creak_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "sfx.powersurge_alarm": {
+    "sounds": [
+      "zarya:powersurge_alarm"
+    ]
+  },
+  "sfx.meltdown_alarm": {
+    "sounds": [
+      "zarya:meltdown_alarm"
+    ]
+  },
+  "sfx.alarm_startup": {
+    "sounds": [
+      "zarya:alarm_startup"
+    ]
+  },
+  "sfx.alarm_container": {
+    "sounds": [
+      "zarya:alarm_container"
+    ]
+  },
+  "sfx.alarm_reactor": {
+    "sounds": [
+      "zarya:alarm_reactor"
+    ]
+  },
+  "sfx.ear_ringing": {
+    "sounds": [
+      "zarya:ear_ringing"
+    ]
+  },
+  "sfx.core_shockwave": {
+    "sounds": [
+      "zarya:core_shockwave"
+    ]
+  },
+  "sfx.cbl_shockwave": {
+    "sounds": [
+      "zarya:cbl_shockwave"
+    ]
+  },
+  "sfx.breaker_button": {
+    "sounds": [
+      "zarya:breaker_button"
+    ]
+  },
+  "sfx.breaker_completed": {
+    "sounds": [
+      "zarya:breaker_completed"
+    ]
+  },
+  "sfx.hydraulic_lift": {
+    "sounds": [
+      {
+        "name": "zarya:hydraulic_lift",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "music.phase2_failed": {
+    "sounds": [
+      {
+        "name": "zarya:phase2_failed",
+        "stream": true
+      }
+    ]
+  },
+  "music.shutdown_build": {
+    "sounds": [
+      {
+        "name": "zarya:shutdown_build",
+        "stream": true
+      }
+    ]
+  },
+  "music.shutdown_release": {
+    "sounds": [
+      {
+        "name": "zarya:shutdown_release",
+        "stream": true
+      }
+    ]
+  },
+  "music.shutdown_outro": {
+    "sounds": [
+      {
+        "name": "zarya:shutdown_outro",
+        "stream": true
+      }
+    ]
+  },
+  "sfx.ambience_server_room": {
+    "sounds": [
+      "zarya:ambience_server_room"
+    ]
+  },
+  "sfx.ambience_maintenance": {
+    "sounds": [
+      "zarya:ambience_maintenance"
+    ]
+  },
+  "sfx.ambience_engineering": {
+    "sounds": [
+      {
+        "name": "zarya:ambience_engineering",
+        "stream": true
+      }
+    ]
+  },
+  "sfx.power_failure": {
+    "sounds": [
+      "zarya:power_failure"
+    ]
+  },
+  "sfx.power_restored": {
+    "sounds": [
+      "zarya:power_restored"
+    ]
+  },
+  "sfx.gas_can_pour": {
+    "sounds": [
+      "zarya:gas_can_pour"
+    ]
+  }
+}

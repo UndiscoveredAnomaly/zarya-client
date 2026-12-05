@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.mirny.zarya.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "OptionsSubScreenAccessor",
+    "SoundOptionsScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

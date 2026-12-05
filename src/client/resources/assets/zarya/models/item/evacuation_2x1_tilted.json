@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya:item/evacuation_2x1_tilted"
+  }
+}

@@ -1,0 +1,84 @@
+vent_1_switch	slider	2.200	3.800	8.000	12.200	2	0	11.200	-2.200
+vent_2_switch	slider	11.600	13.200	8.000	12.200	2	0	11.200	-2.200
+vent_3_switch	slider	21.000	22.600	8.000	12.200	2	1	11.200	-2.200
+vent_4_switch	slider	2.200	3.800	2.000	6.200	2	0	5.200	-2.200
+vent_5_switch	slider	11.600	13.200	2.000	6.200	2	1	5.200	-2.200
+vent_6_switch	slider	21.000	22.600	2.000	6.200	2	1	5.200	-2.200
+pump_1_lever	slider	31.050	32.950	4.400	12.400	5	1	11.200	-5.600
+pump_1_on_key	button	34.405	35.595	11.005	12.195	1	0	0	0
+pump_1_off_key	button	34.405	35.595	9.005	10.195	1	0	0	0
+pump_2_lever	slider	36.650	38.550	4.400	12.400	5	0	11.200	-5.600
+pump_2_on_key	button	40.005	41.195	11.005	12.195	1	0	0	0
+pump_2_off_key	button	40.005	41.195	9.005	10.195	1	0	0	0
+pump_3_lever	slider	42.250	44.150	4.400	12.400	5	2	11.200	-5.600
+pump_3_on_key	button	45.605	46.795	11.005	12.195	1	0	0	0
+pump_3_off_key	button	45.605	46.795	9.005	10.195	1	0	0	0
+vent_1_speed_0	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_1_speed_1	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_1_speed_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_1_speed_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_1_speed_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_1_speed_5	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_1_active	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_1_changing	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_2_speed_0	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_2_speed_1	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_2_speed_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_2_speed_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_2_speed_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_2_speed_5	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_2_active	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_2_changing	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_3_speed_0	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_3_speed_1	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_3_speed_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_3_speed_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_3_speed_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_3_speed_5	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_3_active	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_3_changing	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_4_speed_0	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_4_speed_1	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_4_speed_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_4_speed_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_4_speed_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_4_speed_5	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_4_active	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_4_changing	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_5_speed_0	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_5_speed_1	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_5_speed_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_5_speed_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_5_speed_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_5_speed_5	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_5_active	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_5_changing	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_6_speed_0	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_6_speed_1	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_6_speed_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_6_speed_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_6_speed_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+vent_6_speed_5	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_6_active	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+vent_6_changing	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+coolant_pump_1_on	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_1_off	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+coolant_pump_1_flow_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_1_flow_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_1_flow_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_1_flow_3	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_1_flow_4	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_2_on	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_2_off	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+coolant_pump_2_flow_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_2_flow_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_2_flow_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_2_flow_3	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_2_flow_4	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_3_on	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_3_off	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+coolant_pump_3_flow_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_3_flow_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_3_flow_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_3_flow_3	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+coolant_pump_3_flow_4	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333

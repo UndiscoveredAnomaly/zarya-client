@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "zarya:block/signal_alert_orange_off"
+  }
+}

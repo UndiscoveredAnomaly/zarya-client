@@ -1,0 +1,62 @@
+package dev.mirny.zarya.common;
+
+import dev.mirny.zarya.block.MassCoilBE;
+import dev.mirny.zarya.block.MrsaExhaustBE;
+import dev.mirny.zarya.block.RackBE;
+import dev.mirny.zarya.zone.ZoneMap;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+public interface ClientLogic {
+    String IMPLEMENTATION = "dev.mirny.zarya.client.ClientLogicImpl";
+
+    ClientLogic NONE = new ClientLogic() {
+    };
+
+    static ClientLogic get() {
+        return Holder.LOGIC;
+    }
+
+    final class Holder {
+        static final ClientLogic LOGIC = load();
+
+        private Holder() {
+        }
+
+        private static ClientLogic load() {
+            try {
+                return (ClientLogic) Class.forName(IMPLEMENTATION).getDeclaredConstructor().newInstance();
+            } catch (ClassNotFoundException e) {
+                return NONE;
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("The client logic is present but cannot be created", e);
+            }
+        }
+    }
+
+    default void pull(double x, double y, double z, double limit) {
+    }
+
+    default void shockwave() {
+    }
+
+    default void zones(List<ZoneMap.Entry> entries) {
+    }
+
+    default void zoneBorders(String filter) {
+    }
+
+    default void zoneSelection(String dimension, BlockPos a, BlockPos b) {
+    }
+
+    default void rackTick(Level level, BlockPos pos, BlockState state, RackBE be) {
+    }
+
+    default void massCoilTick(Level level, BlockPos pos, BlockState state, MassCoilBE be) {
+    }
+
+    default void mrsaExhaustTick(Level level, BlockPos pos, BlockState state, MrsaExhaustBE be) {
+    }
+}

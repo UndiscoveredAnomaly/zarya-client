@@ -1,0 +1,467 @@
+package dev.mirny.zarya;
+
+import dev.mirny.zarya.block.BreakerCoreBE;
+import dev.mirny.zarya.block.GeneratorBlock;
+import dev.mirny.zarya.block.SwitchgearBE;
+import dev.mirny.zarya.block.SwitchgearBlock;
+import dev.mirny.zarya.block.SwitchgearKind;
+import dev.mirny.zarya.block.BreakerCoreBlock;
+import dev.mirny.zarya.block.AlertBeaconBE;
+import dev.mirny.zarya.block.AlertBeaconBlock;
+import dev.mirny.zarya.block.AlertBeaconOffsetBlock;
+import dev.mirny.zarya.block.CblEmitterBE;
+import dev.mirny.zarya.block.CblEmitterBlock;
+import dev.mirny.zarya.block.CblExhaustBlock;
+import dev.mirny.zarya.block.CblFuelCellBE;
+import dev.mirny.zarya.block.CblFuelCellBlock;
+import dev.mirny.zarya.block.ConsoleBE;
+import dev.mirny.zarya.block.ConsoleBlock;
+import dev.mirny.zarya.block.CoolantReservoirBE;
+import dev.mirny.zarya.block.CoolantReservoirBlock;
+import dev.mirny.zarya.block.UnderfloorCoolantReservoirBlock;
+import dev.mirny.zarya.block.CoreBE;
+import dev.mirny.zarya.block.CoreBlock;
+import dev.mirny.zarya.block.DatumDisplayBE;
+import dev.mirny.zarya.block.DatumDisplayBlock;
+import dev.mirny.zarya.block.DatumDisplayVariant;
+import dev.mirny.zarya.block.RackBE;
+import dev.mirny.zarya.block.RackBlock;
+import dev.mirny.zarya.block.RackKind;
+import dev.mirny.zarya.block.MiniMonitorBE;
+import dev.mirny.zarya.block.MiniMonitorBlock;
+import dev.mirny.zarya.block.MiniMonitorVariant;
+import dev.mirny.zarya.block.MonitorBE;
+import dev.mirny.zarya.block.MrsaBE;
+import dev.mirny.zarya.block.MrsaBlock;
+import dev.mirny.zarya.block.MassCoilBE;
+import dev.mirny.zarya.block.MassCoilBlock;
+import dev.mirny.zarya.block.MrsaExhaustBE;
+import dev.mirny.zarya.block.MrsaExhaustBlock;
+import dev.mirny.zarya.block.MonitorBlock;
+import dev.mirny.zarya.block.MonitorKind;
+import dev.mirny.zarya.block.HydraulicLiftBE;
+import dev.mirny.zarya.block.HydraulicLiftBlock;
+import dev.mirny.zarya.block.SignalBE;
+import dev.mirny.zarya.block.SignalBlock;
+import dev.mirny.zarya.block.SignalKind;
+import dev.mirny.zarya.block.StatusScreenBE;
+import dev.mirny.zarya.block.StatusScreenBlock;
+import dev.mirny.zarya.block.ValveBE;
+import dev.mirny.zarya.block.ValveBlock;
+import dev.mirny.zarya.block.ValveKind;
+import dev.mirny.zarya.common.CellType;
+import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.panel.PanelDef;
+import dev.mirny.zarya.panel.PanelDefs;
+import dev.mirny.zarya.net.SnapshotPayload;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod(ZaryaMod.ID)
+public class ZaryaMod {
+    public static final String ID = "zarya";
+
+    public static String version() {
+        return ModList.get().getModContainerById(ID).orElseThrow().getModInfo().getVersion().toString();
+    }
+
+    public static final double SCREEN_MARGIN = 0.0625;
+
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+
+    private static BlockBehaviour.Properties plate() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).noOcclusion();
+    }
+
+    public static final List<DeferredBlock<ConsoleBlock>> CONSOLES = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> CONSOLE_ITEMS = new ArrayList<>();
+
+    static {
+        for (PanelDef def : PanelDefs.ALL) {
+            DeferredBlock<ConsoleBlock> block =
+                    BLOCKS.registerBlock(def.blockId(), props -> new ConsoleBlock(props, def), plate());
+            CONSOLES.add(block);
+            CONSOLE_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final List<DeferredBlock<RackBlock>> RACKS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> RACK_ITEMS = new ArrayList<>();
+
+    static {
+        for (RackKind kind : RackKind.values()) {
+            DeferredBlock<RackBlock> block = BLOCKS.registerBlock(kind.blockId(), props -> new RackBlock(props, kind), plate());
+            RACKS.add(block);
+            RACK_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RackBE>> RACK_BE =
+            BLOCK_ENTITIES.register("rack", () -> BlockEntityType.Builder.of(RackBE::new,
+                    RACKS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final List<DeferredBlock<ValveBlock>> VALVES = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> VALVE_ITEMS = new ArrayList<>();
+
+    static {
+        for (ValveKind kind : ValveKind.values()) {
+            DeferredBlock<ValveBlock> block = BLOCKS.registerBlock(kind.blockId(), props -> new ValveBlock(props, kind), plate());
+            VALVES.add(block);
+            VALVE_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ValveBE>> VALVE_BE =
+            BLOCK_ENTITIES.register("valve", () -> BlockEntityType.Builder.of(ValveBE::new,
+                    VALVES.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredBlock<CoreBlock> REACTOR_CORE =
+            BLOCKS.registerBlock("reactor_core", CoreBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .strength(3.0F).noOcclusion().noCollission());
+    public static final DeferredItem<BlockItem> REACTOR_CORE_ITEM = ITEMS.registerSimpleBlockItem(REACTOR_CORE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoreBE>> REACTOR_CORE_BE =
+            BLOCK_ENTITIES.register("reactor_core", () -> BlockEntityType.Builder.of(CoreBE::new, REACTOR_CORE.get()).build(null));
+
+    public static final List<DeferredBlock<MonitorBlock>> MONITORS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> MONITOR_ITEMS = new ArrayList<>();
+
+    static {
+        for (MonitorKind kind : MonitorKind.values()) {
+            DeferredBlock<MonitorBlock> block =
+                    BLOCKS.registerBlock(kind.blockId(), props -> new MonitorBlock(props, kind), plate());
+            MONITORS.add(block);
+            MONITOR_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MonitorBE>> MONITOR_BE =
+            BLOCK_ENTITIES.register("monitor", () -> BlockEntityType.Builder.of(MonitorBE::new,
+                    MONITORS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final List<DeferredBlock<MiniMonitorBlock>> MINI_MONITORS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> MINI_MONITOR_ITEMS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> MINI_SCREEN_ITEMS = new ArrayList<>();
+
+    static {
+        for (MiniMonitorVariant variant : MiniMonitorVariant.values()) {
+            DeferredBlock<MiniMonitorBlock> block =
+                    BLOCKS.registerBlock(variant.blockId(), props -> new MiniMonitorBlock(props, variant), plate());
+            MINI_MONITORS.add(block);
+            DeferredItem<BlockItem> item = ITEMS.registerSimpleBlockItem(block);
+            if (variant.content().dressing()) MINI_SCREEN_ITEMS.add(item);
+            else MINI_MONITOR_ITEMS.add(item);
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MiniMonitorBE>> MINI_MONITOR_BE =
+            BLOCK_ENTITIES.register("mini_monitor", () -> BlockEntityType.Builder.of(MiniMonitorBE::new,
+                    MINI_MONITORS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final List<DeferredBlock<DatumDisplayBlock>> DATUM_DISPLAYS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> DATUM_DISPLAY_ITEMS = new ArrayList<>();
+
+    static {
+        for (DatumDisplayVariant variant : DatumDisplayVariant.values()) {
+            DeferredBlock<DatumDisplayBlock> block =
+                    BLOCKS.registerBlock(variant.blockId(), props -> new DatumDisplayBlock(props, variant), plate());
+            DATUM_DISPLAYS.add(block);
+            DATUM_DISPLAY_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DatumDisplayBE>> DATUM_DISPLAY_BE =
+            BLOCK_ENTITIES.register("datum_display", () -> BlockEntityType.Builder.of(DatumDisplayBE::new,
+                    DATUM_DISPLAYS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final String[] MRSA_IDS = {"mrsa_north", "mrsa_east", "mrsa_south", "mrsa_west"};
+    public static final List<DeferredBlock<MrsaBlock>> MRSA_ARRAYS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> MRSA_ITEMS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < MRSA_IDS.length; i++) {
+            int index = i;
+            DeferredBlock<MrsaBlock> block = BLOCKS.registerBlock(MRSA_IDS[i], props -> new MrsaBlock(props, index), plate());
+            MRSA_ARRAYS.add(block);
+            MRSA_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MrsaBE>> MRSA_BE =
+            BLOCK_ENTITIES.register("mrsa", () -> BlockEntityType.Builder.of(MrsaBE::new,
+                    MRSA_ARRAYS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredBlock<MrsaExhaustBlock> MRSA_EXHAUST =
+            BLOCKS.registerBlock("mrsa_exhaust", props -> new MrsaExhaustBlock(props, false), plate());
+    public static final DeferredItem<BlockItem> MRSA_EXHAUST_ITEM = ITEMS.registerSimpleBlockItem(MRSA_EXHAUST);
+    public static final DeferredBlock<MrsaExhaustBlock> MRSA_EXHAUST_FULL =
+            BLOCKS.registerBlock("mrsa_exhaust_block", props -> new MrsaExhaustBlock(props, true), plate());
+    public static final DeferredItem<BlockItem> MRSA_EXHAUST_FULL_ITEM = ITEMS.registerSimpleBlockItem(MRSA_EXHAUST_FULL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MrsaExhaustBE>> MRSA_EXHAUST_BE =
+            BLOCK_ENTITIES.register("mrsa_exhaust", () -> BlockEntityType.Builder.of(MrsaExhaustBE::new, MRSA_EXHAUST.get(), MRSA_EXHAUST_FULL.get()).build(null));
+
+    public static final List<DeferredBlock<MassCoilBlock>> MASS_COILS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> MASS_COIL_ITEMS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < ReactorConstants.MASS_RAILS; i++) {
+            int rail = i;
+            DeferredBlock<MassCoilBlock> block = BLOCKS.registerBlock("mass_" + (i + 1) + "_coil", props -> new MassCoilBlock(props, rail),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+            MASS_COILS.add(block);
+            MASS_COIL_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MassCoilBE>> MASS_COIL_BE =
+            BLOCK_ENTITIES.register("mass_coil", () -> BlockEntityType.Builder.of(MassCoilBE::new,
+                    MASS_COILS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final List<DeferredBlock<BreakerCoreBlock>> BREAKER_CORES = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> BREAKER_CORE_ITEMS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < ReactorConstants.BREAKER_CODES.length; i++) {
+            int index = i;
+            DeferredBlock<BreakerCoreBlock> block = BLOCKS.registerBlock("breaker_" + ReactorConstants.BREAKER_CODES[i].toLowerCase(Locale.ROOT) + "_core",
+                    props -> new BreakerCoreBlock(props, index), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0F));
+            BREAKER_CORES.add(block);
+            BREAKER_CORE_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BreakerCoreBE>> BREAKER_CORE_BE =
+            BLOCK_ENTITIES.register("breaker_core", () -> BlockEntityType.Builder.of(BreakerCoreBE::new,
+                    BREAKER_CORES.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final List<DeferredBlock<CblEmitterBlock>> CBL_EMITTERS = new ArrayList<>();
+    public static final List<DeferredBlock<CblFuelCellBlock>> CBL_FUEL_CELLS = new ArrayList<>();
+    public static final List<DeferredBlock<CblExhaustBlock>> CBL_EXHAUSTS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> CBL_ITEMS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < ReactorConstants.BREAKER_CODES.length; i++) {
+            int index = i;
+            String code = ReactorConstants.BREAKER_CODES[i].toLowerCase(Locale.ROOT);
+            DeferredBlock<CblEmitterBlock> emitter = BLOCKS.registerBlock("cbl_" + code + "_emitter", props -> new CblEmitterBlock(props, index), plate());
+            CBL_EMITTERS.add(emitter);
+            CBL_ITEMS.add(ITEMS.registerSimpleBlockItem(emitter));
+            for (char letter : new char[]{'A', 'B'}) {
+                DeferredBlock<CblFuelCellBlock> cell = BLOCKS.registerBlock("cbl_" + code + "_fuel_" + Character.toLowerCase(letter),
+                        props -> new CblFuelCellBlock(props, index, letter),
+                        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 6.0F).sound(SoundType.COPPER));
+                CBL_FUEL_CELLS.add(cell);
+                CBL_ITEMS.add(ITEMS.registerSimpleBlockItem(cell));
+            }
+            DeferredBlock<CblExhaustBlock> exhaust = BLOCKS.registerBlock("cbl_" + code + "_exhaust", CblExhaustBlock::new, plate());
+            CBL_EXHAUSTS.add(exhaust);
+            CBL_ITEMS.add(ITEMS.registerSimpleBlockItem(exhaust));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CblEmitterBE>> CBL_EMITTER_BE =
+            BLOCK_ENTITIES.register("cbl_emitter", () -> BlockEntityType.Builder.of(CblEmitterBE::new,
+                    CBL_EMITTERS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CblFuelCellBE>> CBL_FUEL_CELL_BE =
+            BLOCK_ENTITIES.register("cbl_fuel_cell", () -> BlockEntityType.Builder.of(CblFuelCellBE::new,
+                    CBL_FUEL_CELLS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredBlock<AlertBeaconBlock> ALERT_BEACON =
+            BLOCKS.registerBlock("alert_beacon", AlertBeaconBlock::new, plate());
+    public static final DeferredItem<BlockItem> ALERT_BEACON_ITEM = ITEMS.registerSimpleBlockItem(ALERT_BEACON);
+    public static final DeferredBlock<AlertBeaconOffsetBlock> ALERT_BEACON_OFFSET =
+            BLOCKS.registerBlock("alert_beacon_offset", AlertBeaconOffsetBlock::new, plate());
+    public static final DeferredItem<BlockItem> ALERT_BEACON_OFFSET_ITEM = ITEMS.registerSimpleBlockItem(ALERT_BEACON_OFFSET);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlertBeaconBE>> ALERT_BEACON_BE =
+            BLOCK_ENTITIES.register("alert_beacon", () -> BlockEntityType.Builder.of(AlertBeaconBE::new, ALERT_BEACON.get(),
+                    ALERT_BEACON_OFFSET.get()).build(null));
+
+    public static final DeferredBlock<HydraulicLiftBlock> HYDRAULIC_LIFT =
+            BLOCKS.registerBlock("hydraulic_lift", HydraulicLiftBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+    public static final DeferredItem<BlockItem> HYDRAULIC_LIFT_ITEM = ITEMS.registerSimpleBlockItem(HYDRAULIC_LIFT);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HydraulicLiftBE>> HYDRAULIC_LIFT_BE =
+            BLOCK_ENTITIES.register("hydraulic_lift", () -> BlockEntityType.Builder.of(HydraulicLiftBE::new, HYDRAULIC_LIFT.get()).build(null));
+
+    public static final List<DeferredBlock<SignalBlock>> SIGNALS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> SIGNAL_ITEMS = new ArrayList<>();
+
+    static {
+        for (SignalKind kind : SignalKind.values()) {
+            DeferredBlock<SignalBlock> block = BLOCKS.registerBlock(kind.blockId(), props -> new SignalBlock(props, kind),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+            SIGNALS.add(block);
+            SIGNAL_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SignalBE>> SIGNAL_BE =
+            BLOCK_ENTITIES.register("signal", () -> BlockEntityType.Builder.of(SignalBE::new,
+                    SIGNALS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final List<DeferredBlock<SwitchgearBlock>> SWITCHGEARS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> SWITCHGEAR_ITEMS = new ArrayList<>();
+
+    static {
+        for (SwitchgearKind kind : SwitchgearKind.values()) {
+            DeferredBlock<SwitchgearBlock> block = BLOCKS.registerBlock(kind.blockId(), props -> new SwitchgearBlock(props, kind),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+            SWITCHGEARS.add(block);
+            SWITCHGEAR_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwitchgearBE>> SWITCHGEAR_BE =
+            BLOCK_ENTITIES.register("switchgear", () -> BlockEntityType.Builder.of(SwitchgearBE::new,
+                    SWITCHGEARS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredItem<Item> DIESEL_CAN = ITEMS.registerSimpleItem("diesel_can", new Item.Properties().stacksTo(16));
+
+    public static final List<DeferredBlock<GeneratorBlock>> GENERATOR_BLOCKS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> GENERATOR_ITEMS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < ReactorConstants.GENERATORS; i++) {
+            int index = i;
+            DeferredBlock<GeneratorBlock> block = BLOCKS.registerBlock("generator_" + (char) ('a' + i), props -> new GeneratorBlock(props, index),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+            GENERATOR_BLOCKS.add(block);
+            GENERATOR_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredItem<Item> CAPACITOR = ITEMS.registerSimpleItem("capacitor");
+    public static final DeferredItem<Item> SPENT_CAPACITOR = ITEMS.registerSimpleItem("spent_capacitor");
+    public static final DeferredItem<Item> ZONE_WAND = ITEMS.registerSimpleItem("zone_wand", new Item.Properties().stacksTo(1));
+
+    public static final List<DeferredItem<Item>> FUEL_CELLS = new ArrayList<>();
+    public static final DeferredItem<Item> SPENT_FUEL_CELL = ITEMS.registerSimpleItem("spent_fuel_cell");
+
+    static {
+        for (CellType type : CellType.values()) {
+            FUEL_CELLS.add(ITEMS.registerSimpleItem("fuel_cell_" + type.name().toLowerCase(Locale.ROOT)));
+        }
+    }
+
+    public static final DeferredBlock<CoolantReservoirBlock> COOLANT_RESERVOIR =
+            BLOCKS.registerBlock("coolant_reservoir", CoolantReservoirBlock::new, plate());
+    public static final DeferredItem<BlockItem> COOLANT_RESERVOIR_ITEM = ITEMS.registerSimpleBlockItem(COOLANT_RESERVOIR);
+
+    public static final DeferredBlock<UnderfloorCoolantReservoirBlock> COOLANT_RESERVOIR_UNDERFLOOR =
+            BLOCKS.registerBlock("coolant_reservoir_underfloor", UnderfloorCoolantReservoirBlock::new, plate());
+    public static final DeferredItem<BlockItem> COOLANT_RESERVOIR_UNDERFLOOR_ITEM = ITEMS.registerSimpleBlockItem(COOLANT_RESERVOIR_UNDERFLOOR);
+
+    public static final DeferredBlock<StatusScreenBlock> STATUS_SCREEN =
+            BLOCKS.registerBlock("status_screen", StatusScreenBlock::new, plate());
+    public static final DeferredItem<BlockItem> STATUS_SCREEN_ITEM = ITEMS.registerSimpleBlockItem(STATUS_SCREEN);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConsoleBE>> CONSOLE_BE =
+            BLOCK_ENTITIES.register("console", () -> BlockEntityType.Builder.of(ConsoleBE::new,
+                    CONSOLES.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoolantReservoirBE>> COOLANT_RESERVOIR_BE =
+            BLOCK_ENTITIES.register("coolant_reservoir", () ->
+                    BlockEntityType.Builder.of(CoolantReservoirBE::new, COOLANT_RESERVOIR.get(), COOLANT_RESERVOIR_UNDERFLOOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StatusScreenBE>> STATUS_BE =
+            BLOCK_ENTITIES.register("status_screen", () ->
+                    BlockEntityType.Builder.of(StatusScreenBE::new, STATUS_SCREEN.get()).build(null));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("zarya", () ->
+            CreativeModeTab.builder()
+                    .title(Component.literal("Project ZARYA"))
+                    .icon(() -> MONITOR_ITEMS.get(0).get().getDefaultInstance())
+                    .displayItems((params, output) -> {
+                        MONITOR_ITEMS.forEach(item -> output.accept(item.get()));
+                        CONSOLE_ITEMS.forEach(item -> output.accept(item.get()));
+                        RACK_ITEMS.forEach(item -> output.accept(item.get()));
+                        VALVE_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(REACTOR_CORE_ITEM.get());
+                        MRSA_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(MRSA_EXHAUST_ITEM.get());
+                        output.accept(MRSA_EXHAUST_FULL_ITEM.get());
+                        MASS_COIL_ITEMS.forEach(item -> output.accept(item.get()));
+                        BREAKER_CORE_ITEMS.forEach(item -> output.accept(item.get()));
+                        CBL_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(ALERT_BEACON_ITEM.get());
+                        output.accept(ALERT_BEACON_OFFSET_ITEM.get());
+                        output.accept(HYDRAULIC_LIFT_ITEM.get());
+                        SWITCHGEAR_ITEMS.forEach(item -> output.accept(item.get()));
+                        GENERATOR_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(DIESEL_CAN.get());
+                        output.accept(CAPACITOR.get());
+                        output.accept(SPENT_CAPACITOR.get());
+                        output.accept(ZONE_WAND.get());
+                        FUEL_CELLS.forEach(item -> output.accept(item.get()));
+                        output.accept(SPENT_FUEL_CELL.get());
+                        output.accept(COOLANT_RESERVOIR_ITEM.get());
+                        output.accept(COOLANT_RESERVOIR_UNDERFLOOR_ITEM.get());
+                        output.accept(STATUS_SCREEN_ITEM.get());
+                    })
+                    .build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SCREENS = TABS.register("zarya_screens", () ->
+            CreativeModeTab.builder()
+                    .title(Component.literal("ZARYA Screens"))
+                    .icon(() -> MINI_MONITOR_ITEMS.get(0).get().getDefaultInstance())
+                    .displayItems((params, output) -> {
+                        MINI_MONITOR_ITEMS.forEach(item -> output.accept(item.get()));
+                        MINI_SCREEN_ITEMS.forEach(item -> output.accept(item.get()));
+                        DATUM_DISPLAY_ITEMS.forEach(item -> output.accept(item.get()));
+                    })
+                    .build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SIGNALS_TAB = TABS.register("zarya_signals", () ->
+            CreativeModeTab.builder()
+                    .title(Component.literal("ZARYA Signals"))
+                    .icon(() -> SIGNAL_ITEMS.get(0).get().getDefaultInstance())
+                    .displayItems((params, output) -> {
+                        SIGNAL_ITEMS.forEach(item -> output.accept(item.get()));
+                    })
+                    .build());
+
+    public ZaryaMod(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        TABS.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
+        modBus.addListener(ZaryaMod::registerPayloads);
+    }
+
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(version());
+        registrar.playToClient(SnapshotPayload.TYPE, SnapshotPayload.CODEC, SnapshotPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.PullPayload.TYPE, dev.mirny.zarya.net.PullPayload.CODEC, dev.mirny.zarya.net.PullPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ShockwavePayload.TYPE, dev.mirny.zarya.net.ShockwavePayload.CODEC, dev.mirny.zarya.net.ShockwavePayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ZonesPayload.TYPE, dev.mirny.zarya.net.ZonesPayload.CODEC, dev.mirny.zarya.net.ZonesPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ZoneSelectionPayload.TYPE, dev.mirny.zarya.net.ZoneSelectionPayload.CODEC, dev.mirny.zarya.net.ZoneSelectionPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ZoneBordersPayload.TYPE, dev.mirny.zarya.net.ZoneBordersPayload.CODEC, dev.mirny.zarya.net.ZoneBordersPayload::handle);
+    }
+}

@@ -1,0 +1,141 @@
+{
+    "vertex": "zarya:glow_quad",
+    "fragment": "zarya:core_light",
+    "attributes": [
+        "Position",
+        "UV0"
+    ],
+    "samplers": [
+        {
+            "name": "Sampler0"
+        },
+        {
+            "name": "Sampler1"
+        },
+        {
+            "name": "Sampler2"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Proj",
+            "type": "float",
+            "count": 4,
+            "values": [1.0]
+        },
+        {
+            "name": "Proj2",
+            "type": "float",
+            "count": 2,
+            "values": [1.0]
+        },
+        {
+            "name": "Right",
+            "type": "float",
+            "count": 3,
+            "values": [1.0]
+        },
+        {
+            "name": "Up",
+            "type": "float",
+            "count": 3,
+            "values": [1.0]
+        },
+        {
+            "name": "Back",
+            "type": "float",
+            "count": 3,
+            "values": [1.0]
+        },
+        {
+            "name": "CorePos",
+            "type": "float",
+            "count": 3,
+            "values": [0.0]
+        },
+        {
+            "name": "CoreRgb",
+            "type": "float",
+            "count": 3,
+            "values": [0.475, 0.685, 1.0]
+        },
+        {
+            "name": "CoreLevel",
+            "type": "float",
+            "count": 1,
+            "values": [1.0]
+        },
+        {
+            "name": "CoreRange",
+            "type": "float",
+            "count": 1,
+            "values": [24.0]
+        },
+        {
+            "name": "BallRadius",
+            "type": "float",
+            "count": 1,
+            "values": [5.0]
+        },
+        {
+            "name": "DiskShape",
+            "type": "float",
+            "count": 1,
+            "values": [0.0]
+        },
+        {
+            "name": "DiskInner",
+            "type": "float",
+            "count": 1,
+            "values": [3.0]
+        },
+        {
+            "name": "DiskOuter",
+            "type": "float",
+            "count": 1,
+            "values": [0.0]
+        },
+        {
+            "name": "GridOrigin",
+            "type": "float",
+            "count": 3,
+            "values": [0.0]
+        },
+        {
+            "name": "Grid",
+            "type": "float",
+            "count": 1,
+            "values": [51.0]
+        },
+        {
+            "name": "MaxSteps",
+            "type": "float",
+            "count": 1,
+            "values": [153.0]
+        },
+        {
+            "name": "Gain",
+            "type": "float",
+            "count": 1,
+            "values": [5.0]
+        },
+        {
+            "name": "Peak",
+            "type": "float",
+            "count": 1,
+            "values": [1.8]
+        },
+        {
+            "name": "Floor",
+            "type": "float",
+            "count": 1,
+            "values": [0.45]
+        },
+        {
+            "name": "Debug",
+            "type": "float",
+            "count": 1,
+            "values": [0.0]
+        }
+    ]
+}

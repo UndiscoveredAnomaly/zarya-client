@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya:item/reactor_stats_2x1_panel_offset"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya:item/no_signal_1x2_panel"
+  }
+}

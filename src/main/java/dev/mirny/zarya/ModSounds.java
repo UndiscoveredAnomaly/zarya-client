@@ -1,0 +1,80 @@
+package dev.mirny.zarya;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModSounds {
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ZaryaMod.ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHASE_1 = sound("music.phase1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHASE_2 = sound("music.phase2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHASE_2_FAILED = sound("music.phase2_failed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHUTDOWN_BUILD = sound("music.shutdown_build");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHUTDOWN_RELEASE = sound("music.shutdown_release");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHUTDOWN_OUTRO = sound("music.shutdown_outro");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHASE_3 = sound("music.phase3");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHASE_4 = sound("music.phase4");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REACTOR_PURGE = sound("music.reactor_purge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STARTUP_MUSIC = sound("music.startup");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> MRSA_INSTABILITY_1 = sound("music.mrsa_instability_1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MRSA_INSTABILITY_2 = sound("music.mrsa_instability_2");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOTICE = sound("sfx.notice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOTICE_IMPORTANT = sound("sfx.notice_important");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAUTION = sound("sfx.caution");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARNING = sound("sfx.warning");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DANGER = sound("sfx.danger");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRITICAL = sound("sfx.critical");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLICK_ERROR = sound("sfx.click_error");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STARTUP = sound("sfx.startup");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_BOOT = sound("sfx.terminal_boot");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_FAILURE = sound("sfx.power_failure");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_RESTORED = sound("sfx.power_restored");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GAS_CAN_POUR = sound("sfx.gas_can_pour");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> EAR_RINGING = sound("sfx.ear_ringing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CORE_SHOCKWAVE = sound("sfx.core_shockwave");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CBL_SHOCKWAVE = sound("sfx.cbl_shockwave");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> BREAKER_BUTTON = sound("sfx.breaker_button");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BREAKER_COMPLETED = sound("sfx.breaker_completed");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> REACTOR_LOOP = sound("sfx.reactor_loop");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SCAFFOLDING_MOAN = sound("sfx.scaffolding_moan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CREAK = sound("sfx.creak");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWERSURGE_ALARM = sound("sfx.powersurge_alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MELTDOWN_ALARM = sound("sfx.meltdown_alarm");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_STARTUP = sound("sfx.alarm_startup");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_CONTAINER = sound("sfx.alarm_container");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_REACTOR = sound("sfx.alarm_reactor");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_AMS = sound("sfx.alarm_ams");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_BASS = sound("sfx.alarm_bass");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_MD = sound("sfx.alarm_md");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLARE = sound("sfx.blare");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_ROBLOX = sound("sfx.alarm_roblox");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALARM_DAMAGED = sound("sfx.alarm_damaged");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENT_PUMP_LOOP = sound("sfx.vent_pump_loop");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> HYDRAULIC_LIFT = sound("sfx.hydraulic_lift");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_SERVER_ROOM = sound("sfx.ambience_server_room");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_MAINTENANCE = sound("sfx.ambience_maintenance");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_ENGINEERING = sound("sfx.ambience_engineering");
+
+    private ModSounds() {
+    }
+
+    private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
+                ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, name)));
+    }
+}

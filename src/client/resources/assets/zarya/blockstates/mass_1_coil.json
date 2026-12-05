@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "zarya:block/mass_coil"
+    },
+    "axis=x": {
+      "model": "zarya:block/mass_coil",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "zarya:block/mass_coil",
+      "x": 90
+    }
+  }
+}

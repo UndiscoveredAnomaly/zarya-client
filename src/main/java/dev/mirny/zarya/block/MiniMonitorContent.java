@@ -1,0 +1,40 @@
+package dev.mirny.zarya.block;
+
+public enum MiniMonitorContent {
+    REACTOR("Reactor Statistics", false),
+    COOLANT("Coolant Reservoir", false),
+    MAINFRAME_STATUS("Mainframe Status", true),
+    MAINFRAME_SAFETY("Mainframe Safety and Network", true),
+    FACILITY("Facility Status", false),
+    EVACUATION("Evacuation Route", false),
+    NOTICE("Notice Board", false),
+    EXTERNAL("External Conditions", false),
+    NO_SIGNAL("No Signal", false),
+    CHAMBER("Reactor Chamber", false),
+    DATUM_TERMINAL("DATUM Terminal", false);
+
+    private final String title;
+    private final boolean mainframe;
+
+    MiniMonitorContent(String title, boolean mainframe) {
+        this.title = title;
+        this.mainframe = mainframe;
+    }
+
+    public String title() {
+        return title;
+    }
+
+    public boolean mainframe() {
+        return mainframe;
+    }
+
+    public boolean dressing() {
+        return this == FACILITY || this == EVACUATION || this == NOTICE || this == EXTERNAL || this == NO_SIGNAL
+                || this == CHAMBER;
+    }
+
+    public boolean terminal() {
+        return this == DATUM_TERMINAL;
+    }
+}

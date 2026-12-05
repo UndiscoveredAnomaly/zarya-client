@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "zarya:block/signal_phase_low_power_off"
+    },
+    "powered=true": {
+      "model": "zarya:block/signal_phase_low_power_on"
+    }
+  }
+}

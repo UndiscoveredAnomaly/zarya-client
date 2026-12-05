@@ -1,0 +1,196 @@
+{
+    "vertex": "zarya:glow_quad",
+    "fragment": "zarya:core_volume",
+    "attributes": [
+        "Position",
+        "UV0"
+    ],
+    "samplers": [
+        {
+            "name": "Sampler0"
+        },
+        {
+            "name": "Sampler1"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Grid",
+            "type": "int",
+            "count": 1,
+            "values": [
+                2
+            ]
+        },
+        {
+            "name": "Proj",
+            "type": "float",
+            "count": 4,
+            "values": [1.0]
+        },
+        {
+            "name": "Proj2",
+            "type": "float",
+            "count": 2,
+            "values": [1.0]
+        },
+        {
+            "name": "Right",
+            "type": "float",
+            "count": 3,
+            "values": [1.0]
+        },
+        {
+            "name": "Up",
+            "type": "float",
+            "count": 3,
+            "values": [1.0]
+        },
+        {
+            "name": "Back",
+            "type": "float",
+            "count": 3,
+            "values": [1.0]
+        },
+        {
+            "name": "CorePos",
+            "type": "float",
+            "count": 3,
+            "values": [0.0]
+        },
+        {
+            "name": "CoreRgb",
+            "type": "float",
+            "count": 3,
+            "values": [0.475, 0.685, 1.0]
+        },
+        {
+            "name": "GridOrigin",
+            "type": "float",
+            "count": 3,
+            "values": [0.0]
+        },
+        {
+            "name": "GridSize",
+            "type": "float",
+            "count": 1,
+            "values": [51.0]
+        },
+        {
+            "name": "CoreRange",
+            "type": "float",
+            "count": 1,
+            "values": [24.0]
+        },
+        {
+            "name": "BallRadius",
+            "type": "float",
+            "count": 1,
+            "values": [5.0]
+        },
+        {
+            "name": "DiskShape",
+            "type": "float",
+            "count": 1,
+            "values": [0.0]
+        },
+        {
+            "name": "DiskInner",
+            "type": "float",
+            "count": 1,
+            "values": [3.0]
+        },
+        {
+            "name": "DiskOuter",
+            "type": "float",
+            "count": 1,
+            "values": [0.0]
+        },
+        {
+            "name": "Level",
+            "type": "float",
+            "count": 1,
+            "values": [1.0]
+        },
+        {
+            "name": "Density",
+            "type": "float",
+            "count": 1,
+            "values": [1.0]
+        },
+        {
+            "name": "FalloffExp",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "FalloffScale",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.24
+            ]
+        },
+        {
+            "name": "FadeStart",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.85
+            ]
+        },
+        {
+            "name": "DiskGain",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.04
+            ]
+        },
+        {
+            "name": "AirShare",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.4
+            ]
+        },
+        {
+            "name": "Peak",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "ClearWidth",
+            "type": "float",
+            "count": 1,
+            "values": [
+                30.0
+            ]
+        },
+        {
+            "name": "Steps",
+            "type": "float",
+            "count": 1,
+            "values": [28.0]
+        },
+        {
+            "name": "Time",
+            "type": "float",
+            "count": 1,
+            "values": [0.0]
+        },
+        {
+            "name": "Debug",
+            "type": "float",
+            "count": 1,
+            "values": [0.0]
+        }
+    ]
+}

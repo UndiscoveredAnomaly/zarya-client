@@ -1,0 +1,4 @@
+{
+  "loader": "zarya:rack",
+  "model": "rack_screen"
+}

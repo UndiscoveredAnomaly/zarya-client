@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "zarya:block/generator_b"
+    }
+  }
+}

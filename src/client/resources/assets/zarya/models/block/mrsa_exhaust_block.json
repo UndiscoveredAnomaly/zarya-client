@@ -1,0 +1,725 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "steel": "zarya:block/mrsa_exhaust_steel",
+    "dark": "zarya:block/mrsa_exhaust_dark",
+    "hazard": "zarya:block/mrsa_exhaust_hazard",
+    "particle": "zarya:block/mrsa_exhaust_steel"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "rim_n",
+      "from": [
+        0,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            14,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "rim_s",
+      "from": [
+        0,
+        13,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            14,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "rim_w",
+      "from": [
+        0,
+        13,
+        2
+      ],
+      "to": [
+        2,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            14,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            2,
+            14
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "rim_e",
+      "from": [
+        14,
+        13,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            14,
+            0,
+            16,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            14,
+            3
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#hazard"
+        },
+        "down": {
+          "uv": [
+            14,
+            2,
+            16,
+            14
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "vent_floor",
+      "from": [
+        2,
+        13,
+        2
+      ],
+      "to": [
+        14,
+        13.2,
+        14
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "name": "louvre_0",
+      "from": [
+        2,
+        13.2,
+        3.5
+      ],
+      "to": [
+        14,
+        14.6,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            1.4,
+            12.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            1.4,
+            4.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            2,
+            3.5,
+            14,
+            4.5
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            2,
+            11.5,
+            14,
+            12.5
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "louvre_1",
+      "from": [
+        2,
+        13.2,
+        5.5
+      ],
+      "to": [
+        14,
+        14.6,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            1.4,
+            10.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            1.4,
+            6.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            2,
+            5.5,
+            14,
+            6.5
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            2,
+            9.5,
+            14,
+            10.5
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "louvre_2",
+      "from": [
+        2,
+        13.2,
+        7.5
+      ],
+      "to": [
+        14,
+        14.6,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            1.4,
+            8.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            1.4,
+            8.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            2,
+            7.5,
+            14,
+            8.5
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            2,
+            7.5,
+            14,
+            8.5
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "louvre_3",
+      "from": [
+        2,
+        13.2,
+        9.5
+      ],
+      "to": [
+        14,
+        14.6,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            1.4,
+            6.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            1.4,
+            10.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            2,
+            9.5,
+            14,
+            10.5
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            2,
+            5.5,
+            14,
+            6.5
+          ],
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "name": "louvre_4",
+      "from": [
+        2,
+        13.2,
+        11.5
+      ],
+      "to": [
+        14,
+        14.6,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            1.4,
+            4.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "south": {
+          "uv": [
+            2,
+            1.4,
+            14,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "west": {
+          "uv": [
+            11.5,
+            1.4,
+            12.5,
+            2.8
+          ],
+          "texture": "#steel"
+        },
+        "up": {
+          "uv": [
+            2,
+            11.5,
+            14,
+            12.5
+          ],
+          "texture": "#steel"
+        },
+        "down": {
+          "uv": [
+            2,
+            3.5,
+            14,
+            4.5
+          ],
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

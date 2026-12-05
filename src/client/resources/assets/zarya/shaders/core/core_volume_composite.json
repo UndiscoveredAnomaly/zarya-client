@@ -1,0 +1,24 @@
+{
+    "vertex": "zarya:glow_quad",
+    "fragment": "zarya:core_volume_composite",
+    "attributes": [
+        "Position",
+        "UV0"
+    ],
+    "samplers": [
+        {
+            "name": "Sampler0"
+        },
+        {
+            "name": "Sampler1"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Proj2",
+            "type": "float",
+            "count": 2,
+            "values": [1.0]
+        }
+    ]
+}

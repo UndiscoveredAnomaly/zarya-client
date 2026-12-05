@@ -1,0 +1,115 @@
+package dev.mirny.zarya.client;
+
+import dev.mirny.zarya.ClientState;
+import dev.mirny.zarya.ZaryaMod;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.SelectMusicEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+public class ZaryaClient {
+    @EventBusSubscriber(modid = ZaryaMod.ID, value = Dist.CLIENT)
+    public static class ModEvents {
+        @SubscribeEvent
+        public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerBlockEntityRenderer(ZaryaMod.CONSOLE_BE.get(), PanelRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.RACK_BE.get(), RackRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.VALVE_BE.get(), ValveRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.STATUS_BE.get(), StatusScreenRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.MONITOR_BE.get(), MonitorRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.MINI_MONITOR_BE.get(), MiniMonitorRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.DATUM_DISPLAY_BE.get(), DatumDisplayRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.COOLANT_RESERVOIR_BE.get(), CoolantReservoirRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.MRSA_BE.get(), MrsaRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CBL_EMITTER_BE.get(), CblEmitterRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CBL_FUEL_CELL_BE.get(), CblFuelCellRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+            event.register(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "rack"), RackGeometry.LOADER);
+        }
+
+        @SubscribeEvent
+        public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+            MrsaParticles.register(event);
+        }
+
+        @SubscribeEvent
+        public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "failure_flash"),
+                    FailureEffects::render);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "ending_black"),
+                    EndingEffects::render);
+        }
+
+        @SubscribeEvent
+        public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+            event.registerReloadListener((ResourceManagerReloadListener) manager -> {
+                PanelModel.clear();
+                RackOverlay.clear();
+                Glow.reset();
+                BeaconLights.reset();
+                Lens.reset();
+                CoreLights.reset();
+                CoreVolume.reset();
+                CoreOcclusion.reset();
+            });
+        }
+    }
+
+    @EventBusSubscriber(modid = ZaryaMod.ID, value = Dist.CLIENT)
+    public static class GameEvents {
+        @SubscribeEvent
+        public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+            ClientState.reset();
+            MusicManager.reset();
+            AlarmManager.reset();
+            ReactorHum.reset();
+            ZoneAmbience.reset();
+            CollapseCreaks.reset();
+            FailureEffects.reset();
+            ShaderPackWarning.reset();
+            Shockwaves.reset();
+            ShockwaveTriggers.reset();
+            StartupEffects.reset();
+            CollapseEffects.reset();
+            EndingEffects.reset();
+            ScreenShakes.reset();
+        }
+
+        @SubscribeEvent
+        public static void onSelectMusic(SelectMusicEvent event) {
+            if (MusicManager.isPlaying()) event.overrideMusic(null);
+        }
+
+        @SubscribeEvent
+        public static void onClientTick(ClientTickEvent.Post event) {
+            ShaderPackWarning.tick();
+            if (Minecraft.getInstance().level == null) return;
+            MusicManager.tick();
+            AlarmManager.tick();
+            ReactorHum.tick();
+            ZoneAmbience.tick();
+            CollapseCreaks.tick();
+            FailureEffects.tick();
+            ShockwaveTriggers.tick();
+            StartupEffects.tick();
+            CollapseEffects.tick();
+            Shockwaves.tick();
+        }
+    }
+}

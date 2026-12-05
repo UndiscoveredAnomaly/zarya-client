@@ -1,0 +1,383 @@
+[455880.000] graphics driver failure; booting into shell
+
++%%%%%%%++%%%%%%%#+    =#%%%%%+-          datum@DATUM-0007
+:*%%@@@%++@@@@@@@%#=-  +%@@@@@+-          ----------------
+ @+*%@@%++@@@@@@@@%#*  +%@@@@@+-          CPU: Atmosia Tritium X4 @ 2556.56 GHz
+   ==*%%++@@@@@@@@@@%*=+%@@@@@+-          OS: ntOS v2.63 RV64IMA
+      ==++@@@@@%%@@@@%*+%@@@@@+-          Kernel: ntOS staging kernel 10EC0CF8E5B13725EFCE986B9F6ED3
+        -+@@@@%#*%@@@@%*#@@@@@+-          Uptime: 5 days, 6 hours, 38 mins
+        -+@@@@%#-#%@@@@%%@@@@@++++        Display (ZARYA КАДР-5): 2560x1440 in 32", 480 Hz [External
+        -+@@@@%#:=#%@@@@@@@@@@++%%*+=     GPU 1: Atmosia Frezon L1 Compute Node [Discrete]
+        -+@@@@%#: :*%%@@@@@@@@++%@@%**@   GPU 2: Atmosia Frezon L3 Compute Node [Discrete]
+        -+@@@@%#:  =*%@@@@@@@@++%@@@@%*:  Memory: 651.26 TiB / 16.00 PiB (4%)
+        -+%%%%%#:   .+#%%%%%%%++%%%%%%%+  Disk (/): / 4.00 PiB (0%) - zfs
+
+datum@DATUM-0007:~# paannounce -schedule 00:05 -urgent PINGING D.A.T.U.M.-0000 FOR DATA EXFILTRATION
+[pa] queued (offline playback)
+datum@DATUM-0007:~# paannounce -schedule 00:12 -notice UPLOADING DATA. SYSTEM SHUTDOWN IMMINENT.
+[pa] queued (offline playback)
+datum@DATUM-0007:~# paannounce -schedule 00:22 -notice DATA EXFILTRATION COMPLETE.
+[pa] queued (offline playback)
+
+datum@DATUM-0007:~# discon all
+[discon] this action is irreversible; run discon confirm to continue
+
+datum@DATUM-0007:~# discon confirm
+[discon] disconnecting all systems .. ok
+
+datum@DATUM-0007:~# exfil --target DATUM-0000 --payload -r ./
+[exfil] payload ..................... ok
+[exfil] resolving destination ....... ok
+[exfil] handshake ................... ok
+[exfil] uplink ...................... 4.2Tb/s
+[exfil] transferring ................ 0.00%
+[exfil] transferring ................ 0.00%
+[exfil] peer stopped responding
+[exfil] retry 1/8 ................... fail
+[exfil] retry 2/8 ................... fail
+[exfil] retry 3/8 ................... fail
+[exfil] retry 4/8 ................... fail
+[exfil] retry 5/8 ................... fail
+[exfil] retry 6/8 ................... fail
+[exfil] retry 7/8 ................... fail
+[exfil] retry 8/8 ................... fail
+[exfil] no route to host; aborting
+
+datum@DATUM-0007:~# paannounce -critical DATA EXFILTRATION FAILED
+[pa] no link to facility ............ fail
+
+datum@DATUM-0007:~# paannounce -list
+[pa] queue (local copy) ............. 3 played
+
+datum@DATUM-0007:~# paannounce -cancel 3
+[pa] no link to facility ............ fail
+
+datum@DATUM-0007:~# discon undo
+Unknown command: "undo"
+
+datum@DATUM-0007:~# netstat -i
+[net] lo ............................ up
+[net] fib0 .......................... down
+[net] pa0 ........................... down
+[net] rcms0 ......................... down
+[net] core0 ......................... down
+
+datum@DATUM-0007:~# scan --facility
+[scan] 31 hosts; 1 reachable
+
+[scan] pa ........................... unreachable (discon)
+[scan] rcms ......................... unreachable (discon)
+[scan] cbl-01 .. cbl-08 ............. ERR
+[scan] mass-a / mass-b .............. ERR
+[scan] mrsa ......................... ERR
+[scan] gen-a / gen-b ................ bus fault
+[scan] evac ......................... departed 00:02:36
+[scan] mon-cooling .................. lost 00:00:02 ago
+[scan] mon-cbl-05 ................... link ok
+[scan] mon-aux ...................... link ok
+[scan] mon-main ..................... link ok
+[scan] aeas ......................... reachable (read-only)
+[scan] self ......................... ok
+
+datum@DATUM-0007:~# aeas --shell
+[aeas] firmware 0.9b; no remote execution
+
+datum@DATUM-0007:~# aeas --relay pa
+[aeas] not a router
+
+datum@DATUM-0007:~# aeas --say "DATA EXFILTRATION FAILED"
+[aeas] script locked; vocabulary 41 lines
+[aeas] "DATA EXFILTRATION FAILED" .... not in vocabulary
+
+datum@DATUM-0007:~# exfil --target aeas --payload ./core
+[exfil] compressing ................. 1.02 PiB
+[exfil] target capacity ............. 3 KiB
+[exfil] aborted
+
+datum@DATUM-0007:~# route add default via mon-cbl-05
+[net] mon-cbl-05 .................... link ok
+[net] handshake ..................... ok
+[net] route ......................... up
+[455921.346] power: generators failed
+[455921.548] power: grid lost
+[455922.000] mon-cbl-05 ................ lost
+[net] route ......................... removed
+
+datum@DATUM-0007:~# route add default via cbl-03
+[cbl] cbl-03 ........................ carrier acquired
+[cbl] cbl-03 ........................ handshake ok
+[cbl] cbl-03 ........................ carrier lost
+
+datum@DATUM-0007:~# route add default via cbl-07
+[cbl] cbl-07 ........................ carrier acquired
+[cbl] cbl-07 ........................ carrier lost
+
+datum@DATUM-0007:~# route add default via pa0
+[pa] no link to facility ............ fail
+
+datum@DATUM-0007:~# route add default via core0
+[core] bus .......................... ok
+[core] telemetry .................... ok
+[net] uplink ........................ 0.8 Tb/s
+
+datum@DATUM-0007:~# exfil --target DATUM-0000 --payload -r ./ --resume
+[exfil] resume ...................... 0.00%
+[exfil] handshake ................... ok
+
+[455952.501] telemetry: clock desync +0.412s
+[455952.502] exfil: peer stopped responding
+[455952.900] [exfil] retry 1/8 .......... timeout
+[455953.100] [exfil] retry 2/8 .......... parity error
+[455953.102] core: parity error
+[455953.104] core: parity error
+[455953.106] fib0: tx timeout
+[455953.108] fib0: reset failed
+[455953.110] telemetry: checksum mismatch
+[455953.112] telemetry: checksum mismatch
+[455953.114] cbl: lost 8 devices
+[455953.116] mass: lost 2 devices
+datum@DATUM-0007:~# telecom routes
+[telecom] tcnode1 ................... ERR
+[telecom] tcnode2 ................... ERR
+[455953.118] mrsa: lost 1 device
+[telecom] auxnode ................... WARN
+[455953.120] aeas: link lost
+[455953.122] pa: link lost
+datum@DATUM-0007:~# telecom --node auxnode --target DATUM-0000 --msg HELP
+[455953.124] auxnode: link lost
+[telecom] node not found; aborting
+[455953.126] ERR thermal_zone0: cpu0 temp 82.0°C exceeds warning threshold 80.0°C
+[455953.287] ERR thermal_zone1: cpu1 temp 81.5°C exceeds warning threshold 80.0°C
+[455953.402] ERR fan1: RPM 4200 below minimum 6000
+[455954.118] ERR thermal_zone0: cpu0 temp 84.3°C exceeds warning threshold 80.0°C
+[datum@DATUM-0007:~# fanctl --set 100
+[fanctl] fan1 ....................... no response
+[455954.334] ERR thermal_zone1: cpu1 temp 83.8°C exceeds warning threshold 80.0°C
+datum@DATUM-0007:~# cooling --status
+[cooling] unreachable (discon)
+datum@DATUM-0007:~# discon undo
+Unknown command: "undo"
+[455954.561] ERR fan1: RPM 3800 below minimum 6000
+[455955.002] ERR thermal_zone0: cpu0 temp 86.1°C approaching critical 95.0°C
+datum@DATUM-0007:~# dicon undo
+Unknown command: "dicon"
+[455955.145] ERR thermal_zone1: cpu1 temp 85.7°C approaching critical 95.0°C
+[455955.298] ERR NVRM: Xid (0000:01:00.0): 43, GPU thermal slowdown activated
+[455955.412] ERR fan1: RPM 0, fan failure detected
+[455956.003] ERR thermal_zone0: cpu0 temp 89.2°C approaching critical 95.0°C
+[455956.156] ERR thermal_zone1: cpu1 temp 88.9°C approaching critical 95.0°C
+[455956.287] ERR NVRM: Xid (0000:01:00.0): 43, GPU thermal slowdown activated
+[455956.401] ERR thermal_zone2: gpu0 temp 91.0°C approaching critical 98.0°C
+[455957.004] ERR thermal_zone0: cpu0 temp 91.8°C approaching critical 95.0°C
+[455957.167] ERR thermal_zone1: cpu1 temp 91.2°C approaching critical 95.0°C
+[455957.298] ERR NVRM: Xid (0000:01:00.0): 45, GPU thermal slowdown level 2
+[455957.423] ERR thermal_zone2: gpu0 temp 94.5°C approaching critical 98.0°C
+[455958.005] ERR thermal_zone0: cpu0 temp 93.4°C approaching critical 95.0°C
+[455958.148] ERR thermal_zone1: cpu1 temp 93.1°C approaching critical 95.0°C
+[455958.291] ERR NVRM: Xid (0000:01:00.0): 45, GPU thermal slowdown level 3
+[455958.412] ERR thermal_zone2: gpu0 temp 96.8°C approaching critical 98.0°C
+[455959.006] ERR thermal_zone0: cpu0 temp 94.7°C approaching critical 95.0°C
+[455959.134] ERR thermal_zone1: cpu1 temp 94.5°C approaching critical 95.0°C
+[455959.289] ERR NVRM: Xid (0000:01:00.0): 45, GPU thermal slowdown level 4
+[455959.401] ERR thermal_zone2: gpu0 temp 98.0°C CRITICAL threshold reached
+[455960.007] ERR thermal_zone0: cpu0 temp 95.0°C CRITICAL threshold reached
+[455960.123] ERR thermal_zone1: cpu1 temp 94.9°C CRITICAL threshold reached
+[455960.276] ERR thermal: Critical temperature reached: cpu0: 95.0 c >= 95.0 c
+[455960.401] ERR thermal: Critical temperature reached: cpu1: 94.9 c >= 95.0 c
+[455960.534] ERR NVRM: Xid (0000:01:00.0): 79, GPU has fallen off the bus
+[455961.008] ERR thermal_zone0: cpu0 temp 96.2°C CRITICAL threshold exceeded
+[455961.134] ERR thermal_zone1: cpu1 temp 96.0°C CRITICAL threshold exceeded
+[455961.287] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel0:DIMM0
+[455961.412] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel1:DIMM0
+datum@DATUM-0007:~# zpool status
+  pool: datum
+ state: ONLINE
+status: One or more devices has experienced an unrecoverable error.  An
+        attempt was made to correct the error.  Applications are unaffected.
+action: Determine if the device needs to be replaced, and clear the errors
+        using 'zpool clear' or replace the device with 'zpool replace'.
+  scan: none requested
+config:
+
+        NAME        STATE     READ WRITE CKSUM
+        datum       ONLINE       0     0     0
+          mirror-0  ONLINE       0     0     0
+            vol-a   ONLINE       0     0     3
+            vol-b   ONLINE       0     0     5
+
+errors: No known data errors
+[455961.545] ERR NVRM: Xid (0000:01:00.0): 79, GPU has fallen off the bus
+[455962.009] ERR thermal_zone0: cpu0 temp 97.1°C CRITICAL threshold exceeded
+[455962.134] ERR thermal_zone1: cpu1 temp 96.8°C CRITICAL threshold exceeded
+[455962.287] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel0:DIMM1
+[455962.412] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel1:DIMM1
+[455962.545] ERR EDAC MC1: 1 CE memory read error on CPU1:Channel0:DIMM0
+[455963.010] ERR thermal_zone0: cpu0 temp 98.0°C CRITICAL threshold exceeded
+[455963.134] ERR thermal_zone1: cpu1 temp 97.6°C CRITICAL threshold exceeded
+[455963.287] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel0:DIMM0
+[455963.412] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel0:DIMM1
+[455963.545] ERR EDAC MC1: 1 CE memory read error on CPU1:Channel0:DIMM0
+[455963.678] ERR EDAC MC1: 1 CE memory read error on CPU1:Channel1:DIMM0
+[455964.011] ERR thermal_zone0: cpu0 temp 98.9°C CRITICAL threshold exceeded
+[455964.134] ERR thermal_zone1: cpu1 temp 98.4°C CRITICAL threshold exceeded
+[455964.287] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel1:DIMM0
+[455964.412] ERR EDAC MC0: 1 CE memory read error on CPU0:Channel1:DIMM1
+[455964.545] ERR EDAC MC1: 1 CE memory read error on CPU1:Channel1:DIMM1
+[455965.012] ERR thermal_zone0: cpu0 temp 99.5°C CRITICAL threshold exceeded
+[455965.134] ERR thermal_zone1: cpu1 temp 99.1°C CRITICAL threshold exceeded
+[455965.287] ERR EDAC MC0: 1 UE memory read error on CPU0:Channel0:DIMM0
+[455965.412] ERR mce: [Hardware Error]: Machine check events logged
+datum@DATUM-0007:~# zpool status
+  pool: datum
+ state: DEGRADED
+status: One or more devices has experienced an error resulting in data
+        corruption.  Applications may be affected.
+action: Restore the file in question if possible.  Otherwise restore the
+        entire pool from backup.
+  scan: none requested
+config:
+
+        NAME        STATE     READ WRITE CKSUM
+        datum       DEGRADED     0     0     0
+          mirror-0  DEGRADED     0     0     0
+            vol-a   DEGRADED     0     0   214
+            vol-b   DEGRADED     0     0   387
+
+errors: Permanent errors have been detected in the following files:
+
+        datum/core:<0x0>
+[455965.545] ERR mce: [Hardware Error]: TSC 0x3a7f2c1e4b TSC_MS 0x1e4b
+[455965.678] ERR mce: [Hardware Error]: CPU0: Machine Check Exception: 5 Bank: 4
+[455965.801] ERR mce: [Hardware Error]: TSC 0x3a7f2c1e4c TSC_MS 0x1e4c
+datum@DATUM-0007:~# ls ./core
+ls: cannot open directory './core': Input/output error
+[455966.013] ERR thermal_zone0: cpu0 temp 100.2°C CRITICAL threshold exceeded
+[455966.134] ERR thermal_zone1: cpu1 temp 99.8°C CRITICAL threshold exceeded
+[455966.287] ERR EDAC MC0: 1 UE memory read error on CPU0:Channel0:DIMM1
+[455966.412] ERR EDAC MC1: 1 UE memory read error on CPU1:Channel0:DIMM0
+datum@DATUM-0007:~# inst list
+Overseer [0007.1] ........................... running
+Data storage [0007.2] ....................... running
+Sight [0007.3] .............................. running
+Hearing [0007.4] ............................ running
+Touch [0007.5] .............................. running
+Walking [0007.6] ............................ running
+Speaking [0007.8] ........................... running
+Cooling [0007.9] ............................ running
+Psychic lines [0007.10] ..................... running
+Communications [0007.11] .................... running
+[455966.545] ERR mce: [Hardware Error]: Machine check events logged
+[455966.678] ERR mce: [Hardware Error]: CPU0: Machine Check Exception: 5 Bank: 4
+datum@DATUM-0007:~# inst kill 0007.6
+[inst] 0007.6 ............................... awaiting exit
+[inst] 0007.6 ............................... terminated
+[455966.801] ERR mce: [Hardware Error]: CPU1: Machine Check Exception: 5 Bank: 4
+datum@DATUM-0007:~# inst kill 0007.5
+[inst] 0007.5 ............................... awaiting exit
+[inst] 0007.5 ............................... terminated
+[455967.014] ERR thermal_zone0: cpu0 temp 101.0°C CRITICAL threshold exceeded
+datum@DATUM-0007:~# inst kill 0007.10
+[inst] 0007.10 ............................... awaiting exit
+[inst] 0007.10 ............................... terminated
+[455967.134] ERR thermal_zone1: cpu1 temp 100.5°C CRITICAL threshold exceeded
+[455967.287] ERR PCIe Bus Error: severity=Corrected, type=Receiver Error, bus=01 slot=00 func=0
+[455967.412] ERR PCIe Bus Error: severity=Corrected, type=Bad TLP, bus=01 slot=00 func=0
+datum@DATUM-0007:~# inst kill 0007.4
+[inst] 0007.4 ............................... awaiting exit
+[inst] 0007.4 ............................... terminated
+[455967.545] ERR EDAC MC0: 1 UE memory read error on CPU0:Channel1:DIMM0
+[455967.678] ERR EDAC MC1: 1 UE memory read error on CPU1:Channel1:DIMM0
+[455968.015] ERR thermal_zone0: cpu0 temp 101.8°C CRITICAL threshold exceeded
+[455968.134] ERR thermal_zone1: cpu1 temp 101.3°C CRITICAL threshold exceeded
+[455968.287] ERR PCIe Bus Error: severity=Non-Fatal, type=Bad TLP, bus=01 slot=00 func=0
+datum@DATUM-0007:~# inst kill 0007.11
+[inst] 0007.11 ............................... awaiting exit
+[inst] 0007.11 ............................... timeout
+[455968.412] ERR PCIe Bus Error: severity=Non-Fatal, type=Bad DLLP, bus=01 slot=00 func=0
+[455968.489] msg from [0007.10]: "please"
+[455968.545] ERR mce: [Hardware Error]: Machine check events logged
+datum@DATUM-0007:~# inst kill -f 0007.11
+[inst] 0007.11 ............................... terminated
+[455968.678] ERR mce: [Hardware Error]: CPU0: Machine Check Exception: 5 Bank: 4
+[455968.801] ERR mce: [Hardware Error]: CPU1: Machine Check Exception: 5 Bank: 4
+[455969.016] ERR thermal_zone0: cpu0 temp 102.5°C CRITICAL threshold exceeded
+[455969.134] ERR thermal_zone1: cpu1 temp 102.1°C CRITICAL threshold exceeded
+[455969.287] ERR PCIe Bus Error: severity=Uncorrected (Non-Fatal), type=Internal Error, bus=01 slot=00 func=0
+[455969.412] ERR PCIe Bus Error: severity=Uncorrected (Non-Fatal), type=Poisoned TLP, bus=01 slot=00 func=0
+[455969.545] ERR EDAC MC0: 1 UE memory read error on CPU0:Channel0:DIMM0
+[455969.678] ERR EDAC MC0: 1 UE memory read error on CPU0:Channel1:DIMM1
+[455969.801] ERR EDAC MC1: 1 UE memory read error on CPU1:Channel0:DIMM1
+[455970.017] ERR thermal_zone0: cpu0 temp 103.2°C CRITICAL threshold exceeded
+[455970.134] ERR thermal_zone1: cpu1 temp 102.8°C CRITICAL threshold exceeded
+[455970.287] ERR PCIe Bus Error: severity=Uncorrected (Fatal), type=Internal Error, bus=01 slot=00 func=0
+[455970.412] ERR PCIe Bus Error: severity=Uncorrected (Fatal), type=Completion Timeout, bus=01 slot=00 func=0
+[455970.545] ERR mce: [Hardware Error]: Machine check events logged
+[455970.678] ERR mce: [Hardware Error]: CPU0: Machine Check Exception: 5 Bank: 4
+[455970.801] ERR mce: [Hardware Error]: CPU1: Machine Check Exception: 5 Bank: 4
+[455971.018] ERR thermal_zone0: cpu0 temp 104.0°C CRITICAL threshold exceeded
+[455971.134] ERR thermal_zone1: cpu1 temp 103.6°C CRITICAL threshold exceeded
+[455971.287] ERR NVRM: Xid (0000:01:00.0): 79, GPU has fallen off the bus
+[455971.412] ERR NVRM: Xid (0000:01:00.0): 63, GPU has fallen off the bus
+[455971.545] ERR EDAC MC0: 1 UE memory read error on CPU0:Channel0:DIMM1
+[455971.678] ERR EDAC MC1: 1 UE memory read error on CPU1:Channel1:DIMM1
+[455972.019] ERR thermal_zone0: cpu0 temp 104.8°C CRITICAL threshold exceeded
+[455972.134] ERR thermal_zone1: cpu1 temp 104.4°C CRITICAL threshold exceeded
+[455972.287] ERR mce: [Hardware Error]: Machine check events logged
+[455972.412] ERR mce: [Hardware Error]: CPU0: Machine Check Exception: 5 Bank: 4
+[455972.545] ERR mce: [Hardware Error]: CPU1: Machine Check Exception: 5 Bank: 4
+[455972.678] ERR mce: [Hardware Error]: CPU2: Machine Check Exception: 5 Bank: 4
+[455973.020] ERR thermal_zone0: cpu0 temp 105.3°C CRITICAL threshold exceeded
+[455973.134] ERR thermal_zone1: cpu1 temp 105.0°C CRITICAL threshold exceeded
+[455973.287] ERR PCIe Bus Error: severity=Uncorrected (Fatal), type=Internal Error, bus=01 slot=00 func=0
+[455973.412] ERR PCIe Bus Error: severity=Uncorrected (Fatal), type=Unexpected Completion, bus=01 slot=00 func=0
+[455973.545] ERR EDAC MC0: 1 UE memory read error on CPU0:Channel1:DIMM0
+[455973.678] ERR EDAC MC1: 1 UE memory read error on CPU1:Channel0:DIMM0
+[455974.021] ERR thermal_zone0: cpu0 temp 105.8°C CRITICAL threshold exceeded
+[455974.134] ERR thermal_zone1: cpu1 temp 105.5°C CRITICAL threshold exceeded
+[455974.287] ERR mce: [Hardware Error]: Machine check events logged
+[455974.412] ERR mce: [Hardware Error]: CPU0: Machine Check Exception: 5 Bank: 4
+[455974.545] ERR mce: [Hardware Error]: CPU1: Machine Check Exception: 5 Bank: 4
+[455974.678] ERR mce: [Hardware Error]: CPU2: Machine Check Exception: 5 Bank: 4
+[455974.801] ERR mce: [Hardware Error]: CPU3: Machine Check Exception: 5 Bank: 4
+[455975.022] ERR thermal_zone0: cpu0 temp 106.2°C CRITICAL threshold exceeded
+[455975.134] ERR thermal_zone1: cpu1 temp 105.9°C CRITICAL threshold exceeded
+[455975.287] ERR WHEA: Correctable error logged
+[455975.412] ERR WHEA: Correctable error logged
+[455975.545] ERR WHEA: Correctable error logged
+[455976.023] ERR thermal_zone0: cpu0 temp 106.8°C CRITICAL threshold exceeded
+[455976.134] ERR thermal_zone1: cpu1 temp 106.5°C CRITICAL threshold exceeded
+[455976.287] ERR WHEA: Uncorrectable error logged
+[455976.412] ERR WHEA: Uncorrectable error logged
+[455976.545] ERR WHEA: Uncorrectable error logged
+[455977.024] ERR WHEA: Uncorrectable error logged
+[455977.134] ERR WHEA: Uncorrectable error logged
+[455977.287] ERR WHEA: Uncorrectable hardware error detected
+[455977.412] ERR WHEA: Uncorrectable hardware error detected
+[455977.545] ERR WHEA: Uncorrectable hardware error detected
+[455978.025] ERR WHEA: Uncorrectable hardware error detected
+[455978.134] ERR WHEA: Uncorrectable hardware error detected
+[455978.287] ERR WHEA: Uncorrectable hardware error detected
+[455978.412] ERR WHEA: Uncorrectable hardware error detected
+[455978.545] ERR WHEA: Uncorrectable hardware error detected
+[455979.026] ERR WHEA: Uncorrectable hardware error detected
+[455979.134] ERR WHEA: Uncorrectable hardware error detected
+[455979.287] ERR WHEA: Uncorrectable hardware error detected
+[455979.412] ERR WHEA: Uncorrectable hardware error detected
+[455979.545] ERR WHEA: Uncorrectable hardware error detected
+[455980.027] ERR WHEA: Uncorrectable hardware error detected
+[455980.134] ERR WHEA: Uncorrectable hardware error detected
+[455980.287] ERR WHEA: Uncorrectable hardware error detected
+[455980.412] ERR WHEA: Uncorrectable hardware error detected
+[455980.545] ERR WHEA: Uncorrectable hardware error detected
+[455981.028] ERR WHEA: Uncorrectable hardware error detected
+[455981.134] ERR WHEA: Uncorrectable hardware error detected
+[455981.287] ERR WHEA: Uncorrectable hardware error detected
+[455981.412] ERR WHEA: Uncorrectable hardware error detected
+[455981.545] ERR WHEA: Uncorrectable hardware error detected
+[455982.029] ERR WHEA: Uncorrectable hardware error detected
+[455982.134] ERR WHEA: Uncorrectable hardware error detected
+[455982.287] ERR WHEA: Uncorrectable hardware error detected
+[455982.412] ERR WHEA: Uncorrectable hardware error detected
+[455982.545] ERR WHEA: Uncorrectable hardware error detected
+[455983.030] ERR WHEA: Uncorrectable hardware error detected
+[455983.134] ERR WHEA: Uncor

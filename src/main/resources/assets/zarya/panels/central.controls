@@ -1,0 +1,68 @@
+code_key_1	button	1.705	2.895	9.605	10.795	1	0	0	0
+code_key_2	button	3.305	4.495	9.605	10.795	1	0	0	0
+code_key_3	button	4.905	6.095	9.605	10.795	1	0	0	0
+code_key_4	button	1.705	2.895	8.105	9.295	1	0	0	0
+code_key_5	button	3.305	4.495	8.105	9.295	1	0	0	0
+code_key_6	button	4.905	6.095	8.105	9.295	1	0	0	0
+code_key_7	button	1.705	2.895	6.605	7.795	1	0	0	0
+code_key_8	button	3.305	4.495	6.605	7.795	1	0	0	0
+code_key_9	button	4.905	6.095	6.605	7.795	1	0	0	0
+code_clear_key	button	1.705	2.895	5.105	6.295	1	0	0	0
+code_key_0	button	3.305	4.495	5.105	6.295	1	0	0	0
+code_enter_key	button	4.905	6.095	5.105	6.295	1	0	0	0
+master_switch_lever	slider	18.100	20.700	3.400	11.400	3	0	10.200	-5.600
+monitor_boot_button	button	22.980	24.220	5.780	7.020	1	0	0	0
+atmospheric_purge_A_button	button	33.352	37.048	7.552	11.248	1	0	0	0
+atmospheric_purge_B_button	button	41.552	45.248	7.552	11.248	1	0	0	0
+fx_green_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_red_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_3	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_4	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_amber_5	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+fx_red_6	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_blue_7	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+fx_red_8	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_amber_9	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+fx_green_10	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_11	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_12	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_13	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_14	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_15	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_16	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_17	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_18	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_19	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_20	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_21	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_22	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_23	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_24	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_25	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_26	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_27	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_28	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_29	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_30	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_31	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_32	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_33	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_34	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_35	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_36	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_amber_37	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+fx_green_38	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_green_39	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+purge_a_ready	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+purge_b_ready	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+purge_cooldown_0	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_1	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_5	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_6	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_7	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_8	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+purge_cooldown_9	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+fx_green_40	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333

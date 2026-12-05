@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved, see LICENSE.txt"
+
+[[mods]]
+modId = "zarya"
+version = "${mod_version}"
+displayName = "Project ZARYA"
+description = '''
+The Mirny Nuclear Research Facility reactor game. A single-reactor control room simulation.
+'''
+
+[[dependencies.zarya]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.zarya]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "zarya.mixins.json"

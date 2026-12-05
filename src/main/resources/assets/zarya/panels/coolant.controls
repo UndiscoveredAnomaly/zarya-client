@@ -1,0 +1,51 @@
+reservoir_pump_1_switch	slider	16.850	18.450	6.600	10.750	2	1	9.750	-2.150
+reservoir_pump_2_switch	slider	21.650	23.250	6.600	10.750	2	1	9.750	-2.150
+reservoir_pump_3_switch	slider	26.450	28.050	6.600	10.750	2	1	9.750	-2.150
+reservoir_level_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_3	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+reservoir_level_4	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+reservoir_level_5	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+reservoir_level_6	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_7	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_8	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_9	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_10	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_11	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_12	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_level_13	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_needle	dial	0	0	0	0	0	0	0	0	39.5500	11.6653	8.4780	0.5500	-120.0000	240.0000
+reservoir_feed_ok	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_low	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+reservoir_empty	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_n2_ok	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_1_flow_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_1_flow_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_1_flow_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_1_flow_3	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_1_flow_4	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_1_on	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_1_off	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+reservoir_pump_2_flow_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_2_flow_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_2_flow_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_2_flow_3	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_2_flow_4	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_2_on	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_2_off	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+reservoir_pump_3_flow_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_3_flow_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_3_flow_2	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_3_flow_3	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_3_flow_4	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_3_on	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+reservoir_pump_3_off	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+fx_green_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_amber_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+service_aux_ok	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+service_aux_fault	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+service_spare_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+service_spare_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+service_key_ok	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+service_key_call	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667

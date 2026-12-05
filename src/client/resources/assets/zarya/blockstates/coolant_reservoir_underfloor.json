@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "zarya:block/coolant_reservoir_underfloor"
+    }
+  }
+}

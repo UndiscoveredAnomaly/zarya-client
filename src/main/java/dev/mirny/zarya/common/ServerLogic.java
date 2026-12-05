@@ -1,0 +1,102 @@
+package dev.mirny.zarya.common;
+
+import dev.mirny.zarya.block.BreakerCoreBlock;
+import dev.mirny.zarya.block.CblFuelCellBlock;
+import dev.mirny.zarya.block.ConsoleBE;
+import dev.mirny.zarya.block.ConsoleBlock;
+import dev.mirny.zarya.block.GeneratorBlock;
+import dev.mirny.zarya.block.MrsaBE;
+import dev.mirny.zarya.block.MrsaBlock;
+import dev.mirny.zarya.block.SwitchgearBlock;
+import dev.mirny.zarya.block.ValveBE;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+public interface ServerLogic {
+    String IMPLEMENTATION = "dev.mirny.zarya.server.ServerLogicImpl";
+
+    ServerLogic NONE = new ServerLogic() {
+    };
+
+    static ServerLogic get() {
+        return Holder.LOGIC;
+    }
+
+    static boolean present() {
+        return Holder.LOGIC != NONE;
+    }
+
+    final class Holder {
+        static final ServerLogic LOGIC = load();
+
+        private Holder() {
+        }
+
+        private static ServerLogic load() {
+            try {
+                return (ServerLogic) Class.forName(IMPLEMENTATION).getDeclaredConstructor().newInstance();
+            } catch (ClassNotFoundException e) {
+                return NONE;
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("The server logic is present but cannot be created", e);
+            }
+        }
+    }
+
+    default void coreTick(Level level, BlockPos pos) {
+    }
+
+    default void breakerCoreTick(Level level, BlockPos pos, BlockState state) {
+    }
+
+    default void breakerInspect(ServerLevel level, ServerPlayer player, BlockPos pos, BreakerCoreBlock block) {
+    }
+
+    default void signalTick(Level level, BlockPos pos, BlockState state) {
+    }
+
+    default void mrsaTick(Level level, BlockPos pos, BlockState state, MrsaBE be) {
+    }
+
+    default void valvePress(ValveBE be, ServerPlayer player) {
+    }
+
+    default void valveTick(Level level, BlockPos pos, BlockState state, ValveBE be) {
+    }
+
+    default InteractionResult consoleClick(ConsoleBlock block, int index, ConsoleBE console, float b, Level level, BlockPos pos, Player player) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default InteractionResult mrsaUse(MrsaBlock block, MrsaBE be, Level level, BlockPos pos, Player player, ItemStack stack) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default InteractionResult fuelCellUse(CblFuelCellBlock block, Level level, BlockPos pos, Player player, ItemStack stack) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default ItemInteractionResult generatorFill(GeneratorBlock block, ItemStack stack, Level level, BlockPos pos, Player player) {
+        return ItemInteractionResult.SUCCESS;
+    }
+
+    default InteractionResult generatorStatus(GeneratorBlock block, Level level, Player player) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default InteractionResult switchgearUse(SwitchgearBlock block, Level level, BlockPos anchor, Player player) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default double reservoirPercent(MinecraftServer server) {
+        return 0;
+    }
+}

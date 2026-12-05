@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "zarya:block/signal_purge_running_off"
+    },
+    "powered=true": {
+      "model": "zarya:block/signal_purge_running_on"
+    }
+  }
+}
