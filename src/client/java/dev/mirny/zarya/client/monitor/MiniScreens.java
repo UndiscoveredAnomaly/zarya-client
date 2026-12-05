@@ -307,6 +307,7 @@ public final class MiniScreens {
 
     private static void compactBar(Canvas c, float x, float y, float w, String label, String value, double fraction,
                                    int color, int valueColor, double... marks) {
+        if (Double.isNaN(fraction)) value = "ERR";
         c.layer(2);
         c.text(label, x, y, 1F, WHITE);
         c.textRight(value, x + w, y, 1F, valueColor);
@@ -317,6 +318,7 @@ public final class MiniScreens {
 
     private static void stacked(Canvas c, float x, float y, float w, String label, String value, double fraction, int color,
                                 int valueColor, double... marks) {
+        if (Double.isNaN(fraction)) value = "ERR";
         c.layer(2);
         c.text(label, x, y, 1F, WHITE);
         c.text(value, x, y + 9.5F, fit(c, value, 1.2F, w), valueColor);

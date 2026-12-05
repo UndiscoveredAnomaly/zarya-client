@@ -7,6 +7,8 @@ import dev.mirny.zarya.block.ConsoleBlock;
 import dev.mirny.zarya.block.GeneratorBlock;
 import dev.mirny.zarya.block.MrsaBE;
 import dev.mirny.zarya.block.MrsaBlock;
+import dev.mirny.zarya.block.QpuMountBE;
+import dev.mirny.zarya.block.QpuMountBlock;
 import dev.mirny.zarya.block.SwitchgearBlock;
 import dev.mirny.zarya.block.ValveBE;
 import net.minecraft.core.BlockPos;
@@ -64,6 +66,16 @@ public interface ServerLogic {
     }
 
     default void mrsaTick(Level level, BlockPos pos, BlockState state, MrsaBE be) {
+    }
+
+    default void qpuTick(Level level, BlockPos pos, BlockState state, QpuMountBE be) {
+    }
+
+    default void qpuRemoved(Level level, BlockPos pos, BlockState state) {
+    }
+
+    default InteractionResult qpuUse(QpuMountBlock block, QpuMountBE be, Level level, BlockPos pos, Player player, ItemStack stack) {
+        return InteractionResult.SUCCESS;
     }
 
     default void valvePress(ValveBE be, ServerPlayer player) {

@@ -47,6 +47,10 @@ public final class MainframeScreens {
             RackBsod.draw(c, pos, w, h, bsodAge, w / (float) RackScreen.W);
             return;
         }
+        if (variant.content() == MiniMonitorContent.QPU_STATUS) {
+            QpuStatusScreen.draw(c, w, h, s);
+            return;
+        }
         c.layer(0);
         c.rect(0, 0, w, h, BG);
         c.layer(1);

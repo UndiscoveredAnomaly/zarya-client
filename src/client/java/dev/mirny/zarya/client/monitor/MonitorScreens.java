@@ -321,7 +321,7 @@ public final class MonitorScreens {
         int colour = OutputBand.colour(s, CYAN, GREEN);
         c.layer(2);
         c.text(label, x, y, 1.3F, WHITE);
-        c.textRight(OutputBand.value(s), x + w, y, 1.3F, s.meetingDemand() ? GREEN : WHITE);
+        c.textRight(Double.isNaN(OutputBand.fraction(s)) ? "ERR" : OutputBand.value(s), x + w, y, 1.3F, s.meetingDemand() ? GREEN : WHITE);
         gridBar(c, x, y + 17, w, 22, OutputBand.fraction(s), colour);
         demandBand(c, x, y + 17, w, 22, s, colour);
     }
@@ -392,6 +392,7 @@ public final class MonitorScreens {
 
     private static void bar(Canvas c, float x, float y, float w, String label, String value, double fraction, int color,
                             double... marks) {
+        if (Double.isNaN(fraction)) value = "ERR";
         c.layer(2);
         c.text(label, x, y, 1.3F, WHITE);
         c.textRight(value, x + w, y, 1.3F, WHITE);
@@ -405,7 +406,7 @@ public final class MonitorScreens {
     private static void fuelBar(Canvas c, float x, float y, float w, Snapshot s) {
         c.layer(2);
         c.text("FUEL", x, y, 1.3F, WHITE);
-        c.textRight(fmt("%.0f %%", s.fuel()), x + w, y, 1.3F, WHITE);
+        c.textRight(Double.isNaN(s.fuel()) ? "ERR" : fmt("%.0f %%", s.fuel()), x + w, y, 1.3F, WHITE);
         float bx = x;
         float by = y + 17;
         float bh = 22;
@@ -449,6 +450,10 @@ public final class MonitorScreens {
     }
 
     static void gridBar(Canvas c, float x, float y, float w, float h, double fraction, int color) {
+        if (Double.isNaN(fraction)) {
+            fraction = 1;
+            color = RED;
+        }
         float f = (float) Math.max(0, Math.min(1, fraction));
         c.layer(2);
         c.rect(x - 2F, y - 2F, w + 4, h + 4, FRAME);
@@ -458,6 +463,10 @@ public final class MonitorScreens {
     }
 
     private static void verticalBar(Canvas c, float x, float y, float w, float h, double fraction, int color) {
+        if (Double.isNaN(fraction)) {
+            fraction = 1;
+            color = RED;
+        }
         float f = (float) Math.max(0, Math.min(1, fraction));
         c.layer(2);
         c.rect(x - 2F, y - 2F, w + 4, h + 4, FRAME);

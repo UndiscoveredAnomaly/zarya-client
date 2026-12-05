@@ -49,7 +49,9 @@ public class MiniMonitorRenderer implements BlockEntityRenderer<MiniMonitorBE> {
                        int overlay) {
         Direction facing = screen.getBlockState().getValue(MiniMonitorBlock.FACING);
         MiniMonitorVariant variant = screen.variant();
-        Snapshot snapshot = ClientState.get();
+        Snapshot raw = ClientState.get();
+        boolean readout = !variant.content().mainframe() && !variant.content().dressing() && !variant.content().terminal();
+        Snapshot snapshot = readout ? dev.mirny.zarya.client.monitor.Readouts.view(raw) : raw;
         long gameTime = screen.getLevel() == null ? 0 : screen.getLevel().getGameTime();
         float time = (gameTime + partialTick) / 20F;
 
@@ -64,8 +66,9 @@ public class MiniMonitorRenderer implements BlockEntityRenderer<MiniMonitorBE> {
             MainframeScreens.draw(painter, variant, snapshot, time, ClientState.bootAge(), ClientState.bsodAge(),
                     ClientState.sinceSnapshot(), screen.getBlockPos().asLong());
         } else {
-            MiniScreens.draw(painter, variant, snapshot, time, ClientState.bootAge(), ClientState.bsodAge(),
+            MiniScreens.draw(readout ? dev.mirny.zarya.client.monitor.Readouts.canvas(painter, raw) : painter, variant, snapshot, time, ClientState.bootAge(), ClientState.bsodAge(),
                     ClientState.countdown(), ClientState.purgeAge(), screen.getBlockPos().asLong());
+            if (readout) dev.mirny.zarya.client.monitor.Readouts.glitch(painter, raw, variant.faceWidth(), variant.faceHeight());
         }
         painter.flush();
 

@@ -12,6 +12,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 import net.minecraft.resources.ResourceLocation;
@@ -31,11 +33,26 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.DATUM_DISPLAY_BE.get(), DatumDisplayRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.COOLANT_RESERVOIR_BE.get(), CoolantReservoirRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.MRSA_BE.get(), MrsaRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.QPU_MOUNT_BE.get(), QpuMountRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CBL_EMITTER_BE.get(), CblEmitterRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CBL_FUEL_CELL_BE.get(), CblFuelCellRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void registerItemRenderers(RegisterClientExtensionsEvent event) {
+            IClientItemExtensions qpu = new IClientItemExtensions() {
+                private QpuItemRenderer renderer;
+
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (renderer == null) renderer = new QpuItemRenderer();
+                    return renderer;
+                }
+            };
+            event.registerItem(qpu, ZaryaMod.QPU.get(), ZaryaMod.SPENT_QPU.get());
         }
 
         @SubscribeEvent

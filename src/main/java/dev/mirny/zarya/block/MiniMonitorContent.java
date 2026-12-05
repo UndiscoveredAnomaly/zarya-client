@@ -5,6 +5,7 @@ public enum MiniMonitorContent {
     COOLANT("Coolant Reservoir", false),
     MAINFRAME_STATUS("Mainframe Status", true),
     MAINFRAME_SAFETY("Mainframe Safety and Network", true),
+    QPU_STATUS("QPU Monitoring", true),
     FACILITY("Facility Status", false),
     EVACUATION("Evacuation Route", false),
     NOTICE("Notice Board", false),

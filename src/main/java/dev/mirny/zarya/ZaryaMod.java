@@ -32,6 +32,8 @@ import dev.mirny.zarya.block.MiniMonitorBlock;
 import dev.mirny.zarya.block.MiniMonitorVariant;
 import dev.mirny.zarya.block.MonitorBE;
 import dev.mirny.zarya.block.MrsaBE;
+import dev.mirny.zarya.block.QpuMountBE;
+import dev.mirny.zarya.block.QpuMountBlock;
 import dev.mirny.zarya.block.MrsaBlock;
 import dev.mirny.zarya.block.MassCoilBE;
 import dev.mirny.zarya.block.MassCoilBlock;
@@ -216,6 +218,26 @@ public class ZaryaMod {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MrsaBE>> MRSA_BE =
             BLOCK_ENTITIES.register("mrsa", () -> BlockEntityType.Builder.of(MrsaBE::new,
                     MRSA_ARRAYS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final String[] QPU_MOUNT_IDS = {"qpu_mount_1", "qpu_mount_2", "qpu_mount_3"};
+    public static final List<DeferredBlock<QpuMountBlock>> QPU_MOUNTS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> QPU_MOUNT_ITEMS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < QPU_MOUNT_IDS.length; i++) {
+            int index = i;
+            DeferredBlock<QpuMountBlock> block = BLOCKS.registerBlock(QPU_MOUNT_IDS[i], props -> new QpuMountBlock(props, index), plate());
+            QPU_MOUNTS.add(block);
+            QPU_MOUNT_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QpuMountBE>> QPU_MOUNT_BE =
+            BLOCK_ENTITIES.register("qpu_mount", () -> BlockEntityType.Builder.of(QpuMountBE::new,
+                    QPU_MOUNTS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredItem<Item> QPU = ITEMS.registerSimpleItem("qpu", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> SPENT_QPU = ITEMS.registerSimpleItem("spent_qpu", new Item.Properties().stacksTo(1));
 
     public static final DeferredBlock<MrsaExhaustBlock> MRSA_EXHAUST =
             BLOCKS.registerBlock("mrsa_exhaust", props -> new MrsaExhaustBlock(props, false), plate());
@@ -403,6 +425,9 @@ public class ZaryaMod {
                         VALVE_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(REACTOR_CORE_ITEM.get());
                         MRSA_ITEMS.forEach(item -> output.accept(item.get()));
+                        QPU_MOUNT_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(QPU.get());
+                        output.accept(SPENT_QPU.get());
                         output.accept(MRSA_EXHAUST_ITEM.get());
                         output.accept(MRSA_EXHAUST_FULL_ITEM.get());
                         MASS_COIL_ITEMS.forEach(item -> output.accept(item.get()));

@@ -23,7 +23,8 @@ public record Snapshot(
         int cblPurgeBits, double[] cblCooldown,
         boolean prep, double startupAge, int[] ports, double evacAge, double shutdownAge, int shutdownResult,
         int alert, double standDown, double endAge,
-        int grid, int gridBits, double demandMw, boolean meetingDemand, double[] genFuel) {
+        int grid, int gridBits, double demandMw, boolean meetingDemand, double[] genFuel,
+        int qpuBits, int qpuSeed, double qpuGlitchAge) {
 
     public static final int MONITORS_OFF = 0;
     public static final int MONITORS_BLANK = 1;
@@ -34,6 +35,55 @@ public record Snapshot(
 
     public static String kelvin(double k) {
         return k >= 1e7 ? String.format(java.util.Locale.ROOT, "%.1f MK", k / 1e6) : String.format(java.util.Locale.ROOT, "%,.0f K", k);
+    }
+
+    public Snapshot withReadouts(double temp, double pressure, double stress, double integrity, double fuel, double powerMw,
+                                 double reservoir, double demandMw, double[] massStress, double[] genFuel) {
+        return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
+                overclock, overclockRamp, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
+                monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
+                massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
+                shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
+                qpuGlitchAge);
+    }
+
+    public Snapshot withMonitorError(int code) {
+        return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
+                overclock, overclockRamp, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
+                code, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
+                massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
+                shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
+                qpuGlitchAge);
+    }
+
+    public Snapshot withQpu(int bits, int seed, double glitch) {
+        return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
+                overclock, overclockRamp, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
+                monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
+                massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
+                shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, bits, seed,
+                glitch);
+    }
+
+    public Snapshot withMonitorState(int state) {
+        return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
+                overclock, overclockRamp, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, state, bootAge,
+                monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
+                massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
+                shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
+                qpuGlitchAge);
+    }
+
+    public QpuHealth qpuHealth(int unit) {
+        return QpuHealth.unpack(qpuBits, unit);
+    }
+
+    public boolean qpuPulled(int unit) {
+        return QpuHealth.unpackPulled(qpuBits, unit);
     }
 
     public boolean vent(int i) {
@@ -212,7 +262,7 @@ public record Snapshot(
                 filled(ReactorConstants.VENTS, 1), 0b11, filled(ReactorConstants.MASS_RAILS, ReactorConstants.MASS_START_LEVEL),
                 new double[ReactorConstants.MASS_RAILS], new double[ReactorConstants.MASS_RAILS], 0, new double[ReactorConstants.CBLS],
                 false, -1, idlePorts(), -1, -1, 0, AlertCode.GREEN.ordinal(), -1, -1,
-                Grid.EXTERNAL.ordinal(), 1 << Grid.EXTERNAL.ordinal(), 0, false, filled(ReactorConstants.GENERATORS, 1));
+                Grid.EXTERNAL.ordinal(), 1 << Grid.EXTERNAL.ordinal(), 0, false, filled(ReactorConstants.GENERATORS, 1), 0, 0, -1);
     }
 
     private static int[] idlePorts() {
