@@ -132,7 +132,7 @@ public final class MonitorScreens {
         String[] labels = {"CORE TEMPERATURE -", "CHAMBER PRESSURE -", "MRSA STRESS -", "MRSA INTEGRITY -", "FUEL -",
                 "NET OUTPUT -", "OVERCLOCK -", "CBL POWER -", "REACTOR STATE -"};
         String[] values = {
-                Snapshot.kelvin(s.temp()), fmt("%,.0f PSI", s.pressure()), s.stressErr() ? "ERR" : fmt("%.0f %%", s.stress()),
+                Snapshot.kelvin(s.temp()), fmt("%,.0f KPA", s.pressure()), s.stressErr() ? "ERR" : fmt("%.0f %%", s.stress()),
                 s.auxiliaryShielding() ? AUXILIARY : fmt("%.0f %%", s.integrity()), fmt("%.0f %%", s.fuel()), fmt("%.0f MW", s.powerMw()),
                 fmt("%.0f %%", s.overclock()), fmt("%.0f %%", ReactorConstants.laserPercent(s.cblPower())), phase.display};
         int[] colors = {tempColor(s.temp()), pressureColor(s.pressure()), stressColor(s.stress()),
@@ -169,7 +169,7 @@ public final class MonitorScreens {
         float bw = 180;
         bar(c, bx, 178, bw, "TEMPERATURE", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()),
                 3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
-        bar(c, bx, 236, bw, "PRESSURE", fmt("%,.0f PSI", s.pressure()), s.pressure() / 16000,
+        bar(c, bx, 236, bw, "PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000,
                 pressureColor(s.pressure()), ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
         if (s.auxiliaryShielding()) {
             auxiliaryBar(c, bx, 294, bw, "MRSA INTEGRITY");

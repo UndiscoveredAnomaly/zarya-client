@@ -223,7 +223,7 @@ public record Snapshot(
     }
 
     public boolean startupAlarm() {
-        return startingUp();
+        return prep || startingUp();
     }
 
     public boolean powersurgeAlarm() {

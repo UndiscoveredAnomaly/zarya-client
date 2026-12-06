@@ -104,7 +104,7 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
                 new double[]{3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0}, GREY);
         y += step;
         boolean badPressure = s.pressure() < ReactorConstants.STALL_PRESSURE || s.pressure() > 10000;
-        bar(p, y, "PRESSURE", String.format("%,.0f PSI", s.pressure()), s.pressure() / 16000,
+        bar(p, y, "PRESSURE", String.format("%,.0f KPA", s.pressure()), s.pressure() / 16000,
                 badPressure ? RED : GREEN, new double[]{1500 / 16000.0, 10000 / 16000.0}, RED);
         y += step;
         bar(p, y, "MRSA STRESS", s.stressErr() ? "ERR" : String.format("%.0f%%", s.stress()), s.stress() / 100,

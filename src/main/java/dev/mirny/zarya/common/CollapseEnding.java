@@ -16,12 +16,15 @@ public final class CollapseEnding {
     public static final double RIP_PULL = 0.2;
     public static final double DEFAULT_PULL = RIP_PULL / ((1 - RIP_DISTANCE / PULL_RADIUS) * (1 - RIP_DISTANCE / PULL_RADIUS));
     public static final double DEFAULT_SHADOW = 3 * Math.sqrt(3) / 2;
-    public static final double DEFAULT_PULL_SPEED = 2;
+    public static final double DEFAULT_PULL_SPEED = 3;
+    public static final double DEFAULT_SWIRL = 0.1;
+    public static final double SWEEP_LIMIT = 16;
 
     private static volatile double fullGravity = DEFAULT_GRAVITY;
     private static volatile double pullMax = DEFAULT_PULL;
     private static volatile double shadow = DEFAULT_SHADOW;
     private static volatile double pullSpeed = DEFAULT_PULL_SPEED;
+    private static volatile double swirlMax = DEFAULT_SWIRL;
 
     private CollapseEnding() {
     }
@@ -40,6 +43,14 @@ public final class CollapseEnding {
 
     public static void setPullMax(double acceleration) {
         pullMax = Math.max(0, Math.min(2, acceleration));
+    }
+
+    public static double swirlMax() {
+        return swirlMax;
+    }
+
+    public static void setSwirlMax(double acceleration) {
+        swirlMax = Math.max(0, Math.min(1, acceleration));
     }
 
     public static double shadow() {
@@ -66,6 +77,25 @@ public final class CollapseEnding {
         if (!(distance < PULL_RADIUS)) return 0;
         double u = 1 - Math.max(0, distance) / PULL_RADIUS;
         return pullMax * u * u;
+    }
+
+    public static double swirl(double distance) {
+        if (!(distance < PULL_RADIUS)) return 0;
+        double u = 1 - Math.max(0, distance) / PULL_RADIUS;
+        return swirlMax * u * u;
+    }
+
+    public static double segmentDistance(double px, double py, double pz, double ax, double ay, double az, double bx, double by, double bz) {
+        double dx = bx - ax;
+        double dy = by - ay;
+        double dz = bz - az;
+        double length2 = dx * dx + dy * dy + dz * dz;
+        double t = length2 > 0 ? ((px - ax) * dx + (py - ay) * dy + (pz - az) * dz) / length2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        double ex = ax + dx * t - px;
+        double ey = ay + dy * t - py;
+        double ez = az + dz * t - pz;
+        return Math.sqrt(ex * ex + ey * ey + ez * ez);
     }
 
     public static double boxDistance(double x, double y, double z, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {

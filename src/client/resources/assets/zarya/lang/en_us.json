@@ -275,6 +275,7 @@
   "block.zarya.coolant_panel_offset": "Coolant Reservoir Screen (3x2, Panel Offset)",
   "block.zarya.coolant_tilted": "Coolant Reservoir Screen (3x2, Tilted)",
   "death.attack.spaghettified": "%1$s was spaghettified",
+  "death.attack.vaporized": "%1$s was vaporized into a cloud of atoms",
   "block.zarya.switchgear_primary": "PRIMARY Grid Switchgear",
   "block.zarya.switchgear_auxiliary": "AUXILIARY Grid Switchgear",
   "block.zarya.switchgear_external": "EXTERNAL Grid Switchgear",

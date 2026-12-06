@@ -64,7 +64,7 @@ final class MonitorEmergency {
         float colRight = w / 2F + 14;
         boolean linked = s.rcmsLinked();
         c.text("CORE TEMPERATURE - " + (linked ? Snapshot.kelvin(s.temp()) : ERR), x0, rowsY, 1.35F, BLACK);
-        c.text("CHAMBER PRESSURE - " + (linked ? String.format(Locale.ROOT, "%,.0f PSI", s.pressure()) : ERR),
+        c.text("CHAMBER PRESSURE - " + (linked ? String.format(Locale.ROOT, "%,.0f KPA", s.pressure()) : ERR),
                 x0, rowsY + row, 1.35F, BLACK);
         c.text("MRSA INTEGRITY - " + (!linked ? ERR : s.auxiliaryShielding() ? "AUXILIARY" : String.format(Locale.ROOT, "%.0f %%", s.integrity())),
                 x0, rowsY + 2 * row, 1.35F, BLACK);

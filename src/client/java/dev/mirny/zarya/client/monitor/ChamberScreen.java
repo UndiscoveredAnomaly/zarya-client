@@ -41,7 +41,7 @@ final class ChamberScreen {
             case DO_NOT_ENTER -> 180 + 20 * Math.sin(time / 3.0);
         };
         String[] value = {
-                Snapshot.kelvin(s.temp()), fmt("%,.0f PSI", s.pressure()),
+                Snapshot.kelvin(s.temp()), fmt("%,.0f KPA", s.pressure()),
                 s.stressErr() ? "ERR" : fmt("%.0f %%", s.stress()),
                 s.auxiliaryShielding() ? "AUXILIARY" : fmt("%.0f %%", s.integrity()),
                 fmt("%.0f %%", s.fuel()), fmt("%.0f MW", s.powerMw()),

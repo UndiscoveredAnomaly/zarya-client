@@ -144,7 +144,7 @@ public final class MiniScreens {
         bar(c, MARGIN, y, barW, "CORE TEMPERATURE", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()), WHITE,
                 3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
         y += BAR_PITCH;
-        bar(c, MARGIN, y, barW, "CHAMBER PRESSURE", fmt("%,.0f PSI", s.pressure()), s.pressure() / 16000,
+        bar(c, MARGIN, y, barW, "CHAMBER PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000,
                 pressureColor(s.pressure()), WHITE, ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
         y += BAR_PITCH;
         if (s.stressErr()) {
@@ -225,7 +225,7 @@ public final class MiniScreens {
     private static void vitals(Canvas c, float x, float y, float w, float pitch, Snapshot s) {
         compactBar(c, x, y, w, "CORE TEMPERATURE", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()), WHITE,
                 3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
-        compactBar(c, x, y + pitch, w, "CHAMBER PRESSURE", fmt("%,.0f PSI", s.pressure()), s.pressure() / 16000,
+        compactBar(c, x, y + pitch, w, "CHAMBER PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000,
                 pressureColor(s.pressure()), WHITE, ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
         stress(c, x, y + 2 * pitch, w, s);
     }
@@ -290,7 +290,7 @@ public final class MiniScreens {
         float bw = w - 16;
         stacked(c, x, 38, bw, "CORE TEMP", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()), WHITE,
                 3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
-        stacked(c, x, 74, bw, "PRESSURE", fmt("%,.0f PSI", s.pressure()), s.pressure() / 16000, pressureColor(s.pressure()),
+        stacked(c, x, 74, bw, "PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000, pressureColor(s.pressure()),
                 WHITE, ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
         if (s.stressErr()) {
             stacked(c, x, 110, bw, "MRSA STRESS", "ERR", 1, RED, RED, 0.75);

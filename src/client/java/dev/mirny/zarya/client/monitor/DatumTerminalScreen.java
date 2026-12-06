@@ -50,7 +50,7 @@ final class DatumTerminalScreen {
         table(c, row++, x, origin, scale, "PHASE", phase, TerminalText.LABEL, "MODE", mode, TerminalText.WHITE);
         table(c, row++, x, origin, scale, "UPTIME", RackScreen.uptime(time, 0), TerminalText.LABEL, null, null, 0);
         table(c, row++, x, origin, scale, "CORE", Snapshot.kelvin(s.temp()), tempColour(s.temp()),
-                "PRESSURE", String.format(Locale.ROOT, "%,.0f PSI", s.pressure()), TerminalText.WHITE);
+                "PRESSURE", String.format(Locale.ROOT, "%,.0f KPA", s.pressure()), TerminalText.WHITE);
         table(c, row++, x, origin, scale, "STRESS", String.format(Locale.ROOT, "%.0f %%", s.stress()), stressColour(s.stress()),
                 "INTEGRITY", String.format(Locale.ROOT, "%.0f %%", s.integrity()), TerminalText.WHITE);
         table(c, row++, x, origin, scale, "FUEL", String.format(Locale.ROOT, "%.0f %%", s.fuel()),

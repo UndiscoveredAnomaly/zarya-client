@@ -84,15 +84,13 @@ public final class OverclockScreen {
         double[] fx = effects(oc);
         String[] label = {"OUTPUT", "FUEL BURN", "PRESSURE", "STRESS"};
         String[] value = {
-                String.format(Locale.ROOT, "x%.1f", fx[0]), String.format(Locale.ROOT, "x%.1f", fx[1]),
+                String.format(Locale.ROOT, "x%.1f", fx[0]), String.format(Locale.ROOT, "x%.2f", fx[1]),
                 String.format(Locale.ROOT, "x%.1f", fx[2]), String.format(Locale.ROOT, "+%.0f K", fx[3])};
         for (int i = 0; i < label.length; i++) {
             float y = 21 + i * ROW;
             c.text(label[i], 62, y, TEXT, GREY);
             c.textRight(value[i], W - MARGIN, y, TEXT, oc > 0 ? WHITE : DIM);
         }
-        c.text("FEEDBACK", 62, 21 + 4 * ROW, TEXT, GREY);
-        c.textRight(oc > 0 ? "ON" : "OFF", W - MARGIN, 21 + 4 * ROW, TEXT, oc > 0 ? WHITE : DIM);
 
         c.rect(MARGIN, 66, W - 2 * MARGIN, 1, DIM);
         String[] lines = bottomLines(s);

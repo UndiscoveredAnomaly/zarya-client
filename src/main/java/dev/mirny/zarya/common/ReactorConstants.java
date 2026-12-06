@@ -40,7 +40,7 @@ public final class ReactorConstants {
     public static final double POWER_SCALE = 20;
     public static final double MAX_OUTPUT_MW = 175 * POWER_SCALE;
     public static final double OC_OUTPUT = 1.0;
-    public static final double OC_FUEL = 1.5;
+    public static final double OC_FUEL = 0.75;
     public static final double OC_PRESSURE = 0.5;
     public static final double OC_STRESS_SHIFT = 500;
     public static final double STRESS_FROM = 100;
