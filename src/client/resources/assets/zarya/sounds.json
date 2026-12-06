@@ -1,68 +1,4 @@
 {
-  "music.phase1": {
-    "sounds": [
-      {
-        "name": "zarya:phase1",
-        "stream": true
-      }
-    ]
-  },
-  "music.phase2": {
-    "sounds": [
-      {
-        "name": "zarya:phase2",
-        "stream": true
-      }
-    ]
-  },
-  "music.phase3": {
-    "sounds": [
-      {
-        "name": "zarya:phase3",
-        "stream": true
-      }
-    ]
-  },
-  "music.phase4": {
-    "sounds": [
-      {
-        "name": "zarya:phase4",
-        "stream": true
-      }
-    ]
-  },
-  "music.reactor_purge": {
-    "sounds": [
-      {
-        "name": "zarya:reactor_purge",
-        "stream": true
-      }
-    ]
-  },
-  "music.startup": {
-    "sounds": [
-      {
-        "name": "zarya:startup_music",
-        "stream": true
-      }
-    ]
-  },
-  "music.mrsa_instability_1": {
-    "sounds": [
-      {
-        "name": "zarya:mrsa_instability_1",
-        "stream": true
-      }
-    ]
-  },
-  "music.mrsa_instability_2": {
-    "sounds": [
-      {
-        "name": "zarya:mrsa_instability_2",
-        "stream": true
-      }
-    ]
-  },
   "sfx.notice": {
     "sounds": [
       "zarya:notice"
@@ -223,38 +159,6 @@
       {
         "name": "zarya:hydraulic_lift",
         "attenuation_distance": 32
-      }
-    ]
-  },
-  "music.phase2_failed": {
-    "sounds": [
-      {
-        "name": "zarya:phase2_failed",
-        "stream": true
-      }
-    ]
-  },
-  "music.shutdown_build": {
-    "sounds": [
-      {
-        "name": "zarya:shutdown_build",
-        "stream": true
-      }
-    ]
-  },
-  "music.shutdown_release": {
-    "sounds": [
-      {
-        "name": "zarya:shutdown_release",
-        "stream": true
-      }
-    ]
-  },
-  "music.shutdown_outro": {
-    "sounds": [
-      {
-        "name": "zarya:shutdown_outro",
-        "stream": true
       }
     ]
   },
