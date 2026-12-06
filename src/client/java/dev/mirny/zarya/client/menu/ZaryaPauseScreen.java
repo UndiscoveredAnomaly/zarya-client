@@ -12,6 +12,8 @@ final class ZaryaPauseScreen extends WrappedScreen {
     private static final Set<String> DROPPED = Set.of("menu.sendFeedback", "menu.reportBugs", "menu.feedback",
             "menu.server_links", "menu.playerReporting", "menu.game");
 
+    private static final String CREATE_MENU_BUTTON = "com.simibubi.create.infrastructure.gui.OpenCreateMenuButton";
+
     ZaryaPauseScreen(PauseScreen vanilla) {
         super(vanilla, Component.translatable("menu.paused"), "PAUSED", null);
     }
@@ -29,6 +31,10 @@ final class ZaryaPauseScreen extends WrappedScreen {
         AbstractWidget disconnect = null;
         List<AbstractWidget> others = new ArrayList<>();
         for (AbstractWidget w : widgets) {
+            if (w.getClass().getName().equals(CREATE_MENU_BUTTON)) {
+                w.visible = false;
+                continue;
+            }
             String k = key(w);
             switch (k) {
                 case "menu.returnToGame" -> resume = w;

@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -37,7 +38,7 @@ public final class MenuEvents {
             event.setNewScreen(parent instanceof ZaryaTitleScreen ? parent : new ZaryaTitleScreen());
             return;
         }
-        if (next instanceof TitleScreen) {
+        if (next instanceof TitleScreen || next instanceof JoinMultiplayerScreen) {
             event.setNewScreen(new ZaryaTitleScreen());
         } else if (next instanceof OptionsScreen options) {
             event.setNewScreen(new ZaryaOptionsScreen(options));
