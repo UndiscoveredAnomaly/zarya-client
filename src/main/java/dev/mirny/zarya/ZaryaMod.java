@@ -493,5 +493,9 @@ public class ZaryaMod {
         registrar.playToClient(dev.mirny.zarya.net.ZonesPayload.TYPE, dev.mirny.zarya.net.ZonesPayload.CODEC, dev.mirny.zarya.net.ZonesPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ZoneSelectionPayload.TYPE, dev.mirny.zarya.net.ZoneSelectionPayload.CODEC, dev.mirny.zarya.net.ZoneSelectionPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ZoneBordersPayload.TYPE, dev.mirny.zarya.net.ZoneBordersPayload.CODEC, dev.mirny.zarya.net.ZoneBordersPayload::handle);
+        registrar.configurationToClient(dev.mirny.zarya.net.AuthHelloPayload.TYPE, dev.mirny.zarya.net.AuthHelloPayload.CODEC, dev.mirny.zarya.net.AuthHelloPayload::handle);
+        registrar.configurationToServer(dev.mirny.zarya.net.AuthKeyPayload.TYPE, dev.mirny.zarya.net.AuthKeyPayload.CODEC, dev.mirny.zarya.net.AuthKeyPayload::handle);
+        registrar.configurationToServer(dev.mirny.zarya.net.AuthSubmitPayload.TYPE, dev.mirny.zarya.net.AuthSubmitPayload.CODEC, dev.mirny.zarya.net.AuthSubmitPayload::handle);
+        registrar.configurationToClient(dev.mirny.zarya.net.AuthResultPayload.TYPE, dev.mirny.zarya.net.AuthResultPayload.CODEC, dev.mirny.zarya.net.AuthResultPayload::handle);
     }
 }

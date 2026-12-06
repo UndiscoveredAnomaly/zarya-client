@@ -4,8 +4,18 @@
   "package": "dev.mirny.zarya.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "OptionsSubScreenAccessor",
-    "SoundOptionsScreenMixin"
+    "client.ConnectScreenMixin",
+    "client.DisconnectedScreenAccessor",
+    "client.MinecraftDisconnectMixin",
+    "client.MinecraftLoadingOverlayMixin",
+    "client.AbstractButtonMixin",
+    "client.AbstractSliderButtonMixin",
+    "client.AbstractSelectionListMixin",
+    "client.ScreenBackgroundMixin",
+    "client.ServerPackPushMixin"
+  ],
+  "server": [
+    "server.ServerLoginMixin"
   ],
   "injectors": {
     "defaultRequire": 1

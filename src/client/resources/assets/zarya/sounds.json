@@ -194,5 +194,18 @@
     "sounds": [
       "zarya:gas_can_pour"
     ]
+  },
+  "menu.music": {
+    "sounds": [
+      {
+        "name": "zarya:menu_music",
+        "stream": true
+      }
+    ]
+  },
+  "menu.click": {
+    "sounds": [
+      "zarya:menu_click"
+    ]
   }
 }

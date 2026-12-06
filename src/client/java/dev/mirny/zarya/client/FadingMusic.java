@@ -16,18 +16,13 @@ final class FadingMusic extends AbstractTickableSoundInstance {
     private float fadeOutFrom = 1F;
 
     FadingMusic(SoundEvent event, boolean loop, double fadeIn) {
-        super(event, SoundSource.MASTER, RandomSource.create());
+        super(event, SoundSource.MUSIC, RandomSource.create());
         this.looping = loop;
         this.delay = 0;
         this.attenuation = SoundInstance.Attenuation.NONE;
         this.relative = true;
         this.fadeIn = fadeIn;
         this.volume = fadeIn > 0 ? 0F : 1F;
-    }
-
-    @Override
-    public float getVolume() {
-        return super.getVolume() * ZaryaMusicOptions.volume();
     }
 
     @Override

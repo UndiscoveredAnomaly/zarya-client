@@ -4,6 +4,10 @@ import dev.mirny.zarya.block.MassCoilBE;
 import dev.mirny.zarya.block.MrsaExhaustBE;
 import dev.mirny.zarya.block.RackBE;
 import dev.mirny.zarya.common.ClientLogic;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import dev.mirny.zarya.net.AuthResultPayload;
+import dev.mirny.zarya.net.AuthHelloPayload;
+import dev.mirny.zarya.client.auth.AuthClient;
 import dev.mirny.zarya.zone.ZoneMap;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -49,5 +53,15 @@ public final class ClientLogicImpl implements ClientLogic {
     @Override
     public void mrsaExhaustTick(Level level, BlockPos pos, BlockState state, MrsaExhaustBE be) {
         MrsaExhaustEffects.tick(level, pos, state, be);
+    }
+
+    @Override
+    public void authHello(AuthHelloPayload payload, IPayloadContext context) {
+        AuthClient.onHello(payload, context);
+    }
+
+    @Override
+    public void authResult(AuthResultPayload payload, IPayloadContext context) {
+        AuthClient.onResult(payload, context);
     }
 }

@@ -1,5 +1,11 @@
 package dev.mirny.zarya.common;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import dev.mirny.zarya.net.AuthSubmitPayload;
+
+import dev.mirny.zarya.net.AuthKeyPayload;
+
 import dev.mirny.zarya.block.BreakerCoreBlock;
 import dev.mirny.zarya.block.CblFuelCellBlock;
 import dev.mirny.zarya.block.ConsoleBE;
@@ -110,5 +116,11 @@ public interface ServerLogic {
 
     default double reservoirPercent(MinecraftServer server) {
         return 0;
+    }
+
+    default void authKey(AuthKeyPayload payload, IPayloadContext context) {
+    }
+
+    default void authSubmit(AuthSubmitPayload payload, IPayloadContext context) {
     }
 }

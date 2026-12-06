@@ -109,7 +109,7 @@ public class ZaryaClient {
 
         @SubscribeEvent
         public static void onSelectMusic(SelectMusicEvent event) {
-            if (MusicManager.isPlaying()) event.overrideMusic(null);
+            if (Minecraft.getInstance().level != null) event.overrideMusic(null);
         }
 
         @SubscribeEvent

@@ -24,5 +24,12 @@ versionRange = "[1.21.1]"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies.zarya]]
+modId = "cpm"
+type = "required"
+versionRange = "[0.6,)"
+ordering = "NONE"
+side = "BOTH"
+
 [[mixins]]
 config = "zarya.mixins.json"

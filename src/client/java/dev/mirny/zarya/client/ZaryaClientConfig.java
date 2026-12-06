@@ -4,25 +4,33 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class ZaryaClientConfig {
     public static final ModConfigSpec SPEC;
-    private static final ModConfigSpec.DoubleValue MUSIC_VOLUME;
+    private static final ModConfigSpec.ConfigValue<String> SERVER_ADDRESS;
+    private static final ModConfigSpec.ConfigValue<String> LAST_USERNAME;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        MUSIC_VOLUME = builder
-                .comment("Volume of ZARYA's music tracks. Independent of the vanilla Music slider.")
-                .defineInRange("zaryaMusicVolume", 1.0, 0.0, 1.0);
+        SERVER_ADDRESS = builder
+                .comment("Address the Play button connects to. Leave empty for the built-in address.")
+                .define("serverAddress", "");
+        LAST_USERNAME = builder
+                .comment("The username last logged in on the main menu. Filled in for you; never a password.")
+                .define("lastUsername", "");
         SPEC = builder.build();
     }
 
+    public static String serverAddress() {
+        return SERVER_ADDRESS.get().trim();
+    }
+
+    public static String lastUsername() {
+        return LAST_USERNAME.get().trim();
+    }
+
+    public static void setLastUsername(String value) {
+        LAST_USERNAME.set(value);
+        LAST_USERNAME.save();
+    }
+
     private ZaryaClientConfig() {
-    }
-
-    public static double musicVolume() {
-        return MUSIC_VOLUME.get();
-    }
-
-    public static void setMusicVolume(double value) {
-        MUSIC_VOLUME.set(Math.max(0.0, Math.min(1.0, value)));
-        MUSIC_VOLUME.save();
     }
 }

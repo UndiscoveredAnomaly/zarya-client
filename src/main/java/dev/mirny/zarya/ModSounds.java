@@ -70,6 +70,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_MAINTENANCE = sound("sfx.ambience_maintenance");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_ENGINEERING = sound("sfx.ambience_engineering");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> MENU_MUSIC = sound("menu.music");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MENU_CLICK = sound("menu.click");
+
     private ModSounds() {
     }
 

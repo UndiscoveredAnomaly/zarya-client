@@ -263,8 +263,6 @@
   "block.zarya.datum_display_2x1_panel": "DATUM Display (2x1, Panel)",
   "block.zarya.datum_display_2x1_panel_offset": "DATUM Display (2x1, Panel Offset)",
   "block.zarya.datum_display_2x1_tilted": "DATUM Display (2x1, Tilted)",
-  "soundCategory.zarya_music": "ZARYA Music",
-  "soundCategory.music": "Vanilla Music",
   "block.zarya.datum_terminal_panel": "DATUM Terminal Screen (3x2, Panel)",
   "block.zarya.datum_terminal_panel_offset": "DATUM Terminal Screen (3x2, Panel Offset)",
   "block.zarya.datum_terminal_tilted": "DATUM Terminal Screen (3x2, Tilted)",

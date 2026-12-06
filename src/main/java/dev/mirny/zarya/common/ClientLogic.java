@@ -1,5 +1,11 @@
 package dev.mirny.zarya.common;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import dev.mirny.zarya.net.AuthResultPayload;
+
+import dev.mirny.zarya.net.AuthHelloPayload;
+
 import dev.mirny.zarya.block.MassCoilBE;
 import dev.mirny.zarya.block.MrsaExhaustBE;
 import dev.mirny.zarya.block.RackBE;
@@ -58,5 +64,11 @@ public interface ClientLogic {
     }
 
     default void mrsaExhaustTick(Level level, BlockPos pos, BlockState state, MrsaExhaustBE be) {
+    }
+
+    default void authHello(AuthHelloPayload payload, IPayloadContext context) {
+    }
+
+    default void authResult(AuthResultPayload payload, IPayloadContext context) {
     }
 }
