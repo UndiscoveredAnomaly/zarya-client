@@ -6,7 +6,7 @@ public enum QpuStage {
     public static final double LAG_SECONDS = 3;
     public static final double GARBLE_LAG_SECONDS = 6;
     public static final double REROLL_SECONDS = 20;
-    public static final int[] GARBLED_BY_STATE = {2, 5, 9, 12};
+    public static final int[] GARBLED_BY_STATE = {2, 4, 6, 8};
 
     public static boolean online(QpuHealth health, boolean pulled) {
         return !pulled && health != QpuHealth.OFFLINE;

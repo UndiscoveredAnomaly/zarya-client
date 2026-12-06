@@ -3,12 +3,22 @@ package dev.mirny.zarya.client.monitor;
 final class GarbleCanvas implements Canvas {
     private static final String GLYPHS = "#$%&@?!*+=<>/\\|~^0123456789ABCDEFXZ";
 
+    static final long SHIFT_MILLIS = 500;
+    private static final int MIN_LEN = 4;
+    private static final int MAX_LEN = 5;
+
     private final Canvas inner;
     private final int seed;
+    private final java.util.function.LongSupplier clock;
 
     GarbleCanvas(Canvas inner, int seed) {
+        this(inner, seed, System::currentTimeMillis);
+    }
+
+    GarbleCanvas(Canvas inner, int seed, java.util.function.LongSupplier clock) {
         this.inner = inner;
         this.seed = seed;
+        this.clock = clock;
     }
 
     private static boolean bad(float... v) {
@@ -18,17 +28,15 @@ final class GarbleCanvas implements Canvas {
 
     String scrub(String text) {
         if (!text.contains("NaN")) return text;
+        java.util.Random r = new java.util.Random(seed * 31L + text.hashCode() * 17L + bucket() * 0x9E3779B97F4A7C15L);
+        int len = MIN_LEN + r.nextInt(MAX_LEN - MIN_LEN + 1);
         StringBuilder out = new StringBuilder();
-        int at = 0;
-        int n = 0;
-        for (int i = text.indexOf("NaN"); i >= 0; i = text.indexOf("NaN", at)) {
-            out.append(text, at, i);
-            java.util.Random r = new java.util.Random(seed * 31L + text.hashCode() * 17L + n++);
-            int len = 3 + r.nextInt(3);
-            for (int k = 0; k < len; k++) out.append(GLYPHS.charAt(r.nextInt(GLYPHS.length())));
-            at = i + 3;
-        }
-        return out.append(text, at, text.length()).toString();
+        for (int k = 0; k < len; k++) out.append(GLYPHS.charAt(r.nextInt(GLYPHS.length())));
+        return out.toString();
+    }
+
+    private long bucket() {
+        return clock.getAsLong() / SHIFT_MILLIS;
     }
 
     @Override

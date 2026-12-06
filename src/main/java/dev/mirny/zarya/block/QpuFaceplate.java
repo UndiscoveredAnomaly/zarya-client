@@ -31,10 +31,15 @@ public final class QpuFaceplate {
     }
 
     public static int buttonAt(double mx, double my) {
-        int c = (int) Math.floor((EDGE - BORDER - mx) / PITCH);
-        int r = (int) Math.floor((EDGE - BORDER - my) / PITCH);
-        if (r < 0 || r >= N || c < 0 || c >= N) return -1;
+        int c = cell((EDGE - BORDER - mx) / PITCH);
+        int r = cell((EDGE - BORDER - my) / PITCH);
+        if (r < 0 || c < 0) return -1;
         return INDEX[r][c];
+    }
+
+    private static int cell(double f) {
+        if (f < -BORDER / PITCH || f >= N + BORDER / PITCH) return -1;
+        return (int) Math.max(0, Math.min(N - 1, Math.floor(f)));
     }
 
     public static double[] centre(int button) {
