@@ -10,7 +10,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 
 final class ZaryaPauseScreen extends WrappedScreen {
     private static final Set<String> DROPPED = Set.of("menu.sendFeedback", "menu.reportBugs", "menu.feedback",
-            "menu.server_links", "menu.playerReporting");
+            "menu.server_links", "menu.playerReporting", "menu.game");
 
     ZaryaPauseScreen(PauseScreen vanilla) {
         super(vanilla, Component.translatable("menu.paused"), "PAUSED", null);

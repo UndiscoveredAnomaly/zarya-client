@@ -10,6 +10,7 @@
     "client.MinecraftLoadingOverlayMixin",
     "client.AbstractButtonMixin",
     "client.AbstractSliderButtonMixin",
+    "client.AbstractWidgetClickMixin",
     "client.AbstractSelectionListMixin",
     "client.ScreenBackgroundMixin",
     "client.ServerPackPushMixin"

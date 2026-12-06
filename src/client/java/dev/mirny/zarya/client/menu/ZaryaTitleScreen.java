@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import dev.mirny.zarya.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -26,6 +27,7 @@ public final class ZaryaTitleScreen extends Screen {
     private static final int COLUMN_W = 573;
     private static final int HALF_W = 264;
     private static final long STATUS_MS = 4000;
+    private static final String DISCORD_INVITE = "https://discord.gg/yS6ATak2RA";
 
     static ZaryaTitleScreen current;
 
@@ -47,7 +49,9 @@ public final class ZaryaTitleScreen extends Screen {
                 () -> Minecraft.getInstance().setScreen(new ModListScreen(this))));
         buttons.add(new MenuButton("OPTIONS", COLUMN_X + COLUMN_W - HALF_W, 601, HALF_W, 90, false,
                 () -> Minecraft.getInstance().setScreen(new OptionsScreen(this, Minecraft.getInstance().options))));
-        buttons.add(new MenuButton("QUIT", COLUMN_X, 733, COLUMN_W, 90, false, () -> Minecraft.getInstance().stop()));
+        buttons.add(new MenuButton("QUIT", COLUMN_X, 733, HALF_W, 90, false, () -> Minecraft.getInstance().stop()));
+        buttons.add(new MenuButton("DISCORD", COLUMN_X + COLUMN_W - HALF_W, 733, HALF_W, 90, false,
+                () -> Util.getPlatform().openUri(DISCORD_INVITE)));
     }
 
     void connect(LoginFlow.Purpose purpose) {
