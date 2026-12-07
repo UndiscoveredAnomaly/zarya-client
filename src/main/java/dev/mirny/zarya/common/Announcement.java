@@ -15,7 +15,7 @@ public record Announcement(Source source, String speaker, Level level, String me
     }
 
     public enum Source {
-        DATUM, AEAS
+        DATUM, AEAS, VELVET
     }
 
     public enum Level {
