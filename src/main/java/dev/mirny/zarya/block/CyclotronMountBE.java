@@ -37,6 +37,12 @@ public class CyclotronMountBE extends BlockEntity {
     }
 
     @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        pullStart = tag.contains("pull") ? tag.getLong("pull") : -1;
+    }
+
+    @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putLong("pull", pullStart);
@@ -46,10 +52,5 @@ public class CyclotronMountBE extends BlockEntity {
     @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        pullStart = tag.contains("pull") ? tag.getLong("pull") : -1;
     }
 }

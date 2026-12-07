@@ -12,7 +12,7 @@ public final class CyclotronMountLook {
     }
 
     public static boolean shut(CyclotronView view) {
-        return view.state() == 1 || view.state() == 2;
+        return view.state() != 0;
     }
 
     public static String cellPart(CyclotronView view, int mount) {

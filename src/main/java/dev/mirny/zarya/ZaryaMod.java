@@ -55,6 +55,7 @@ import dev.mirny.zarya.block.ValveBlock;
 import dev.mirny.zarya.block.ValveKind;
 import dev.mirny.zarya.common.CellType;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.item.FuelCellItem;
 import dev.mirny.zarya.panel.PanelDef;
 import dev.mirny.zarya.panel.PanelDefs;
 import dev.mirny.zarya.net.SnapshotPayload;
@@ -413,11 +414,13 @@ public class ZaryaMod {
     public static final DeferredItem<Item> ZONE_WAND = ITEMS.registerSimpleItem("zone_wand", new Item.Properties().stacksTo(1));
 
     public static final List<DeferredItem<Item>> FUEL_CELLS = new ArrayList<>();
-    public static final DeferredItem<Item> SPENT_FUEL_CELL = ITEMS.registerSimpleItem("spent_fuel_cell");
+    public static final DeferredItem<Item> SPENT_FUEL_CELL = ITEMS.register("spent_fuel_cell",
+            () -> new FuelCellItem(new Item.Properties()));
 
     static {
         for (CellType type : CellType.values()) {
-            FUEL_CELLS.add(ITEMS.registerSimpleItem("fuel_cell_" + type.name().toLowerCase(Locale.ROOT)));
+            FUEL_CELLS.add(ITEMS.register("fuel_cell_" + type.name().toLowerCase(Locale.ROOT),
+                    () -> new FuelCellItem(new Item.Properties())));
         }
     }
 

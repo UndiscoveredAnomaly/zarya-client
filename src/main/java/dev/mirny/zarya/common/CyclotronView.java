@@ -36,4 +36,10 @@ public record CyclotronView(int state, int grade, int beam, int coolant, int pha
         for (int i = 0; i < 3; i++) if (mount(i) == EMPTY_CELL) n++;
         return n;
     }
+
+    public int readyCells() {
+        int n = 0;
+        for (int i = 0; i < 3; i++) if (mount(i) >= 0 && mount(i) != EMPTY_CELL) n++;
+        return n;
+    }
 }

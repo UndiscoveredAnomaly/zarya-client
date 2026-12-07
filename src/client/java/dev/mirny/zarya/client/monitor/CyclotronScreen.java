@@ -61,7 +61,7 @@ public final class CyclotronScreen {
                 case 3 -> {
                     head = "BATCH COMPLETE";
                     sub = v.cells() + " CELLS READY";
-                    hint = "TAKE THE CELLS, THEN RELEASE";
+                    hint = "RELEASE, THEN UNFOLD AND TAKE";
                     tone = GREEN;
                     hintTone = GREEN;
                 }
@@ -75,7 +75,8 @@ public final class CyclotronScreen {
                 default -> {
                     head = "STANDBY";
                     sub = v.recipe().isEmpty() ? "NO BATCH LOADED" : v.recipe() + " SELECTED";
-                    hint = v.loadedEmpty() < 3 ? "LOAD EMPTY CELLS  " + v.loadedEmpty() + "/3"
+                    hint = v.readyCells() > 0 ? "UNFOLD AND TAKE THE FINISHED CELLS"
+                            : v.loadedEmpty() < 3 ? "LOAD EMPTY CELLS  " + v.loadedEmpty() + "/3"
                             : v.lockedCount() < 3 ? "LOCK THE CELLS  " + v.lockedCount() + "/3" : "LOCK THE MOUNTS TO BEGIN";
                 }
             }

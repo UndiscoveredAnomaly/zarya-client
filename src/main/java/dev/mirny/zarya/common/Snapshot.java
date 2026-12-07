@@ -102,12 +102,13 @@ public record Snapshot(
         return (ports[p] & 4) != 0;
     }
 
-    public boolean portFresh(int p) {
-        return (ports[p] & 8) == 0;
+    public int portFuel(int p) {
+        return (ports[p] >> 3) & 127;
     }
 
-    public static int packPort(int cell, boolean open, boolean fresh) {
-        return (cell + 1) | (open ? 4 : 0) | (fresh ? 0 : 8);
+    public static int packPort(int cell, boolean open, double fuel) {
+        int pct = (int) Math.max(0, Math.min(100, Math.round(fuel)));
+        return (cell + 1) | (open ? 4 : 0) | (pct << 3);
     }
 
     public AlertCode alertCode() {
@@ -267,7 +268,7 @@ public record Snapshot(
 
     private static int[] idlePorts() {
         int[] ports = new int[ReactorConstants.FUEL_PORTS];
-        java.util.Arrays.fill(ports, packPort(CellType.STABLE.ordinal(), false, true));
+        java.util.Arrays.fill(ports, packPort(CellType.STABLE.ordinal(), false, 100));
         return ports;
     }
 
