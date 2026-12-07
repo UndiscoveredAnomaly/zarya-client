@@ -23,6 +23,7 @@ public record Control(String id, Kind kind, float a0, float a1, float b0, float 
         MASS_POWER,
         MONITOR_POWER,
         MONITOR_BOOT,
+        MAINTENANCE,
         TERMINAL_KEYBOARD,
         FUEL_PUMP,
         RESERVOIR_PUMP,
@@ -31,7 +32,17 @@ public record Control(String id, Kind kind, float a0, float a1, float b0, float 
         RCMS_LINK,
         CODE_DIGIT,
         CODE_CLEAR,
-        CODE_ENTER
+        CODE_ENTER,
+        CYCLOTRON_LOCK,
+        CYCLOTRON_RELEASE,
+        CYCLOTRON_START,
+        CYCLOTRON_ABORT,
+        CYCLOTRON_BEAM,
+        CYCLOTRON_COOLANT,
+        CYCLOTRON_GRADE,
+        SHOP_UP,
+        SHOP_DOWN,
+        SHOP_BUY
     }
 
     public boolean contains(float a, float b) {

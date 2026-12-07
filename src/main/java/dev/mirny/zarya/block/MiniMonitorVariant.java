@@ -99,7 +99,10 @@ public enum MiniMonitorVariant {
     CHAMBER_W2H1_TILTED("chamber_2x1_tilted", MiniMonitorSize.W2H1, true, false, MiniMonitorContent.CHAMBER),
     DATUM_TERMINAL_PANEL("datum_terminal_panel", MiniMonitorSize.W3H2, false, false, MiniMonitorContent.DATUM_TERMINAL),
     DATUM_TERMINAL_PANEL_OFFSET("datum_terminal_panel_offset", MiniMonitorSize.W3H2, false, true, MiniMonitorContent.DATUM_TERMINAL),
-    DATUM_TERMINAL_TILTED("datum_terminal_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.DATUM_TERMINAL);
+    DATUM_TERMINAL_TILTED("datum_terminal_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.DATUM_TERMINAL),
+    CYCLOTRON_PANEL("cyclotron_panel", MiniMonitorSize.W3H2, false, false, MiniMonitorContent.CYCLOTRON),
+    CYCLOTRON_PANEL_OFFSET("cyclotron_panel_offset", MiniMonitorSize.W3H2, false, true, MiniMonitorContent.CYCLOTRON),
+    CYCLOTRON_TILTED("cyclotron_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.CYCLOTRON);
 
     public static final double SLAB = 0.5;
     public static final double TILT_DEGREES = MonitorKind.TILT_DEGREES;

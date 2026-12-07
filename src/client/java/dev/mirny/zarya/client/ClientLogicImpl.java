@@ -26,6 +26,26 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void shift(int number, double remaining, boolean running, boolean quotaMet) {
+        ShiftHud.set(number, remaining, running, quotaMet);
+    }
+
+    @Override
+    public void admin(dev.mirny.zarya.common.AdminView view) {
+        AdminState.set(view);
+    }
+
+    @Override
+    public void cyclotron(dev.mirny.zarya.common.CyclotronView view) {
+        CyclotronState.set(view);
+    }
+
+    @Override
+    public void shiftEnd(dev.mirny.zarya.common.ShiftResult result, List<String> crew) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new ShiftEndScreen(result, crew));
+    }
+
+    @Override
     public void zones(List<ZoneMap.Entry> entries) {
         ClientZones.setZones(entries);
     }

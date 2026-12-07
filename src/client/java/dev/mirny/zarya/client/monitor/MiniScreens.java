@@ -54,7 +54,11 @@ public final class MiniScreens {
                             double countdown, double purgeAge, long pos) {
         int w = variant.faceWidth();
         int h = variant.faceHeight();
-        if (!variant.content().mainframe() && !variant.content().dressing() && !variant.content().terminal()
+        if (!variant.content().mainframe() && !variant.content().ownScreen() && dev.mirny.zarya.client.ShiftHud.quotaMet() && s.powerOn()) {
+            QuotaScreen.draw(c, w, h, time, dev.mirny.zarya.client.ShiftHud.number());
+            return;
+        }
+        if (!variant.content().mainframe() && !variant.content().dressing() && !variant.content().ownScreen()
                 && ShutdownOverlay.active(s)) {
             ShutdownOverlay.draw(c, w, h, s, time, ShutdownOverlay.ageOf(s),
                     under -> drawScreen(under, variant, s, time, bootAge, bsodAge, countdown, purgeAge, pos));
@@ -73,6 +77,10 @@ public final class MiniScreens {
         }
         if (variant.content().dressing()) {
             DressingScreens.draw(c, variant, s, time, bsodAge, pos);
+            return;
+        }
+        if (variant.content().cyclotron()) {
+            CyclotronScreen.draw(c, w, h, s, time, bsodAge);
             return;
         }
         if (variant.content().terminal()) {

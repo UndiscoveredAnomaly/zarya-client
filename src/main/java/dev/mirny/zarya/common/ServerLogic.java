@@ -11,6 +11,7 @@ import dev.mirny.zarya.block.CblFuelCellBlock;
 import dev.mirny.zarya.block.ConsoleBE;
 import dev.mirny.zarya.block.ConsoleBlock;
 import dev.mirny.zarya.block.GeneratorBlock;
+import dev.mirny.zarya.block.TransformerBlock;
 import dev.mirny.zarya.block.MrsaBE;
 import dev.mirny.zarya.block.MrsaBlock;
 import dev.mirny.zarya.block.QpuMountBE;
@@ -102,11 +103,34 @@ public interface ServerLogic {
         return InteractionResult.SUCCESS;
     }
 
+    default void fuelPullDone(CblFuelCellBlock block, Level level, BlockPos pos) {
+    }
+
+    default void cyclotronMountPullDone(dev.mirny.zarya.block.CyclotronMountBlock block, Level level, BlockPos pos) {
+    }
+
+    default InteractionResult cyclotronMountUse(dev.mirny.zarya.block.CyclotronMountBlock block, Level level, BlockPos pos, Player player,
+                                                ItemStack stack) {
+        return InteractionResult.SUCCESS;
+    }
+
     default ItemInteractionResult generatorFill(GeneratorBlock block, ItemStack stack, Level level, BlockPos pos, Player player) {
         return ItemInteractionResult.SUCCESS;
     }
 
     default InteractionResult generatorStatus(GeneratorBlock block, Level level, Player player) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default ItemInteractionResult transformerReplace(TransformerBlock block, ItemStack stack, Level level, BlockPos pos, Player player) {
+        return ItemInteractionResult.SUCCESS;
+    }
+
+    default InteractionResult transformerStatus(TransformerBlock block, Level level, Player player) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default InteractionResult shopPress(Level level, Player player, int button) {
         return InteractionResult.SUCCESS;
     }
 
@@ -122,5 +146,8 @@ public interface ServerLogic {
     }
 
     default void authSubmit(AuthSubmitPayload payload, IPayloadContext context) {
+    }
+
+    default void shiftContinue(IPayloadContext context) {
     }
 }

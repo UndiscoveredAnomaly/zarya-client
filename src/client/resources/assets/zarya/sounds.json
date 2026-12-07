@@ -207,5 +207,26 @@
     "sounds": [
       "zarya:menu_click"
     ]
+  },
+  "sfx.shift_grade_z": {
+    "sounds": []
+  },
+  "sfx.shift_grade_f": {
+    "sounds": []
+  },
+  "sfx.shift_grade_d": {
+    "sounds": []
+  },
+  "sfx.shift_grade_c": {
+    "sounds": []
+  },
+  "sfx.shift_grade_b": {
+    "sounds": []
+  },
+  "sfx.shift_grade_a": {
+    "sounds": []
+  },
+  "sfx.shift_grade_s": {
+    "sounds": []
   }
 }

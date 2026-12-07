@@ -52,8 +52,6 @@ public final class ReactorConstants {
             "SU (South, Up)", "SD (South, Down)", "WU (West, Up)", "WD (West, Down)"};
     public static final String[] BREAKER_CODES = {"NU", "ND", "EU", "ED", "SU", "SD", "WU", "WD"};
 
-    public static final double DEMAND_WINDOW_MW = 150;
-
     public static double flashAlpha(double age) {
         if (age < FAIL_FLASH_AT) return 0;
         double t = age - FAIL_FLASH_AT;

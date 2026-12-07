@@ -12,7 +12,8 @@ public enum MiniMonitorContent {
     EXTERNAL("External Conditions", false),
     NO_SIGNAL("No Signal", false),
     CHAMBER("Reactor Chamber", false),
-    DATUM_TERMINAL("DATUM Terminal", false);
+    DATUM_TERMINAL("DATUM Terminal", false),
+    CYCLOTRON("Cyclotron", false);
 
     private final String title;
     private final boolean mainframe;
@@ -37,5 +38,13 @@ public enum MiniMonitorContent {
 
     public boolean terminal() {
         return this == DATUM_TERMINAL;
+    }
+
+    public boolean cyclotron() {
+        return this == CYCLOTRON;
+    }
+
+    public boolean ownScreen() {
+        return terminal() || cyclotron();
     }
 }

@@ -36,6 +36,7 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.QPU_MOUNT_BE.get(), QpuMountRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CBL_EMITTER_BE.get(), CblEmitterRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CBL_FUEL_CELL_BE.get(), CblFuelCellRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_MOUNT_BE.get(), CyclotronMountRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
@@ -71,6 +72,8 @@ public class ZaryaClient {
                     FailureEffects::render);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "ending_black"),
                     EndingEffects::render);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "shift_hud"),
+                    ShiftHud::render);
         }
 
         @SubscribeEvent
@@ -105,6 +108,9 @@ public class ZaryaClient {
             StartupEffects.reset();
             CollapseEffects.reset();
             ScreenShakes.reset();
+            ShiftHud.reset();
+            AdminState.reset();
+            CyclotronState.reset();
         }
 
         @SubscribeEvent

@@ -12,6 +12,7 @@ code_key_0	button	3.305	4.495	5.105	6.295	1	0	0	0
 code_enter_key	button	4.905	6.095	5.105	6.295	1	0	0	0
 master_switch_lever	slider	18.100	20.700	3.400	11.400	3	0	10.200	-5.600
 monitor_boot_button	button	22.980	24.220	5.780	7.020	1	0	0	0
+maint_button	button	22.980	24.220	3.680	4.920	1	0	0	0
 atmospheric_purge_A_button	button	33.352	37.048	7.552	11.248	1	0	0	0
 atmospheric_purge_B_button	button	41.552	45.248	7.552	11.248	1	0	0	0
 fx_green_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333

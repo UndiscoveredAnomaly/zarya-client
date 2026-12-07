@@ -81,9 +81,13 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
                 0, -s * UNIT, c * UNIT, 0,
                 -0.5F + BEZEL, -0.5F + down * c, -0.25F + down * s, 1);
         Painter painter = new Painter(new Matrix4f(cell).mul(plane), buffers, font);
-        MonitorScreens.draw(dev.mirny.zarya.client.monitor.Readouts.canvas(painter, raw), kind, snapshot, time, ClientState.bootAge(),
-                ClientState.bsodAge(), ClientState.countdown(), ClientState.purgeAge());
-        dev.mirny.zarya.client.monitor.Readouts.glitch(painter, raw, MonitorScreens.W, MonitorScreens.H);
+        if (kind.admin()) {
+            dev.mirny.zarya.client.monitor.AdminScreens.draw(painter, kind, raw, AdminState.get(), ShiftHud.left(), time);
+        } else {
+            MonitorScreens.draw(dev.mirny.zarya.client.monitor.Readouts.canvas(painter, raw), kind, snapshot, time, ClientState.bootAge(),
+                    ClientState.bsodAge(), ClientState.countdown(), ClientState.purgeAge());
+            dev.mirny.zarya.client.monitor.Readouts.glitch(painter, raw, MonitorScreens.W, MonitorScreens.H);
+        }
         painter.flush();
 
         pose.popPose();

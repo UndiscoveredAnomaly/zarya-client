@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "zarya:item/fuel_cell_base",
   "textures": {
-    "layer0": "zarya:item/fuel_cell_stable"
+    "window": "zarya:item/fuel_cell/window_stable",
+    "cap_window": "zarya:item/fuel_cell/cap_window_stable"
   }
 }

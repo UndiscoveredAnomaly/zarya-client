@@ -35,6 +35,8 @@ final class MonitorBsod {
     private MonitorBsod() {
     }
 
+    private static final double NEVER = 1e9;
+
     static double crash(MonitorKind kind) {
         return switch (kind) {
             case COOLING -> 8.6;
@@ -42,6 +44,7 @@ final class MonitorBsod {
             case AUXILIARY -> 12.7;
             case CBL_5_8 -> 14.3;
             case CENTRAL -> 15.8;
+            case SHIFT_STATUS, UPGRADE_SHOP, FACILITY_STATUS -> NEVER;
         };
     }
 
@@ -52,6 +55,7 @@ final class MonitorBsod {
             case CBL_1_4 -> 55;
             case AUXILIARY -> 67;
             case CENTRAL -> 80;
+            case SHIFT_STATUS, UPGRADE_SHOP, FACILITY_STATUS -> NEVER;
         };
     }
 

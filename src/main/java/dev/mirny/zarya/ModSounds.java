@@ -76,6 +76,18 @@ public final class ModSounds {
     private ModSounds() {
     }
 
+    private static final java.util.Map<dev.mirny.zarya.common.Grade, DeferredHolder<SoundEvent, SoundEvent>> GRADE = new java.util.EnumMap<>(dev.mirny.zarya.common.Grade.class);
+
+    static {
+        for (dev.mirny.zarya.common.Grade g : dev.mirny.zarya.common.Grade.values()) {
+            GRADE.put(g, sound("sfx.shift_grade_" + g.letter.toLowerCase(java.util.Locale.ROOT)));
+        }
+    }
+
+    public static DeferredHolder<SoundEvent, SoundEvent> shiftGrade(dev.mirny.zarya.common.Grade grade) {
+        return GRADE.get(grade);
+    }
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, name)));

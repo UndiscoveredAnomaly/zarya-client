@@ -45,6 +45,8 @@ public final class PanelDefs {
     public static final PanelDef MAINFRAME_FIELDBUS = add("mainframe_fieldbus", "Mainframe Field Bus");
     public static final PanelDef MAINFRAME_NETWORK = add("mainframe_network", "Mainframe Network");
     public static final PanelDef MAINFRAME_DIAGNOSTICS = add("mainframe_diagnostics", "Mainframe Diagnostics");
+    public static final PanelDef CYCLOTRON = add("cyclotron", "Cyclotron Control");
+    public static final PanelDef SHOP = add("shop", "Upgrade Requisition");
     public static final PanelDef OVERCLOCK = add("fuel_injection", "Overclock", 1, 2, 10.5F, 9.26F);
 
     private PanelDefs() {
@@ -112,6 +114,7 @@ public final class PanelDefs {
         if (id.equals("fuel_injection_lever")) return Bind.OVERCLOCK;
         if (id.equals("monitor_pwr_button")) return Bind.MONITOR_POWER;
         if (id.equals("monitor_boot_button")) return Bind.MONITOR_BOOT;
+        if (id.equals("maint_button")) return Bind.MAINTENANCE;
         if (id.equals("datum_keyboard")) return Bind.TERMINAL_KEYBOARD;
         if ((m = VENT.matcher(id)).matches()) return numbered(arg, m, Bind.VENT);
         if ((m = PUMP_LEVER.matcher(id)).matches()) return numbered(arg, m, Bind.PUMP_LEVEL);
@@ -124,6 +127,18 @@ public final class PanelDefs {
         if ((m = GEN_START.matcher(id)).matches()) return lettered(arg, m, Bind.GEN_START);
         if (id.equals("grid_connection_lever")) return Bind.GRID_LINK;
         if (id.equals("rcms_link_lever")) return Bind.RCMS_LINK;
+        if (id.equals("cyclotron_lock_button")) return Bind.CYCLOTRON_LOCK;
+        if (id.equals("cyclotron_release_button")) return Bind.CYCLOTRON_RELEASE;
+        if (id.equals("cyclotron_start_button")) return Bind.CYCLOTRON_START;
+        if (id.equals("cyclotron_abort_button")) return Bind.CYCLOTRON_ABORT;
+        if (id.equals("cyclotron_beam_lever")) return Bind.CYCLOTRON_BEAM;
+        if (id.equals("cyclotron_coolant_lever")) return Bind.CYCLOTRON_COOLANT;
+        if (id.equals("cyclotron_stable_key")) return grade(arg, 0);
+        if (id.equals("cyclotron_normal_key")) return grade(arg, 1);
+        if (id.equals("cyclotron_reactive_key")) return grade(arg, 2);
+        if (id.equals("shop_up_key")) return Bind.SHOP_UP;
+        if (id.equals("shop_down_key")) return Bind.SHOP_DOWN;
+        if (id.equals("shop_buy_key")) return Bind.SHOP_BUY;
         if (id.equals("code_clear_key")) return Bind.CODE_CLEAR;
         if (id.equals("code_enter_key")) return Bind.CODE_ENTER;
         if ((m = CODE_KEY.matcher(id)).matches()) {
@@ -131,6 +146,11 @@ public final class PanelDefs {
             return Bind.CODE_DIGIT;
         }
         return Bind.NONE;
+    }
+
+    private static Bind grade(int[] arg, int grade) {
+        arg[0] = grade;
+        return Bind.CYCLOTRON_GRADE;
     }
 
     private static Bind lettered(int[] arg, Matcher m, Bind bind) {

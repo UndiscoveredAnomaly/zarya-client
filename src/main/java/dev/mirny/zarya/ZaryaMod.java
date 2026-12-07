@@ -3,6 +3,7 @@ package dev.mirny.zarya;
 import dev.mirny.zarya.block.BreakerCoreBE;
 import dev.mirny.zarya.block.GeneratorBlock;
 import dev.mirny.zarya.block.SwitchgearBE;
+import dev.mirny.zarya.block.TransformerBlock;
 import dev.mirny.zarya.block.SwitchgearBlock;
 import dev.mirny.zarya.block.SwitchgearKind;
 import dev.mirny.zarya.block.BreakerCoreBlock;
@@ -319,6 +320,23 @@ public class ZaryaMod {
             BLOCK_ENTITIES.register("cbl_fuel_cell", () -> BlockEntityType.Builder.of(CblFuelCellBE::new,
                     CBL_FUEL_CELLS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
+    public static final List<DeferredBlock<dev.mirny.zarya.block.CyclotronMountBlock>> CYCLOTRON_MOUNTS = new ArrayList<>();
+
+    static {
+        for (int i = 0; i < dev.mirny.zarya.block.CyclotronMountBlock.MOUNTS; i++) {
+            int index = i;
+            DeferredBlock<dev.mirny.zarya.block.CyclotronMountBlock> mount = BLOCKS.registerBlock("cyclotron_mount_" + (char) ('a' + i),
+                    props -> new dev.mirny.zarya.block.CyclotronMountBlock(props, index),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL));
+            CYCLOTRON_MOUNTS.add(mount);
+            CBL_ITEMS.add(ITEMS.registerSimpleBlockItem(mount));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.CyclotronMountBE>> CYCLOTRON_MOUNT_BE =
+            BLOCK_ENTITIES.register("cyclotron_mount", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.CyclotronMountBE::new,
+                    CYCLOTRON_MOUNTS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
     public static final DeferredBlock<AlertBeaconBlock> ALERT_BEACON =
             BLOCKS.registerBlock("alert_beacon", AlertBeaconBlock::new, plate());
     public static final DeferredItem<BlockItem> ALERT_BEACON_ITEM = ITEMS.registerSimpleBlockItem(ALERT_BEACON);
@@ -382,6 +400,14 @@ public class ZaryaMod {
         }
     }
 
+    public static final DeferredBlock<TransformerBlock> TRANSFORMER_BLOCK = BLOCKS.registerBlock("transformer", TransformerBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+    public static final DeferredItem<BlockItem> TRANSFORMER_ITEM = ITEMS.registerSimpleBlockItem(TRANSFORMER_BLOCK);
+    public static final DeferredBlock<dev.mirny.zarya.block.ShopTerminalBlock> SHOP_TERMINAL_BLOCK = BLOCKS.registerBlock("shop_terminal",
+            dev.mirny.zarya.block.ShopTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+    public static final DeferredItem<BlockItem> SHOP_TERMINAL_ITEM = ITEMS.registerSimpleBlockItem(SHOP_TERMINAL_BLOCK);
+    public static final DeferredItem<Item> TRANSFORMER_PART = ITEMS.registerSimpleItem("transformer_part", new Item.Properties().stacksTo(1));
+
     public static final DeferredItem<Item> CAPACITOR = ITEMS.registerSimpleItem("capacitor");
     public static final DeferredItem<Item> SPENT_CAPACITOR = ITEMS.registerSimpleItem("spent_capacitor");
     public static final DeferredItem<Item> ZONE_WAND = ITEMS.registerSimpleItem("zone_wand", new Item.Properties().stacksTo(1));
@@ -444,6 +470,9 @@ public class ZaryaMod {
                         SWITCHGEAR_ITEMS.forEach(item -> output.accept(item.get()));
                         GENERATOR_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(DIESEL_CAN.get());
+                        output.accept(TRANSFORMER_ITEM.get());
+                        output.accept(SHOP_TERMINAL_ITEM.get());
+                        output.accept(TRANSFORMER_PART.get());
                         output.accept(CAPACITOR.get());
                         output.accept(SPENT_CAPACITOR.get());
                         output.accept(ZONE_WAND.get());
@@ -488,6 +517,11 @@ public class ZaryaMod {
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(version());
         registrar.playToClient(SnapshotPayload.TYPE, SnapshotPayload.CODEC, SnapshotPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ShiftPayload.TYPE, dev.mirny.zarya.net.ShiftPayload.CODEC, dev.mirny.zarya.net.ShiftPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ShiftEndPayload.TYPE, dev.mirny.zarya.net.ShiftEndPayload.CODEC, dev.mirny.zarya.net.ShiftEndPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.ShiftContinuePayload.TYPE, dev.mirny.zarya.net.ShiftContinuePayload.CODEC, dev.mirny.zarya.net.ShiftContinuePayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.AdminPayload.TYPE, dev.mirny.zarya.net.AdminPayload.CODEC, dev.mirny.zarya.net.AdminPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.CyclotronPayload.TYPE, dev.mirny.zarya.net.CyclotronPayload.CODEC, dev.mirny.zarya.net.CyclotronPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.PullPayload.TYPE, dev.mirny.zarya.net.PullPayload.CODEC, dev.mirny.zarya.net.PullPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShockwavePayload.TYPE, dev.mirny.zarya.net.ShockwavePayload.CODEC, dev.mirny.zarya.net.ShockwavePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ZonesPayload.TYPE, dev.mirny.zarya.net.ZonesPayload.CODEC, dev.mirny.zarya.net.ZonesPayload::handle);

@@ -25,6 +25,7 @@ public final class FuelPortHatch {
                 if (sneaking && held == Held.NOTHING) {
                     return openRefusal != null ? refuse(openRefusal) : new Outcome(Action.OPEN, null);
                 }
+                if (!sneaking && held == Held.NOTHING) return refuse("The cell is locked. Sneak and use it to unfold the handle.");
                 return NOTHING;
             }
             case OPEN_FULL -> {

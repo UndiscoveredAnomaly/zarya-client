@@ -158,6 +158,9 @@ final class MonitorBoot {
             case CBL_5_8 -> "CBL 5-8";
             case COOLING -> "COOLING SYSTEMS";
             case AUXILIARY -> "AUXILIARY SYSTEMS";
+            case SHIFT_STATUS -> "SHIFT STATUS";
+            case UPGRADE_SHOP -> "UPGRADE SHOP";
+            case FACILITY_STATUS -> "FACILITY STATUS";
         };
     }
 

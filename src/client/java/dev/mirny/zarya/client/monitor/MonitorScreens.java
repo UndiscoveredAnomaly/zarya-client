@@ -68,6 +68,10 @@ public final class MonitorScreens {
 
     public static void draw(Canvas c, MonitorKind kind, Snapshot s, float time, float bootAge, double bsodAge,
                             double countdown, double purgeAge) {
+        if (dev.mirny.zarya.client.ShiftHud.quotaMet() && s.powerOn()) {
+            QuotaScreen.draw(c, W, H, time, dev.mirny.zarya.client.ShiftHud.number());
+            return;
+        }
         if (ShutdownOverlay.active(s)) {
             ShutdownOverlay.draw(c, W, H, s, time, ShutdownOverlay.ageOf(s),
                     under -> drawScreen(under, kind, s, time, bootAge, bsodAge, countdown, purgeAge));
@@ -462,7 +466,7 @@ public final class MonitorScreens {
         grid(c, x, y, w, h);
     }
 
-    private static void verticalBar(Canvas c, float x, float y, float w, float h, double fraction, int color) {
+    static void verticalBar(Canvas c, float x, float y, float w, float h, double fraction, int color) {
         if (Double.isNaN(fraction)) {
             fraction = 1;
             color = RED;

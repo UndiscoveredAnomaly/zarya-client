@@ -50,7 +50,7 @@ public class MiniMonitorRenderer implements BlockEntityRenderer<MiniMonitorBE> {
         Direction facing = screen.getBlockState().getValue(MiniMonitorBlock.FACING);
         MiniMonitorVariant variant = screen.variant();
         Snapshot raw = ClientState.get();
-        boolean readout = !variant.content().mainframe() && !variant.content().dressing() && !variant.content().terminal();
+        boolean readout = !variant.content().mainframe() && !variant.content().dressing() && !variant.content().ownScreen();
         Snapshot snapshot = readout ? dev.mirny.zarya.client.monitor.Readouts.view(raw) : raw;
         long gameTime = screen.getLevel() == null ? 0 : screen.getLevel().getGameTime();
         float time = (gameTime + partialTick) / 20F;

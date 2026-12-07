@@ -48,6 +48,18 @@ public interface ClientLogic {
     default void shockwave() {
     }
 
+    default void shift(int number, double remaining, boolean running, boolean quotaMet) {
+    }
+
+    default void admin(AdminView view) {
+    }
+
+    default void cyclotron(CyclotronView view) {
+    }
+
+    default void shiftEnd(ShiftResult result, List<String> crew) {
+    }
+
     default void zones(List<ZoneMap.Entry> entries) {
     }
 
