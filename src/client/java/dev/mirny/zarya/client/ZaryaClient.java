@@ -27,6 +27,8 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.CONSOLE_BE.get(), PanelRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.RACK_BE.get(), RackRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.VALVE_BE.get(), ValveRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.FUEL_LINE_BE.get(), FuelLineRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CBL_EXHAUST_BE.get(), CblExhaustRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.STATUS_BE.get(), StatusScreenRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.MONITOR_BE.get(), MonitorRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.MINI_MONITOR_BE.get(), MiniMonitorRenderer::new);

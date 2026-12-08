@@ -293,5 +293,22 @@
   "item.zarya.transformer_part": "Transformer Part",
   "block.zarya.cyclotron_mount_a": "Cyclotron Mount A",
   "block.zarya.cyclotron_mount_b": "Cyclotron Mount B",
-  "block.zarya.cyclotron_mount_c": "Cyclotron Mount C"
+  "block.zarya.cyclotron_mount_c": "Cyclotron Mount C",
+  "block.zarya.cbl_nu_fuel_line_a": "NU Fuel Line A",
+  "block.zarya.cbl_nu_fuel_line_b": "NU Fuel Line B",
+  "block.zarya.cbl_nd_fuel_line_a": "ND Fuel Line A",
+  "block.zarya.cbl_nd_fuel_line_b": "ND Fuel Line B",
+  "block.zarya.cbl_eu_fuel_line_a": "EU Fuel Line A",
+  "block.zarya.cbl_eu_fuel_line_b": "EU Fuel Line B",
+  "block.zarya.cbl_ed_fuel_line_a": "ED Fuel Line A",
+  "block.zarya.cbl_ed_fuel_line_b": "ED Fuel Line B",
+  "block.zarya.cbl_su_fuel_line_a": "SU Fuel Line A",
+  "block.zarya.cbl_su_fuel_line_b": "SU Fuel Line B",
+  "block.zarya.cbl_sd_fuel_line_a": "SD Fuel Line A",
+  "block.zarya.cbl_sd_fuel_line_b": "SD Fuel Line B",
+  "block.zarya.cbl_wu_fuel_line_a": "WU Fuel Line A",
+  "block.zarya.cbl_wu_fuel_line_b": "WU Fuel Line B",
+  "block.zarya.cbl_wd_fuel_line_a": "WD Fuel Line A",
+  "block.zarya.cbl_wd_fuel_line_b": "WD Fuel Line B",
+  "item.zarya.fuel_line_section": "Fuel Line Section"
 }

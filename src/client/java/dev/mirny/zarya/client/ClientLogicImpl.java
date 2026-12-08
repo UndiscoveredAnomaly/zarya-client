@@ -2,6 +2,8 @@ package dev.mirny.zarya.client;
 
 import dev.mirny.zarya.block.MassCoilBE;
 import dev.mirny.zarya.block.MrsaExhaustBE;
+import dev.mirny.zarya.block.FuelLineBE;
+import dev.mirny.zarya.block.CblExhaustBE;
 import dev.mirny.zarya.block.RackBE;
 import dev.mirny.zarya.common.ClientLogic;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -73,6 +75,16 @@ public final class ClientLogicImpl implements ClientLogic {
     @Override
     public void mrsaExhaustTick(Level level, BlockPos pos, BlockState state, MrsaExhaustBE be) {
         MrsaExhaustEffects.tick(level, pos, state, be);
+    }
+
+    @Override
+    public void fuelLineTick(Level level, BlockPos pos, BlockState state, FuelLineBE be) {
+        CblGasEffects.fuelLine(level, pos, state, be);
+    }
+
+    @Override
+    public void cblExhaustTick(Level level, BlockPos pos, BlockState state, CblExhaustBE be) {
+        CblGasEffects.exhaust(level, pos, state, be);
     }
 
     @Override

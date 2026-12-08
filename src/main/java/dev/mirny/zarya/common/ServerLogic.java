@@ -18,6 +18,8 @@ import dev.mirny.zarya.block.QpuMountBE;
 import dev.mirny.zarya.block.QpuMountBlock;
 import dev.mirny.zarya.block.SwitchgearBlock;
 import dev.mirny.zarya.block.ValveBE;
+import dev.mirny.zarya.block.FuelLineBE;
+import dev.mirny.zarya.block.CblExhaustBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -89,6 +91,15 @@ public interface ServerLogic {
     }
 
     default void valveTick(Level level, BlockPos pos, BlockState state, ValveBE be) {
+    }
+
+    default void fuelLinePress(FuelLineBE be, ServerPlayer player) {
+    }
+
+    default void fuelLineTick(Level level, BlockPos pos, BlockState state, FuelLineBE be) {
+    }
+
+    default void cblExhaustTick(Level level, BlockPos pos, BlockState state, CblExhaustBE be) {
     }
 
     default InteractionResult consoleClick(ConsoleBlock block, int index, ConsoleBE console, float b, Level level, BlockPos pos, Player player) {

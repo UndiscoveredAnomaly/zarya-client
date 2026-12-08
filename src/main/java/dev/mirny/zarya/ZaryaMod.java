@@ -292,6 +292,7 @@ public class ZaryaMod {
     public static final List<DeferredBlock<CblEmitterBlock>> CBL_EMITTERS = new ArrayList<>();
     public static final List<DeferredBlock<CblFuelCellBlock>> CBL_FUEL_CELLS = new ArrayList<>();
     public static final List<DeferredBlock<CblExhaustBlock>> CBL_EXHAUSTS = new ArrayList<>();
+    public static final List<DeferredBlock<dev.mirny.zarya.block.FuelLineBlock>> FUEL_LINES = new ArrayList<>();
     public static final List<DeferredItem<BlockItem>> CBL_ITEMS = new ArrayList<>();
 
     static {
@@ -308,15 +309,27 @@ public class ZaryaMod {
                 CBL_FUEL_CELLS.add(cell);
                 CBL_ITEMS.add(ITEMS.registerSimpleBlockItem(cell));
             }
-            DeferredBlock<CblExhaustBlock> exhaust = BLOCKS.registerBlock("cbl_" + code + "_exhaust", CblExhaustBlock::new, plate());
+            DeferredBlock<CblExhaustBlock> exhaust = BLOCKS.registerBlock("cbl_" + code + "_exhaust", props -> new CblExhaustBlock(props, index), plate());
             CBL_EXHAUSTS.add(exhaust);
             CBL_ITEMS.add(ITEMS.registerSimpleBlockItem(exhaust));
+            for (char letter : new char[]{'A', 'B'}) {
+                DeferredBlock<dev.mirny.zarya.block.FuelLineBlock> line = BLOCKS.registerBlock("cbl_" + code + "_fuel_line_" + Character.toLowerCase(letter),
+                        props -> new dev.mirny.zarya.block.FuelLineBlock(props, index, letter), plate());
+                FUEL_LINES.add(line);
+                CBL_ITEMS.add(ITEMS.registerSimpleBlockItem(line));
+            }
         }
     }
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CblEmitterBE>> CBL_EMITTER_BE =
             BLOCK_ENTITIES.register("cbl_emitter", () -> BlockEntityType.Builder.of(CblEmitterBE::new,
                     CBL_EMITTERS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.CblExhaustBE>> CBL_EXHAUST_BE =
+            BLOCK_ENTITIES.register("cbl_exhaust", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.CblExhaustBE::new,
+                    CBL_EXHAUSTS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.FuelLineBE>> FUEL_LINE_BE =
+            BLOCK_ENTITIES.register("fuel_line", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.FuelLineBE::new,
+                    FUEL_LINES.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CblFuelCellBE>> CBL_FUEL_CELL_BE =
             BLOCK_ENTITIES.register("cbl_fuel_cell", () -> BlockEntityType.Builder.of(CblFuelCellBE::new,
                     CBL_FUEL_CELLS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -408,6 +421,7 @@ public class ZaryaMod {
             dev.mirny.zarya.block.ShopTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
     public static final DeferredItem<BlockItem> SHOP_TERMINAL_ITEM = ITEMS.registerSimpleBlockItem(SHOP_TERMINAL_BLOCK);
     public static final DeferredItem<Item> TRANSFORMER_PART = ITEMS.registerSimpleItem("transformer_part", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FUEL_LINE_SECTION = ITEMS.registerSimpleItem("fuel_line_section", new Item.Properties().stacksTo(2));
 
     public static final DeferredItem<Item> CAPACITOR = ITEMS.registerSimpleItem("capacitor");
     public static final DeferredItem<Item> SPENT_CAPACITOR = ITEMS.registerSimpleItem("spent_capacitor");
@@ -476,6 +490,7 @@ public class ZaryaMod {
                         output.accept(TRANSFORMER_ITEM.get());
                         output.accept(SHOP_TERMINAL_ITEM.get());
                         output.accept(TRANSFORMER_PART.get());
+                        output.accept(FUEL_LINE_SECTION.get());
                         output.accept(CAPACITOR.get());
                         output.accept(SPENT_CAPACITOR.get());
                         output.accept(ZONE_WAND.get());

@@ -8,6 +8,8 @@ import dev.mirny.zarya.net.AuthHelloPayload;
 
 import dev.mirny.zarya.block.MassCoilBE;
 import dev.mirny.zarya.block.MrsaExhaustBE;
+import dev.mirny.zarya.block.FuelLineBE;
+import dev.mirny.zarya.block.CblExhaustBE;
 import dev.mirny.zarya.block.RackBE;
 import dev.mirny.zarya.zone.ZoneMap;
 import java.util.List;
@@ -76,6 +78,12 @@ public interface ClientLogic {
     }
 
     default void mrsaExhaustTick(Level level, BlockPos pos, BlockState state, MrsaExhaustBE be) {
+    }
+
+    default void fuelLineTick(Level level, BlockPos pos, BlockState state, FuelLineBE be) {
+    }
+
+    default void cblExhaustTick(Level level, BlockPos pos, BlockState state, CblExhaustBE be) {
     }
 
     default void authHello(AuthHelloPayload payload, IPayloadContext context) {
