@@ -14,6 +14,7 @@ import static dev.mirny.zarya.client.monitor.MonitorScreens.WHITE;
 import static dev.mirny.zarya.client.monitor.MonitorScreens.YELLOW;
 import static dev.mirny.zarya.client.monitor.MonitorScreens.verticalBar;
 
+import dev.mirny.zarya.common.CyclotronParts;
 import dev.mirny.zarya.common.CyclotronRecipes;
 import dev.mirny.zarya.common.CyclotronView;
 import dev.mirny.zarya.common.Snapshot;
@@ -52,11 +53,33 @@ public final class CyclotronScreen {
             int hintTone = FOOTER_TEXT;
             switch (v.state()) {
                 case 1 -> {
-                    head = "MOUNTS LOCKED";
-                    sub = v.recipe();
-                    hint = "PRESS START";
-                    tone = GREEN;
-                    hintTone = GREEN;
+                    if (v.warning()) {
+                        head = String.format(Locale.ROOT, "STARTING IN %d", (int) Math.ceil(v.warn()));
+                        sub = v.recipe();
+                        hint = "CLEAR THE INNER CHAMBER";
+                        tone = YELLOW;
+                        hintTone = YELLOW;
+                    } else {
+                        head = "MOUNTS LOCKED";
+                        sub = v.recipe();
+                        hint = "PRESS START";
+                        tone = GREEN;
+                        hintTone = GREEN;
+                    }
+                }
+                case 5 -> {
+                    head = "RF DRIVE FAULT";
+                    sub = "QUENCH UNRESPONSIVE";
+                    hint = String.format(Locale.ROOT, "EVACUATE  T-%d", Math.max(0, (int) Math.ceil(CyclotronParts.BLAST_AT - Math.max(0, v.fault()))));
+                    tone = RED;
+                    hintTone = RED;
+                }
+                case 6 -> {
+                    head = "CYCLOTRON OFFLINE";
+                    sub = CyclotronParts.remaining(v.damaged()) + " PARTS DAMAGED";
+                    hint = "REPAIR EVERYTHING. RF DRIVE LAST";
+                    tone = RED;
+                    hintTone = RED;
                 }
                 case 3 -> {
                     head = "BATCH COMPLETE";

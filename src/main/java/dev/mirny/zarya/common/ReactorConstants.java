@@ -20,7 +20,7 @@ public final class ReactorConstants {
     public static final double SEALED_PRESSURE = 2000;
     public static final double STALL_PRESSURE = 1500;
     public static final double PURGE_COOLDOWN = 30;
-    public static final double P1_LENGTH = 228.4;
+    public static final double P1_LENGTH = 257.6;
     public static final double P2_LENGTH = 109.1;
     public static final double P3_LENGTH = 250.7;
     public static final double P4_LENGTH = 175.0;
@@ -29,7 +29,7 @@ public final class ReactorConstants {
     public static final double P4_LOCKDOWN_AT = 44;
     public static final double BOOT_LENGTH = 7.52;
     public static final double MELTDOWN_INTEGRITY = 20;
-    public static final double FAIL_FLASH_AT = 5.0;
+    public static final double FAIL_FLASH_AT = 30.7;
     public static final double FAIL_WHITE_HOLD = 1.5;
     public static final double FAIL_FADE = 3.0;
     public static final double FAIL_REBOOT_AT = FAIL_FLASH_AT + FAIL_WHITE_HOLD + FAIL_FADE;

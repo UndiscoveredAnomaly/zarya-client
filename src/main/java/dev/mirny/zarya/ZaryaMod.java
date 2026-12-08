@@ -357,9 +357,12 @@ public class ZaryaMod {
     public static final DeferredBlock<AlertBeaconOffsetBlock> ALERT_BEACON_OFFSET =
             BLOCKS.registerBlock("alert_beacon_offset", AlertBeaconOffsetBlock::new, plate());
     public static final DeferredItem<BlockItem> ALERT_BEACON_OFFSET_ITEM = ITEMS.registerSimpleBlockItem(ALERT_BEACON_OFFSET);
+    public static final DeferredBlock<dev.mirny.zarya.block.CyclotronBeaconBlock> CYCLOTRON_BEACON =
+            BLOCKS.registerBlock("cyclotron_alarm_beacon", dev.mirny.zarya.block.CyclotronBeaconBlock::new, plate());
+    public static final DeferredItem<BlockItem> CYCLOTRON_BEACON_ITEM = ITEMS.registerSimpleBlockItem(CYCLOTRON_BEACON);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlertBeaconBE>> ALERT_BEACON_BE =
             BLOCK_ENTITIES.register("alert_beacon", () -> BlockEntityType.Builder.of(AlertBeaconBE::new, ALERT_BEACON.get(),
-                    ALERT_BEACON_OFFSET.get()).build(null));
+                    ALERT_BEACON_OFFSET.get(), CYCLOTRON_BEACON.get()).build(null));
 
     public static final DeferredBlock<HydraulicLiftBlock> HYDRAULIC_LIFT =
             BLOCKS.registerBlock("hydraulic_lift", HydraulicLiftBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
@@ -421,6 +424,51 @@ public class ZaryaMod {
             dev.mirny.zarya.block.ShopTerminalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
     public static final DeferredItem<BlockItem> SHOP_TERMINAL_ITEM = ITEMS.registerSimpleBlockItem(SHOP_TERMINAL_BLOCK);
     public static final DeferredItem<Item> TRANSFORMER_PART = ITEMS.registerSimpleItem("transformer_part", new Item.Properties().stacksTo(1));
+    public static final java.util.Map<dev.mirny.zarya.common.CyclotronParts.Kind, DeferredItem<Item>> CYCLOTRON_PART_ITEMS =
+            new java.util.EnumMap<>(dev.mirny.zarya.common.CyclotronParts.Kind.class);
+
+    static {
+        CYCLOTRON_PART_ITEMS.put(dev.mirny.zarya.common.CyclotronParts.Kind.PIPE,
+                ITEMS.registerSimpleItem("cyclotron_pipe_section", new Item.Properties().stacksTo(4)));
+        CYCLOTRON_PART_ITEMS.put(dev.mirny.zarya.common.CyclotronParts.Kind.JUNCTION,
+                ITEMS.registerSimpleItem("cyclotron_fuse_set", new Item.Properties().stacksTo(3)));
+        CYCLOTRON_PART_ITEMS.put(dev.mirny.zarya.common.CyclotronParts.Kind.CABLES,
+                ITEMS.registerSimpleItem("cyclotron_cable_run", new Item.Properties().stacksTo(3)));
+        CYCLOTRON_PART_ITEMS.put(dev.mirny.zarya.common.CyclotronParts.Kind.RF_DRIVE,
+                ITEMS.registerSimpleItem("cyclotron_rf_module", new Item.Properties().stacksTo(1)));
+    }
+
+    public static final List<DeferredBlock<dev.mirny.zarya.block.CyclotronRepairBlock>> CYCLOTRON_REPAIR = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> CYCLOTRON_REPAIR_ITEMS = new ArrayList<>();
+
+    static {
+        for (dev.mirny.zarya.common.CyclotronParts.Kind kind : dev.mirny.zarya.common.CyclotronParts.Kind.values()) {
+            for (int i = 0; i < kind.count; i++) {
+                int index = i;
+                String id = "cyclotron_" + kind.id + (kind.count == 1 ? "" : "_" + (i + 1));
+                DeferredBlock<dev.mirny.zarya.block.CyclotronRepairBlock> block = BLOCKS.registerBlock(id,
+                        props -> new dev.mirny.zarya.block.CyclotronRepairBlock(props, kind, index, false), plate());
+                CYCLOTRON_REPAIR.add(block);
+                CYCLOTRON_REPAIR_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+            }
+        }
+        DeferredBlock<dev.mirny.zarya.block.CyclotronRepairBlock> decor = BLOCKS.registerBlock("cyclotron_cables_decor",
+                props -> new dev.mirny.zarya.block.CyclotronRepairBlock(props, dev.mirny.zarya.common.CyclotronParts.Kind.CABLES, 0, true), plate());
+        CYCLOTRON_REPAIR.add(decor);
+        CYCLOTRON_REPAIR_ITEMS.add(ITEMS.registerSimpleBlockItem(decor));
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.CyclotronRepairBE>> CYCLOTRON_REPAIR_BE =
+            BLOCK_ENTITIES.register("cyclotron_repair", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.CyclotronRepairBE::new,
+                    CYCLOTRON_REPAIR.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredBlock<dev.mirny.zarya.block.CyclotronWindowBlock> CYCLOTRON_WINDOW =
+            BLOCKS.registerBlock("cyclotron_beam_window", dev.mirny.zarya.block.CyclotronWindowBlock::new, plate());
+    public static final DeferredItem<BlockItem> CYCLOTRON_WINDOW_ITEM = ITEMS.registerSimpleBlockItem(CYCLOTRON_WINDOW);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.CyclotronWindowBE>> CYCLOTRON_WINDOW_BE =
+            BLOCK_ENTITIES.register("cyclotron_window", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.CyclotronWindowBE::new,
+                    CYCLOTRON_WINDOW.get()).build(null));
+
     public static final DeferredItem<Item> FUEL_LINE_SECTION = ITEMS.registerSimpleItem("fuel_line_section", new Item.Properties().stacksTo(2));
 
     public static final DeferredItem<Item> CAPACITOR = ITEMS.registerSimpleItem("capacitor");
@@ -483,6 +531,7 @@ public class ZaryaMod {
                         CBL_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(ALERT_BEACON_ITEM.get());
                         output.accept(ALERT_BEACON_OFFSET_ITEM.get());
+                        output.accept(CYCLOTRON_BEACON_ITEM.get());
                         output.accept(HYDRAULIC_LIFT_ITEM.get());
                         SWITCHGEAR_ITEMS.forEach(item -> output.accept(item.get()));
                         GENERATOR_ITEMS.forEach(item -> output.accept(item.get()));
@@ -491,6 +540,9 @@ public class ZaryaMod {
                         output.accept(SHOP_TERMINAL_ITEM.get());
                         output.accept(TRANSFORMER_PART.get());
                         output.accept(FUEL_LINE_SECTION.get());
+                        for (DeferredItem<BlockItem> item : CYCLOTRON_REPAIR_ITEMS) output.accept(item.get());
+                        output.accept(CYCLOTRON_WINDOW_ITEM.get());
+                        for (DeferredItem<Item> item : CYCLOTRON_PART_ITEMS.values()) output.accept(item.get());
                         output.accept(CAPACITOR.get());
                         output.accept(SPENT_CAPACITOR.get());
                         output.accept(ZONE_WAND.get());
@@ -540,6 +592,7 @@ public class ZaryaMod {
         registrar.playToServer(dev.mirny.zarya.net.ShiftContinuePayload.TYPE, dev.mirny.zarya.net.ShiftContinuePayload.CODEC, dev.mirny.zarya.net.ShiftContinuePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.AdminPayload.TYPE, dev.mirny.zarya.net.AdminPayload.CODEC, dev.mirny.zarya.net.AdminPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronPayload.TYPE, dev.mirny.zarya.net.CyclotronPayload.CODEC, dev.mirny.zarya.net.CyclotronPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.CyclotronDosePayload.TYPE, dev.mirny.zarya.net.CyclotronDosePayload.CODEC, dev.mirny.zarya.net.CyclotronDosePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.PullPayload.TYPE, dev.mirny.zarya.net.PullPayload.CODEC, dev.mirny.zarya.net.PullPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShockwavePayload.TYPE, dev.mirny.zarya.net.ShockwavePayload.CODEC, dev.mirny.zarya.net.ShockwavePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ZonesPayload.TYPE, dev.mirny.zarya.net.ZonesPayload.CODEC, dev.mirny.zarya.net.ZonesPayload::handle);

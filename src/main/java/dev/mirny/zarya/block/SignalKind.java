@@ -56,6 +56,16 @@ public enum SignalKind {
     ALERT_ORANGE_UP("alert_orange_up", "Alert Code Orange and Worse"),
     ALERT_RED_UP("alert_red_up", "Alert Code Red and Worse"),
 
+    CYCLOTRON_WARNING("cyclotron_warning", "Cyclotron Warning"),
+    CYCLOTRON_STARTING("cyclotron_starting", "Cyclotron Starting"),
+    CYCLOTRON_ON("cyclotron_on", "Cyclotron On"),
+    CYCLOTRON_OFF("cyclotron_off", "Cyclotron Off"),
+    CYCLOTRON_FAULT("cyclotron_fault", "Cyclotron Fault"),
+    CYCLOTRON_LOCKDOWN("cyclotron_lockdown", "Cyclotron Lockdown"),
+    CYCLOTRON_COUNTDOWN("cyclotron_countdown", "Cyclotron Countdown"),
+    CYCLOTRON_EXPLOSION("cyclotron_explosion", "Cyclotron Explosion"),
+    CYCLOTRON_OFFLINE("cyclotron_offline", "Cyclotron Offline"),
+
     OUTCOME_SHUTDOWN("outcome_shutdown", "Outcome Shutdown"),
     OUTCOME_PURGED("outcome_purged", "Outcome Purged"),
     OUTCOME_KABOOM("outcome_kaboom", "Outcome Kaboom");

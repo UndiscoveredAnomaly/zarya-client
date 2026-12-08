@@ -228,5 +228,94 @@
   },
   "sfx.shift_grade_s": {
     "sounds": []
+  },
+  "sfx.cyclotron_startup": {
+    "sounds": [
+      "zarya:cyclotron_startup"
+    ]
+  },
+  "sfx.cyclotron_loop": {
+    "sounds": [
+      {
+        "name": "zarya:cyclotron_loop",
+        "stream": true
+      }
+    ]
+  },
+  "sfx.cyclotron_shutdown": {
+    "sounds": [
+      "zarya:cyclotron_shutdown"
+    ]
+  },
+  "sfx.cyclotron_unstable": {
+    "sounds": [
+      {
+        "name": "zarya:cyclotron_unstable",
+        "stream": true
+      }
+    ]
+  },
+  "sfx.cyclotron_alarm": {
+    "sounds": [
+      "zarya:cyclotron_alarm"
+    ]
+  },
+  "sfx.cyclotron_blast_inner": {
+    "sounds": [
+      "zarya:cyclotron_blast_inner"
+    ]
+  },
+  "sfx.cyclotron_blast_rd": {
+    "sounds": [
+      {
+        "name": "zarya:cyclotron_blast_rd",
+        "stream": true
+      }
+    ]
+  },
+  "sfx.cyclotron_blast_far": {
+    "sounds": [
+      "zarya:cyclotron_blast_far"
+    ]
+  },
+  "sfx.geiger_tick_1": {
+    "sounds": [
+      "zarya:geiger_tick_1"
+    ]
+  },
+  "sfx.geiger_tick_2": {
+    "sounds": [
+      "zarya:geiger_tick_2"
+    ]
+  },
+  "sfx.geiger_tick_3": {
+    "sounds": [
+      "zarya:geiger_tick_3"
+    ]
+  },
+  "sfx.geiger_tick_4": {
+    "sounds": [
+      "zarya:geiger_tick_4"
+    ]
+  },
+  "sfx.geiger_tick_5": {
+    "sounds": [
+      "zarya:geiger_tick_5"
+    ]
+  },
+  "sfx.geiger_tick_6": {
+    "sounds": [
+      "zarya:geiger_tick_6"
+    ]
+  },
+  "sfx.geiger_tick_7": {
+    "sounds": [
+      "zarya:geiger_tick_7"
+    ]
+  },
+  "sfx.geiger_tick_8": {
+    "sounds": [
+      "zarya:geiger_tick_8"
+    ]
   }
 }

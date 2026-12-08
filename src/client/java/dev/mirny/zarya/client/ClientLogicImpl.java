@@ -43,6 +43,11 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void cyclotronDose(float dose, float shake) {
+        CyclotronEffects.dose(dose, shake);
+    }
+
+    @Override
     public void shiftEnd(dev.mirny.zarya.common.ShiftResult result, List<String> crew) {
         net.minecraft.client.Minecraft.getInstance().setScreen(new ShiftEndScreen(result, crew));
     }

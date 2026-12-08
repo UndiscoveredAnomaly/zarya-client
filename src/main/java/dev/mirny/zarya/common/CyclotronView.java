@@ -2,9 +2,9 @@ package dev.mirny.zarya.common;
 
 public record CyclotronView(int state, int grade, int beam, int coolant, int phase, int phases, double phaseLeft, double temp,
                             double low, double high, double stray, double requiredMw, double outputMw, double lockout,
-                            String recipe, String phaseName, String failure, int cells, int mounts) {
+                            String recipe, String phaseName, String failure, int cells, int mounts, double warn, double fault, int damaged) {
     public static final CyclotronView EMPTY = new CyclotronView(0, 0, 0, 2, 0, 0, 0, CyclotronRecipes.AMBIENT, 0, 0, 0, 0, 0, 0,
-            "", "", "", 0, 0);
+            "", "", "", 0, 0, 0, -1, 0);
 
     public static final int EMPTY_CELL = 3;
 
@@ -15,6 +15,18 @@ public record CyclotronView(int state, int grade, int beam, int coolant, int pha
             if (locked[i]) packed |= 1 << (9 + i);
         }
         return packed;
+    }
+
+    public boolean warning() {
+        return warn > 0;
+    }
+
+    public boolean faulting() {
+        return state == CyclotronStates.FAULT;
+    }
+
+    public boolean broken() {
+        return state == CyclotronStates.BROKEN;
     }
 
     public boolean mountLocked(int i) {

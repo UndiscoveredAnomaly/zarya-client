@@ -1,7 +1,6 @@
 package dev.mirny.zarya.client;
 
 import dev.mirny.zarya.ClientState;
-import dev.mirny.zarya.common.Meltdown;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.PurgeTimeline;
 import dev.mirny.zarya.common.ReactorConstants;
@@ -10,7 +9,7 @@ import dev.mirny.zarya.common.Snapshot;
 public final class ShockwaveTriggers {
     private static final double FRESH = 3;
 
-    private static boolean wasP1;
+    private static double lastFailAge = -1;
     private static double lastPurgeAge = -1;
 
     private ShockwaveTriggers() {
@@ -19,9 +18,12 @@ public final class ShockwaveTriggers {
     public static void tick() {
         Snapshot s = ClientState.get();
 
-        boolean p1 = s.meltdown() == Meltdown.P1.ordinal();
-        if (p1 && !wasP1 && s.stageTimer() >= ReactorConstants.P1_LENGTH - FRESH) fire(ShockwaveSettings.Trigger.P1);
-        wasP1 = p1;
+        double failAge = ClientState.failAge();
+        if (lastFailAge >= 0 && lastFailAge < ReactorConstants.FAIL_FLASH_AT && failAge >= ReactorConstants.FAIL_FLASH_AT
+                && failAge < ReactorConstants.FAIL_FLASH_AT + FRESH) {
+            fire(ShockwaveSettings.Trigger.P1);
+        }
+        lastFailAge = failAge;
 
         double age = ClientState.purgeAge();
         boolean blown = s.outcome() == Outcome.KABOOM.ordinal();
@@ -37,7 +39,7 @@ public final class ShockwaveTriggers {
     }
 
     public static void reset() {
-        wasP1 = false;
+        lastFailAge = -1;
         lastPurgeAge = -1;
     }
 }

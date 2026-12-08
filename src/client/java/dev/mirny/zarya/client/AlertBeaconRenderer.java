@@ -51,6 +51,7 @@ public class AlertBeaconRenderer implements BlockEntityRenderer<AlertBeaconBE> {
         if (model == null) return;
         Direction facing = be.getBlockState().getValue(AlertBeaconBlock.FACING);
         AlertCode code = ClientState.get().alertCode();
+        if (be.getBlockState().getBlock() instanceof dev.mirny.zarya.block.CyclotronBeaconBlock) code = CyclotronLook.beacon(code, CyclotronState.get());
         double time = (level.getGameTime() + partialTick) / 20.0;
         double phase = BeaconLook.unit(be.getBlockPos().asLong()) * 360;
         Quaternionf turn = rotation(facing);

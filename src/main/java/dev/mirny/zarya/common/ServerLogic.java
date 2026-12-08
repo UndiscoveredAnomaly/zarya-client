@@ -99,6 +99,12 @@ public interface ServerLogic {
     default void fuelLineTick(Level level, BlockPos pos, BlockState state, FuelLineBE be) {
     }
 
+    default void cyclotronRepairPress(dev.mirny.zarya.block.CyclotronRepairBE be, ServerPlayer player) {
+    }
+
+    default void cyclotronRepairTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.CyclotronRepairBE be) {
+    }
+
     default void cblExhaustTick(Level level, BlockPos pos, BlockState state, CblExhaustBE be) {
     }
 

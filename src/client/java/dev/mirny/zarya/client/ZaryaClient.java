@@ -41,6 +41,8 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_MOUNT_BE.get(), CyclotronMountRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_REPAIR_BE.get(), CyclotronRepairRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_WINDOW_BE.get(), CyclotronWindowRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
         }
 
@@ -113,6 +115,7 @@ public class ZaryaClient {
             ShiftHud.reset();
             AdminState.reset();
             CyclotronState.reset();
+            CyclotronEffects.reset();
         }
 
         @SubscribeEvent
@@ -128,6 +131,7 @@ public class ZaryaClient {
             AlarmManager.tick();
             ReactorHum.tick();
             ZoneAmbience.tick();
+            CyclotronEffects.tick();
             CollapseCreaks.tick();
             FailureEffects.tick();
             ShockwaveTriggers.tick();

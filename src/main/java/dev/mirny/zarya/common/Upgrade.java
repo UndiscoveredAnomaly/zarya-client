@@ -42,6 +42,17 @@ public enum Upgrade {
         this.description = description;
     }
 
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public static Upgrade byId(String id) {
+        for (Upgrade u : values()) {
+            if (u.id().equals(id.toLowerCase(Locale.ROOT))) return u;
+        }
+        return null;
+    }
+
     public int bit() {
         return 1 << ordinal();
     }

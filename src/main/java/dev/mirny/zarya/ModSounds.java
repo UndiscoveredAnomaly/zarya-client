@@ -70,6 +70,21 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_MAINTENANCE = sound("sfx.ambience_maintenance");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_ENGINEERING = sound("sfx.ambience_engineering");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_MUSIC = sound("music.cyclotron");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_STARTUP = sound("sfx.cyclotron_startup");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_LOOP = sound("sfx.cyclotron_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_SHUTDOWN = sound("sfx.cyclotron_shutdown");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_UNSTABLE = sound("sfx.cyclotron_unstable");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_ALARM = sound("sfx.cyclotron_alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_INNER = sound("sfx.cyclotron_blast_inner");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_RD = sound("sfx.cyclotron_blast_rd");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_FAR = sound("sfx.cyclotron_blast_far");
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> GEIGER_TICKS = new java.util.ArrayList<>();
+
+    static {
+        for (int i = 1; i <= 8; i++) GEIGER_TICKS.add(sound("sfx.geiger_tick_" + i));
+    }
+
     public static final DeferredHolder<SoundEvent, SoundEvent> MENU_MUSIC = sound("menu.music");
     public static final DeferredHolder<SoundEvent, SoundEvent> MENU_CLICK = sound("menu.click");
 

@@ -59,6 +59,9 @@ public interface ClientLogic {
     default void cyclotron(CyclotronView view) {
     }
 
+    default void cyclotronDose(float dose, float shake) {
+    }
+
     default void shiftEnd(ShiftResult result, List<String> crew) {
     }
 
