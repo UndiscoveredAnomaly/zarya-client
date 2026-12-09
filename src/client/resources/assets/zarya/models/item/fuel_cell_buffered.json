@@ -1,0 +1,7 @@
+{
+  "parent": "zarya:item/fuel_cell_base",
+  "textures": {
+    "window": "zarya:item/fuel_cell/window_buffered",
+    "cap_window": "zarya:item/fuel_cell/cap_window_buffered"
+  }
+}

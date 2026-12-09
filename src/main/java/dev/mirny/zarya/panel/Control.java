@@ -37,9 +37,11 @@ public record Control(String id, Kind kind, float a0, float a1, float b0, float 
         CYCLOTRON_RELEASE,
         CYCLOTRON_START,
         CYCLOTRON_ABORT,
+        CYCLOTRON_ACK,
         CYCLOTRON_BEAM,
         CYCLOTRON_COOLANT,
         CYCLOTRON_GRADE,
+        CYCLOTRON_MIX,
         SHOP_UP,
         SHOP_DOWN,
         SHOP_BUY

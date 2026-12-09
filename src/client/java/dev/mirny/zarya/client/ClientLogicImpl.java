@@ -78,6 +78,11 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void cyclotronExhaustTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.CyclotronExhaustBE be) {
+        CyclotronExhaustEffects.tick(level, pos, state, be);
+    }
+
+    @Override
     public void mrsaExhaustTick(Level level, BlockPos pos, BlockState state, MrsaExhaustBE be) {
         MrsaExhaustEffects.tick(level, pos, state, be);
     }

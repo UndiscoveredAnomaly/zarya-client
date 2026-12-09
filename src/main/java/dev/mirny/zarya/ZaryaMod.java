@@ -39,6 +39,8 @@ import dev.mirny.zarya.block.QpuMountBlock;
 import dev.mirny.zarya.block.MrsaBlock;
 import dev.mirny.zarya.block.MassCoilBE;
 import dev.mirny.zarya.block.MassCoilBlock;
+import dev.mirny.zarya.block.CyclotronExhaustBE;
+import dev.mirny.zarya.block.CyclotronExhaustBlock;
 import dev.mirny.zarya.block.MrsaExhaustBE;
 import dev.mirny.zarya.block.MrsaExhaustBlock;
 import dev.mirny.zarya.block.MonitorBlock;
@@ -252,6 +254,13 @@ public class ZaryaMod {
     public static final DeferredBlock<MrsaExhaustBlock> MRSA_EXHAUST_FULL =
             BLOCKS.registerBlock("mrsa_exhaust_block", props -> new MrsaExhaustBlock(props, true), plate());
     public static final DeferredItem<BlockItem> MRSA_EXHAUST_FULL_ITEM = ITEMS.registerSimpleBlockItem(MRSA_EXHAUST_FULL);
+    public static final DeferredBlock<CyclotronExhaustBlock> CYCLOTRON_EXHAUST =
+            BLOCKS.registerBlock("cyclotron_exhaust", CyclotronExhaustBlock::new, plate());
+    public static final DeferredItem<BlockItem> CYCLOTRON_EXHAUST_ITEM = ITEMS.registerSimpleBlockItem(CYCLOTRON_EXHAUST);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CyclotronExhaustBE>> CYCLOTRON_EXHAUST_BE =
+            BLOCK_ENTITIES.register("cyclotron_exhaust", () -> BlockEntityType.Builder.of(CyclotronExhaustBE::new, CYCLOTRON_EXHAUST.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MrsaExhaustBE>> MRSA_EXHAUST_BE =
             BLOCK_ENTITIES.register("mrsa_exhaust", () -> BlockEntityType.Builder.of(MrsaExhaustBE::new, MRSA_EXHAUST.get(), MRSA_EXHAUST_FULL.get()).build(null));
 
@@ -476,13 +485,14 @@ public class ZaryaMod {
     public static final DeferredItem<Item> ZONE_WAND = ITEMS.registerSimpleItem("zone_wand", new Item.Properties().stacksTo(1));
 
     public static final List<DeferredItem<Item>> FUEL_CELLS = new ArrayList<>();
+    public static final DeferredItem<Item> EMPTY_FUEL_CELL = ITEMS.registerSimpleItem("empty_fuel_cell");
     public static final DeferredItem<Item> SPENT_FUEL_CELL = ITEMS.register("spent_fuel_cell",
-            () -> new FuelCellItem(new Item.Properties()));
+            () -> new FuelCellItem(new Item.Properties(), null));
 
     static {
         for (CellType type : CellType.values()) {
             FUEL_CELLS.add(ITEMS.register("fuel_cell_" + type.name().toLowerCase(Locale.ROOT),
-                    () -> new FuelCellItem(new Item.Properties())));
+                    () -> new FuelCellItem(new Item.Properties(), type)));
         }
     }
 
@@ -526,6 +536,7 @@ public class ZaryaMod {
                         output.accept(SPENT_QPU.get());
                         output.accept(MRSA_EXHAUST_ITEM.get());
                         output.accept(MRSA_EXHAUST_FULL_ITEM.get());
+                        output.accept(CYCLOTRON_EXHAUST_ITEM.get());
                         MASS_COIL_ITEMS.forEach(item -> output.accept(item.get()));
                         BREAKER_CORE_ITEMS.forEach(item -> output.accept(item.get()));
                         CBL_ITEMS.forEach(item -> output.accept(item.get()));
@@ -547,6 +558,7 @@ public class ZaryaMod {
                         output.accept(SPENT_CAPACITOR.get());
                         output.accept(ZONE_WAND.get());
                         FUEL_CELLS.forEach(item -> output.accept(item.get()));
+                        output.accept(EMPTY_FUEL_CELL.get());
                         output.accept(SPENT_FUEL_CELL.get());
                         output.accept(COOLANT_RESERVOIR_ITEM.get());
                         output.accept(COOLANT_RESERVOIR_UNDERFLOOR_ITEM.get());

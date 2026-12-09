@@ -131,11 +131,13 @@ public final class PanelDefs {
         if (id.equals("cyclotron_release_button")) return Bind.CYCLOTRON_RELEASE;
         if (id.equals("cyclotron_start_button")) return Bind.CYCLOTRON_START;
         if (id.equals("cyclotron_abort_button")) return Bind.CYCLOTRON_ABORT;
+        if (id.equals("cyclotron_ack_button")) return Bind.CYCLOTRON_ACK;
         if (id.equals("cyclotron_beam_lever")) return Bind.CYCLOTRON_BEAM;
         if (id.equals("cyclotron_coolant_lever")) return Bind.CYCLOTRON_COOLANT;
         if (id.equals("cyclotron_stable_key")) return grade(arg, 0);
         if (id.equals("cyclotron_normal_key")) return grade(arg, 1);
         if (id.equals("cyclotron_reactive_key")) return grade(arg, 2);
+        if (id.equals("cyclotron_fusion_key")) return Bind.CYCLOTRON_MIX;
         if (id.equals("shop_up_key")) return Bind.SHOP_UP;
         if (id.equals("shop_down_key")) return Bind.SHOP_DOWN;
         if (id.equals("shop_buy_key")) return Bind.SHOP_BUY;

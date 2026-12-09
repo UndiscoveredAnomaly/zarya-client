@@ -6,6 +6,10 @@ import com.mojang.math.Axis;
 import dev.mirny.zarya.block.CyclotronRepairPoints;
 import dev.mirny.zarya.block.CyclotronWindowBE;
 import dev.mirny.zarya.block.CyclotronWindowBlock;
+import dev.mirny.zarya.common.CyclotronStates;
+import dev.mirny.zarya.common.CyclotronView;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 public class CyclotronWindowRenderer implements BlockEntityRenderer<CyclotronWindowBE> {
+    private static final Map<CyclotronWindowBE, CyclotronBeamFade> FADES = new WeakHashMap<>();
     private static final int MIN_BLOCK_LIGHT = 9;
     private static final float BLOOM_CORE = 0.6F;
     private static final float BLOOM_HALO = 0.3F;
@@ -45,7 +50,9 @@ public class CyclotronWindowRenderer implements BlockEntityRenderer<CyclotronWin
         Direction facing = be.getBlockState().getValue(CyclotronWindowBlock.FACING);
         int light = light(level, be.getBlockPos());
         double seconds = (level.getGameTime() + partialTick) / 20.0;
-        CyclotronBeamLook.Beam beam = CyclotronBeamLook.of(CyclotronState.get(), seconds);
+        CyclotronView view = CyclotronState.get();
+        CyclotronBeamLook.Beam beam = FADES.computeIfAbsent(be, k -> new CyclotronBeamFade())
+                .step(CyclotronBeamLook.of(view, seconds), view.state() == CyclotronStates.BROKEN, seconds);
         int casing = model.part("casing");
         int glass = model.part("glass");
         int core = model.part("core");

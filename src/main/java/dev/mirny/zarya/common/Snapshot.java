@@ -95,20 +95,20 @@ public record Snapshot(
     }
 
     public int portCell(int p) {
-        return (ports[p] & 3) - 1;
+        return (ports[p] & 15) - 1;
     }
 
     public boolean portOpen(int p) {
-        return (ports[p] & 4) != 0;
+        return (ports[p] & 16) != 0;
     }
 
     public int portFuel(int p) {
-        return (ports[p] >> 3) & 127;
+        return (ports[p] >> 5) & 127;
     }
 
     public static int packPort(int cell, boolean open, double fuel) {
         int pct = (int) Math.max(0, Math.min(100, Math.round(fuel)));
-        return (cell + 1) | (open ? 4 : 0) | (pct << 3);
+        return (cell + 1) | (open ? 16 : 0) | (pct << 5);
     }
 
     public AlertCode alertCode() {

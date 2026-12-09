@@ -405,7 +405,17 @@ public final class MonitorScreens {
         for (double mark : marks) c.rect(x + (float) (w * mark) - 0.7F, y + 15, 1.4F, 26, WHITE);
     }
 
-    private static final int[] CELL_COLORS = {GREEN, AMBER, 0xFFB36BFF};
+    private static final int[] CELL_COLORS = cellColors();
+
+    private static int[] cellColors() {
+        dev.mirny.zarya.common.CellType[] types = dev.mirny.zarya.common.CellType.values();
+        int[] colors = new int[types.length];
+        for (int i = 0; i < types.length; i++) colors[i] = 0xFF000000 | types[i].rgb;
+        colors[0] = GREEN;
+        colors[1] = AMBER;
+        colors[2] = 0xFFB36BFF;
+        return colors;
+    }
 
     private static void fuelBar(Canvas c, float x, float y, float w, Snapshot s) {
         c.layer(2);

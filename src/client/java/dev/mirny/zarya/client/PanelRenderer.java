@@ -10,6 +10,7 @@ import dev.mirny.zarya.block.ConsoleBlock;
 import dev.mirny.zarya.panel.Control;
 import dev.mirny.zarya.panel.Deck;
 import dev.mirny.zarya.panel.Dial;
+import dev.mirny.zarya.panel.CyclotronLive;
 import dev.mirny.zarya.panel.Lamp;
 import dev.mirny.zarya.panel.PanelDef;
 import dev.mirny.zarya.panel.PanelDefs;
@@ -93,14 +94,17 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         float[][] lit = new float[parts][];
         for (Dial d : def.dials()) {
             int part = model.part(d.id());
-            double value = PanelLive.dial(d.id(), snapshot, elapsed, seconds);
+            double value = CyclotronLive.owns(d.id()) ? CyclotronLive.dial(d.id(), CyclotronState.get(), seconds)
+                    : PanelLive.dial(d.id(), snapshot, elapsed, seconds);
             if (part < 0 || Double.isNaN(value)) continue;
             double radians = Math.toRadians(-(value - d.rest()) * d.sweep());
             turns[part] = new float[]{d.pivot()[0], d.pivot()[1], d.pivot()[2], (float) Math.cos(radians), (float) Math.sin(radians)};
         }
         for (Lamp l : def.lamps()) {
             int part = model.part(l.id());
-            if (part >= 0 && PanelLive.lamp(l.id(), snapshot, elapsed, seconds)) lit[part] = new float[]{l.du(), l.dv()};
+            boolean on = CyclotronLive.owns(l.id()) ? CyclotronLive.lamp(l.id(), CyclotronState.get(), seconds)
+                    : PanelLive.lamp(l.id(), snapshot, elapsed, seconds);
+            if (part >= 0 && on) lit[part] = new float[]{l.du(), l.dv()};
         }
 
         pose.pushPose();

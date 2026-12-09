@@ -113,7 +113,7 @@ public final class CyclotronEffects {
 
         loop = gate(loop, ModSounds.CYCLOTRON_LOOP.get(), SoundSource.AMBIENT, LOOP_VOLUME, running && in);
         music = gate(music, ModSounds.CYCLOTRON_MUSIC.get(), SoundSource.MUSIC, MUSIC_VOLUME, running && in);
-        alarm = gate(alarm, ModSounds.CYCLOTRON_ALARM.get(), SoundSource.AMBIENT, ALARM_VOLUME, (fault || broken) && in);
+        alarm = gate(alarm, ModSounds.CYCLOTRON_ALARM.get(), SoundSource.AMBIENT, ALARM_VOLUME, (fault || broken) && in && !v.acked());
         geiger(mc);
     }
 

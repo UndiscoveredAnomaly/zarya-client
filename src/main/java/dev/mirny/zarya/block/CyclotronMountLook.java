@@ -18,6 +18,7 @@ public final class CyclotronMountLook {
     public static String cellPart(CyclotronView view, int mount) {
         int cell = view.mount(mount);
         if (cell < 0) return null;
+        if (cell == CyclotronView.SPENT_CELL) return "cell_spent";
         if (cell >= CellType.values().length) return "cell_empty";
         return "cell_" + CellType.values()[cell].name().toLowerCase(java.util.Locale.ROOT);
     }

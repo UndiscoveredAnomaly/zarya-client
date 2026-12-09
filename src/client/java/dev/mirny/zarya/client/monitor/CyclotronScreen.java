@@ -97,9 +97,10 @@ public final class CyclotronScreen {
                 }
                 default -> {
                     head = "STANDBY";
-                    sub = v.recipe().isEmpty() ? "NO BATCH LOADED" : v.recipe() + " SELECTED";
+                    sub = v.mix() && v.loaded() < 3 ? "FUSION BLEND SELECTED"
+                            : v.recipe().isEmpty() ? "NO BATCH LOADED" : v.recipe() + " SELECTED";
                     hint = v.readyCells() > 0 ? "UNFOLD AND TAKE THE FINISHED CELLS"
-                            : v.loadedEmpty() < 3 ? "LOAD EMPTY CELLS  " + v.loadedEmpty() + "/3"
+                            : v.loaded() < 3 ? (v.mix() ? "LOAD CELLS TO BLEND  " : "LOAD EMPTY CELLS  ") + v.loaded() + "/3"
                             : v.lockedCount() < 3 ? "LOCK THE CELLS  " + v.lockedCount() + "/3" : "LOCK THE MOUNTS TO BEGIN";
                 }
             }

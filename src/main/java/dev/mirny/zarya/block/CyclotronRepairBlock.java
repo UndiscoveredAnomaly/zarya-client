@@ -134,8 +134,27 @@ public class CyclotronRepairBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (kind != CyclotronParts.Kind.JUNCTION) return FULL;
-        return wall(state.getValue(FACING));
+        Direction facing = state.getValue(FACING);
+        return switch (kind) {
+            case JUNCTION -> wall(facing);
+            case CABLES -> turned(0, 0, 1, 16, 3.6, 15, facing);
+            case PIPE -> {
+                int x0 = 16 * kind.partX(state.getValue(PART));
+                double from = Math.max(1.6, x0) - x0;
+                double to = Math.min(46.4, x0 + 16) - x0;
+                yield turned(from, 3.2, 4.55, to, 12.8, 15.45, facing);
+            }
+            default -> FULL;
+        };
+    }
+
+    private static VoxelShape turned(double x0, double y0, double z0, double x1, double y1, double z1, Direction facing) {
+        return switch (facing) {
+            case SOUTH -> Block.box(16 - x1, y0, 16 - z1, 16 - x0, y1, 16 - z0);
+            case EAST -> Block.box(16 - z1, y0, x0, 16 - z0, y1, x1);
+            case WEST -> Block.box(z0, y0, 16 - x1, z1, y1, 16 - x0);
+            default -> Block.box(x0, y0, z0, x1, y1, z1);
+        };
     }
 
     private static VoxelShape wall(Direction facing) {

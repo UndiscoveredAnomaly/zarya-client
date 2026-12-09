@@ -83,6 +83,9 @@ public interface ClientLogic {
     default void mrsaExhaustTick(Level level, BlockPos pos, BlockState state, MrsaExhaustBE be) {
     }
 
+    default void cyclotronExhaustTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.CyclotronExhaustBE be) {
+    }
+
     default void fuelLineTick(Level level, BlockPos pos, BlockState state, FuelLineBE be) {
     }
 

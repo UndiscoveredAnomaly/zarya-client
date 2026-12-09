@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "zarya:block/signal_cyclotron_power_on"
+  }
+}

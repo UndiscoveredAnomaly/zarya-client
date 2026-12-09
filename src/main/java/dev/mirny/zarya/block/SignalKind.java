@@ -65,6 +65,7 @@ public enum SignalKind {
     CYCLOTRON_COUNTDOWN("cyclotron_countdown", "Cyclotron Countdown"),
     CYCLOTRON_EXPLOSION("cyclotron_explosion", "Cyclotron Explosion"),
     CYCLOTRON_OFFLINE("cyclotron_offline", "Cyclotron Offline"),
+    CYCLOTRON_POWER("cyclotron_power", "Cyclotron Sector Power"),
 
     OUTCOME_SHUTDOWN("outcome_shutdown", "Outcome Shutdown"),
     OUTCOME_PURGED("outcome_purged", "Outcome Purged"),

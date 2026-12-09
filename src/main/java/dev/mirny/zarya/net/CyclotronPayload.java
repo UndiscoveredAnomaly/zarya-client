@@ -38,13 +38,15 @@ public record CyclotronPayload(CyclotronView view) implements CustomPacketPayloa
         buf.writeDouble(v.warn());
         buf.writeDouble(v.fault());
         buf.writeVarInt(v.damaged());
+        buf.writeBoolean(v.acked());
+        buf.writeBoolean(v.mix());
     }
 
     private static CyclotronPayload read(FriendlyByteBuf buf) {
         return new CyclotronPayload(new CyclotronView(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
                 buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readUtf(), buf.readUtf(), buf.readUtf(),
-                buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readVarInt()));
+                buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()));
     }
 
     @Override

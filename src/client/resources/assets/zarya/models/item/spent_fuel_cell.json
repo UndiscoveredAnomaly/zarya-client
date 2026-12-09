@@ -1,7 +1,7 @@
 {
   "parent": "zarya:item/fuel_cell_base",
   "textures": {
-    "window": "zarya:item/fuel_cell/window_empty",
-    "cap_window": "zarya:item/fuel_cell/cap_window_empty"
+    "window": "zarya:item/fuel_cell/window_spent",
+    "cap_window": "zarya:item/fuel_cell/cap_window_spent"
   }
 }
