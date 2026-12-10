@@ -95,6 +95,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         for (Dial d : def.dials()) {
             int part = model.part(d.id());
             double value = CyclotronLive.owns(d.id()) ? CyclotronLive.dial(d.id(), CyclotronState.get(), seconds)
+                    : dev.mirny.zarya.panel.SynthLive.owns(d.id()) ? dev.mirny.zarya.panel.SynthLive.dial(d.id(), SynthState.get(), seconds)
                     : PanelLive.dial(d.id(), snapshot, elapsed, seconds);
             if (part < 0 || Double.isNaN(value)) continue;
             double radians = Math.toRadians(-(value - d.rest()) * d.sweep());
@@ -103,6 +104,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         for (Lamp l : def.lamps()) {
             int part = model.part(l.id());
             boolean on = CyclotronLive.owns(l.id()) ? CyclotronLive.lamp(l.id(), CyclotronState.get(), seconds)
+                    : dev.mirny.zarya.panel.SynthLive.owns(l.id()) ? dev.mirny.zarya.panel.SynthLive.lamp(l.id(), SynthState.get(), seconds)
                     : PanelLive.lamp(l.id(), snapshot, elapsed, seconds);
             if (part >= 0 && on) lit[part] = new float[]{l.du(), l.dv()};
         }
@@ -147,7 +149,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
 
     private static float[] offset(Control c, int index, ConsoleBE console, Snapshot snapshot, long now) {
         if (c.kind() == Control.Kind.SLIDER) {
-            int notch = PanelDefs.notch(c, snapshot);
+            int notch = c.bind() == Control.Bind.SYNTH_POWER ? SynthState.get().power() : PanelDefs.notch(c, snapshot);
             if (notch < 0) notch = console.state(index);
             float db = c.handleB(notch) - c.handleB(c.rest());
             return new float[]{0, Deck.SIN * db, Deck.COS * db};

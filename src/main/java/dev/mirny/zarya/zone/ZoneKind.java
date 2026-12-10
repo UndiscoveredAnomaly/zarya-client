@@ -25,7 +25,8 @@ public enum ZoneKind {
     DECONTAMINATION("decontamination", "Decontamination", 0xC6E23A),
     VENTILATION("ventilation", "Ventilation", 0x6CB4EE),
     CYCLOTRON("cyclotron", "Cyclotron", 0x7B61FF),
-    CYCLOTRON_INNER("cyclotron_inner", "Cyclotron Inner", 0xFF3D81);
+    CYCLOTRON_INNER("cyclotron_inner", "Cyclotron Inner", 0xFF3D81),
+    QPU_SYNTHESIZER("qpu_synthesizer", "QPU Synthesizer", 0x39E07A);
 
     public final String id;
     public final String display;

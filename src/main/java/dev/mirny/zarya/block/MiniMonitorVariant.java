@@ -102,7 +102,13 @@ public enum MiniMonitorVariant {
     DATUM_TERMINAL_TILTED("datum_terminal_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.DATUM_TERMINAL),
     CYCLOTRON_PANEL("cyclotron_panel", MiniMonitorSize.W3H2, false, false, MiniMonitorContent.CYCLOTRON),
     CYCLOTRON_PANEL_OFFSET("cyclotron_panel_offset", MiniMonitorSize.W3H2, false, true, MiniMonitorContent.CYCLOTRON),
-    CYCLOTRON_TILTED("cyclotron_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.CYCLOTRON);
+    CYCLOTRON_TILTED("cyclotron_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.CYCLOTRON),
+    SYNTH_FIELD_PANEL("synth_field_panel", MiniMonitorSize.W3H2, false, false, MiniMonitorContent.SYNTH_FIELD),
+    SYNTH_FIELD_PANEL_OFFSET("synth_field_panel_offset", MiniMonitorSize.W3H2, false, true, MiniMonitorContent.SYNTH_FIELD),
+    SYNTH_FIELD_TILTED("synth_field_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.SYNTH_FIELD),
+    SYNTH_LATTICE_PANEL("synth_lattice_panel", MiniMonitorSize.W3H2, false, false, MiniMonitorContent.SYNTH_LATTICE),
+    SYNTH_LATTICE_PANEL_OFFSET("synth_lattice_panel_offset", MiniMonitorSize.W3H2, false, true, MiniMonitorContent.SYNTH_LATTICE),
+    SYNTH_LATTICE_TILTED("synth_lattice_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.SYNTH_LATTICE);
 
     public static final double SLAB = 0.5;
     public static final double TILT_DEGREES = MonitorKind.TILT_DEGREES;

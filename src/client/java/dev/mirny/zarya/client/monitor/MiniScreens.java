@@ -83,6 +83,11 @@ public final class MiniScreens {
             CyclotronScreen.draw(c, w, h, s, time, bsodAge);
             return;
         }
+        if (variant.content().synth()) {
+            SynthScreens.draw(c, w, h, variant.content() == dev.mirny.zarya.block.MiniMonitorContent.SYNTH_LATTICE,
+                    dev.mirny.zarya.client.SynthState.get(), time);
+            return;
+        }
         if (variant.content().terminal()) {
             DatumTerminalScreen.draw(c, variant, s, time, bsodAge);
             return;

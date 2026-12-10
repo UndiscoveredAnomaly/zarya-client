@@ -44,6 +44,7 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_REPAIR_BE.get(), CyclotronRepairRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_WINDOW_BE.get(), CyclotronWindowRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.SYNTH_BE.get(), SynthRenderer::new);
         }
 
         @SubscribeEvent
@@ -58,6 +59,16 @@ public class ZaryaClient {
                 }
             };
             event.registerItem(qpu, ZaryaMod.QPU.get(), ZaryaMod.SPENT_QPU.get());
+            IClientItemExtensions qcc = new IClientItemExtensions() {
+                private QccItemRenderer renderer;
+
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (renderer == null) renderer = new QccItemRenderer();
+                    return renderer;
+                }
+            };
+            event.registerItem(qcc, ZaryaMod.QCC.get());
         }
 
         @SubscribeEvent
@@ -115,6 +126,8 @@ public class ZaryaClient {
             ShiftHud.reset();
             AdminState.reset();
             CyclotronState.reset();
+            SynthState.reset();
+            SynthSounds.reset();
             CyclotronEffects.reset();
         }
 

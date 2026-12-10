@@ -351,5 +351,15 @@
   "item.zarya.fuel_cell_critical": "Critical Fuel Cell",
   "item.zarya.empty_fuel_cell": "Empty Fuel Cell",
   "block.zarya.cyclotron_exhaust": "Cyclotron Exhaust",
-  "block.zarya.signal_cyclotron_power": "Signal: Cyclotron Sector Power"
+  "block.zarya.signal_cyclotron_power": "Signal: Cyclotron Sector Power",
+  "block.zarya.qpu_synthesizer": "QPU Synthesizer",
+  "item.zarya.qcc": "QCC",
+  "block.zarya.panel_synth_field": "Synthesizer Field Control Panel",
+  "block.zarya.panel_synth_lattice": "Synthesizer Lattice Control Panel",
+  "block.zarya.synth_field_panel": "Synthesizer Field Screen (3x2, Panel)",
+  "block.zarya.synth_field_panel_offset": "Synthesizer Field Screen (3x2, Panel Offset)",
+  "block.zarya.synth_field_tilted": "Synthesizer Field Screen (3x2, Tilted)",
+  "block.zarya.synth_lattice_panel": "Synthesizer Lattice Screen (3x2, Panel)",
+  "block.zarya.synth_lattice_panel_offset": "Synthesizer Lattice Screen (3x2, Panel Offset)",
+  "block.zarya.synth_lattice_tilted": "Synthesizer Lattice Screen (3x2, Tilted)"
 }

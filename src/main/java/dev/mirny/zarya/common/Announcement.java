@@ -20,7 +20,7 @@ public record Announcement(Source source, String speaker, Level level, String me
     }
 
     public enum Source {
-        DATUM, AEAS, VELVET, CYCLO
+        DATUM, AEAS, VELVET, CYCLO, SYNTH
     }
 
     public enum Level {
@@ -32,6 +32,6 @@ public record Announcement(Source source, String speaker, Level level, String me
     }
 
     public enum Scope {
-        ALL, RESEARCH
+        ALL, RESEARCH, SYNTH
     }
 }

@@ -79,6 +79,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_INNER = sound("sfx.cyclotron_blast_inner");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_RD = sound("sfx.cyclotron_blast_rd");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_FAR = sound("sfx.cyclotron_blast_far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SYNTH_DOOR_OPEN = sound("sfx.synth_door_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SYNTH_DOOR_CLOSE = sound("sfx.synth_door_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SYNTH_BUZZ = sound("sfx.synth_buzz");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SYNTH_QPU_1 = sound("sfx.synth_qpu_1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SYNTH_QPU_2 = sound("sfx.synth_qpu_2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SYNTH_GAS = sound("sfx.synth_gas");
     public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> GEIGER_TICKS = new java.util.ArrayList<>();
 
     static {

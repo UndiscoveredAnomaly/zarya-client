@@ -36,6 +36,8 @@ import dev.mirny.zarya.block.MrsaBE;
 import dev.mirny.zarya.block.QpuFaceplateBlock;
 import dev.mirny.zarya.block.QpuMountBE;
 import dev.mirny.zarya.block.QpuMountBlock;
+import dev.mirny.zarya.block.SynthBE;
+import dev.mirny.zarya.block.SynthBlock;
 import dev.mirny.zarya.block.MrsaBlock;
 import dev.mirny.zarya.block.MassCoilBE;
 import dev.mirny.zarya.block.MassCoilBlock;
@@ -246,6 +248,13 @@ public class ZaryaMod {
                     QPU_MOUNTS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
     public static final DeferredItem<Item> QPU = ITEMS.registerSimpleItem("qpu", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> QCC = ITEMS.registerSimpleItem("qcc", new Item.Properties().stacksTo(1));
+
+    public static final DeferredBlock<SynthBlock> QPU_SYNTHESIZER = BLOCKS.registerBlock("qpu_synthesizer", SynthBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).noOcclusion().dynamicShape());
+    public static final DeferredItem<BlockItem> QPU_SYNTHESIZER_ITEM = ITEMS.registerSimpleBlockItem(QPU_SYNTHESIZER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SynthBE>> SYNTH_BE =
+            BLOCK_ENTITIES.register("qpu_synthesizer", () -> BlockEntityType.Builder.of(SynthBE::new, QPU_SYNTHESIZER.get()).build(null));
     public static final DeferredItem<Item> SPENT_QPU = ITEMS.registerSimpleItem("spent_qpu", new Item.Properties().stacksTo(1));
 
     public static final DeferredBlock<MrsaExhaustBlock> MRSA_EXHAUST =
@@ -534,6 +543,8 @@ public class ZaryaMod {
                         QPU_MOUNT_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(QPU.get());
                         output.accept(SPENT_QPU.get());
+                        output.accept(QCC.get());
+                        output.accept(QPU_SYNTHESIZER_ITEM.get());
                         output.accept(MRSA_EXHAUST_ITEM.get());
                         output.accept(MRSA_EXHAUST_FULL_ITEM.get());
                         output.accept(CYCLOTRON_EXHAUST_ITEM.get());
@@ -604,6 +615,7 @@ public class ZaryaMod {
         registrar.playToServer(dev.mirny.zarya.net.ShiftContinuePayload.TYPE, dev.mirny.zarya.net.ShiftContinuePayload.CODEC, dev.mirny.zarya.net.ShiftContinuePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.AdminPayload.TYPE, dev.mirny.zarya.net.AdminPayload.CODEC, dev.mirny.zarya.net.AdminPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronPayload.TYPE, dev.mirny.zarya.net.CyclotronPayload.CODEC, dev.mirny.zarya.net.CyclotronPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.SynthPayload.TYPE, dev.mirny.zarya.net.SynthPayload.CODEC, dev.mirny.zarya.net.SynthPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronDosePayload.TYPE, dev.mirny.zarya.net.CyclotronDosePayload.CODEC, dev.mirny.zarya.net.CyclotronDosePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.PullPayload.TYPE, dev.mirny.zarya.net.PullPayload.CODEC, dev.mirny.zarya.net.PullPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShockwavePayload.TYPE, dev.mirny.zarya.net.ShockwavePayload.CODEC, dev.mirny.zarya.net.ShockwavePayload::handle);

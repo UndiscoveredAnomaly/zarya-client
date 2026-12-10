@@ -317,5 +317,35 @@
     "sounds": [
       "zarya:geiger_tick_8"
     ]
+  },
+  "sfx.synth_buzz": {
+    "sounds": [
+      "zarya:synth_buzz"
+    ]
+  },
+  "sfx.synth_qpu_1": {
+    "sounds": [
+      "zarya:synth_qpu_1"
+    ]
+  },
+  "sfx.synth_qpu_2": {
+    "sounds": [
+      "zarya:synth_qpu_2"
+    ]
+  },
+  "sfx.synth_gas": {
+    "sounds": [
+      "zarya:synth_gas"
+    ]
+  },
+  "sfx.synth_door_open": {
+    "sounds": [
+      "zarya:synth_door_open"
+    ]
+  },
+  "sfx.synth_door_close": {
+    "sounds": [
+      "zarya:synth_door_close"
+    ]
   }
 }

@@ -77,6 +77,14 @@ public interface ServerLogic {
     default void mrsaTick(Level level, BlockPos pos, BlockState state, MrsaBE be) {
     }
 
+    default void synthTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.SynthBE be) {
+    }
+
+    default InteractionResult synthUse(dev.mirny.zarya.block.SynthBE be, Level level, BlockPos anchor, Player player, ItemStack stack,
+                                       double x, double y, double z) {
+        return InteractionResult.SUCCESS;
+    }
+
     default void qpuTick(Level level, BlockPos pos, BlockState state, QpuMountBE be) {
     }
 

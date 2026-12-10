@@ -43,6 +43,16 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void synth(dev.mirny.zarya.common.SynthView view) {
+        SynthState.set(view);
+    }
+
+    @Override
+    public void synthTick(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        SynthEffects.tick(level, pos, state);
+    }
+
+    @Override
     public void cyclotronDose(float dose, float shake) {
         CyclotronEffects.dose(dose, shake);
     }

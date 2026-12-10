@@ -59,6 +59,12 @@ public interface ClientLogic {
     default void cyclotron(CyclotronView view) {
     }
 
+    default void synth(SynthView view) {
+    }
+
+    default void synthTick(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+    }
+
     default void cyclotronDose(float dose, float shake) {
     }
 

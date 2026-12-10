@@ -44,7 +44,13 @@ public record Control(String id, Kind kind, float a0, float a1, float b0, float 
         CYCLOTRON_MIX,
         SHOP_UP,
         SHOP_DOWN,
-        SHOP_BUY
+        SHOP_BUY,
+        SYNTH_POWER,
+        SYNTH_START,
+        SYNTH_DOOR,
+        SYNTH_ENTER,
+        SYNTH_MOVE,
+        SYNTH_QUENCH
     }
 
     public boolean contains(float a, float b) {

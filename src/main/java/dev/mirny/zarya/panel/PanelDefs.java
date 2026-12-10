@@ -48,6 +48,8 @@ public final class PanelDefs {
     public static final PanelDef CYCLOTRON = add("cyclotron", "Cyclotron Control");
     public static final PanelDef SHOP = add("shop", "Upgrade Requisition");
     public static final PanelDef OVERCLOCK = add("fuel_injection", "Overclock", 1, 2, 10.5F, 9.26F);
+    public static final PanelDef SYNTH_FIELD = add("synth_field", "Synthesizer Field Control");
+    public static final PanelDef SYNTH_LATTICE = add("synth_lattice", "Synthesizer Lattice Control");
 
     private PanelDefs() {
     }
@@ -138,6 +140,16 @@ public final class PanelDefs {
         if (id.equals("cyclotron_normal_key")) return grade(arg, 1);
         if (id.equals("cyclotron_reactive_key")) return grade(arg, 2);
         if (id.equals("cyclotron_fusion_key")) return Bind.CYCLOTRON_MIX;
+        if (id.equals("synth_power_lever")) return Bind.SYNTH_POWER;
+        if (id.equals("synth_start_button")) return Bind.SYNTH_START;
+        if (id.equals("synth_door_button")) return Bind.SYNTH_DOOR;
+        if (id.equals("synth_enter_key")) return Bind.SYNTH_ENTER;
+        if (id.equals("synth_quench_a_button")) return quench(arg, 0);
+        if (id.equals("synth_quench_b_button")) return quench(arg, 1);
+        if (id.equals("synth_up_key")) return move(arg, 0);
+        if (id.equals("synth_right_key")) return move(arg, 1);
+        if (id.equals("synth_down_key")) return move(arg, 2);
+        if (id.equals("synth_left_key")) return move(arg, 3);
         if (id.equals("shop_up_key")) return Bind.SHOP_UP;
         if (id.equals("shop_down_key")) return Bind.SHOP_DOWN;
         if (id.equals("shop_buy_key")) return Bind.SHOP_BUY;
@@ -148,6 +160,16 @@ public final class PanelDefs {
             return Bind.CODE_DIGIT;
         }
         return Bind.NONE;
+    }
+
+    private static Bind quench(int[] arg, int side) {
+        arg[0] = side;
+        return Bind.SYNTH_QUENCH;
+    }
+
+    private static Bind move(int[] arg, int direction) {
+        arg[0] = direction;
+        return Bind.SYNTH_MOVE;
     }
 
     private static Bind grade(int[] arg, int grade) {
