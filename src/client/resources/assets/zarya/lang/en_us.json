@@ -326,6 +326,8 @@
   "death.attack.irradiated.player": "%2$s deep fried %1$s in the Cyclotron",
   "death.attack.cyclotron_blast": "%1$s was caught in the Cyclotron explosion",
   "death.attack.cyclotron_blast.player": "%2$s decided %1$s was the most disposable component in the Cyclotron",
+  "death.attack.qpu_material": "%1$s was used as material in a quantum processing unit",
+  "death.attack.qpu_material.player": "%1$s was punched in by %2$s and used as material in a quantum processing unit",
   "block.zarya.cyclotron_alarm_beacon": "Cyclotron Alarm Beacon",
   "block.zarya.cyclotron_pipe_1": "Cyclotron Pipe 1",
   "block.zarya.cyclotron_pipe_2": "Cyclotron Pipe 2",

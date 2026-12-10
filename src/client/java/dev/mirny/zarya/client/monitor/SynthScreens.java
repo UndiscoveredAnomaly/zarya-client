@@ -118,7 +118,7 @@ public final class SynthScreens {
             hint = "SHUT THE DOOR";
             tone = YELLOW;
         } else if (v.occupied()) {
-            hint = "CLEAR THE CHAMBER";
+            hint = "CHAMBER OCCUPIED";
             tone = RED;
         } else {
             hint = lattice ? "FIELD CONSOLE: PRESS START" : "PRESS START";
@@ -184,28 +184,56 @@ public final class SynthScreens {
         float barH = bottom - top - 26;
         c.textCentered("GRID", MARGIN + 14, top, 1F, WHITE);
         segments(c, MARGIN, top + 14, 28, barH, v.power() + 1, SynthView.NOTCHES, BLUE);
+        c.textCentered("RING", w - MARGIN - 14, top, 1F, WHITE);
+        vertical(c, w - MARGIN - 28, top + 14, 28, barH, v.heat(), v.overheat() ? (blink(time, 3) ? RED : TRACK) : heatTone(v.heat()));
         int filled = SynthNet.count(v.filled());
         int red = SynthNet.count(v.red());
         float cx = w / 2F;
+        float room = w - 2 * MARGIN - 80;
         c.textCentered(String.format(Locale.ROOT, "FILL %d%%", Math.round(100F * filled / SynthNet.CELLS)), cx, top + 6, 2.0F, BLUE);
-        bar(c, cx - 110, top + 34, 220, 12, filled / (double) SynthNet.CELLS, BLUE);
-        c.textCentered(red == 0 ? "NO DEFECTS" : red + (red == 1 ? " DEFECT" : " DEFECTS"), cx, top + 60, 1.6F, red == 0 ? GREEN : RED);
+        bar(c, cx - 110, top + 34, 220, 10, filled / (double) SynthNet.CELLS, BLUE);
+        c.textCentered(red == 0 ? "NO DEFECTS" : red + (red == 1 ? " DEFECT" : " DEFECTS"), cx, top + 54, 1.4F, red == 0 ? GREEN : RED);
+        String pulse;
+        int pulseTone;
+        if (v.overheat()) {
+            pulse = "RING HOT. PULSE LOCKED";
+            pulseTone = blink(time, 2) ? RED : 0xFF7A1A14;
+        } else if (v.pulse() > 0) {
+            pulse = String.format(Locale.ROOT, "FIELD HOLDING  %d S", (int) Math.ceil(v.pulse()));
+            pulseTone = BLUE;
+        } else {
+            pulse = "PULSE READY. PRESS START";
+            pulseTone = GREEN;
+        }
+        c.textCentered(pulse, cx, top + 78, fit(c, pulse, 1.4F, room), pulseTone);
+        spreadClock(c, cx - 110, top + 102, 220, v);
         String hint;
         int tone = GREY;
-        if (red >= 6) {
-            hint = "FILL STALLED. LOWER THE GRID POWER";
+        if (v.stalled()) {
+            hint = "FILL STALLED. LATTICE CONSOLE CLEARS DEFECTS";
             tone = RED;
-        } else if (red >= 3) {
-            hint = "DEFECTS SPREADING. LOWER THE GRID POWER";
+        } else if (red >= 3 && v.pulse() <= 0) {
+            hint = "DEFECTS SPREADING. PULSE TO HOLD THEM";
             tone = AMBER;
         } else if (red == 0 && v.power() < SynthView.NOTCHES - 1) {
             hint = "CLEAN GRID. RAISE POWER TO FILL FASTER";
             tone = GREEN;
         } else {
-            hint = "MORE POWER MEANS MORE DEFECTS";
+            hint = "PULSE HEATS THE RING. POWER BRINGS DEFECTS";
         }
-        c.textCentered(hint, cx, top + 92, fit(c, hint, 1.1F, w - 2 * MARGIN - 60), tone);
-        faces(c, cx, top + 116, v, time);
+        c.textCentered(hint, cx, top + 134, fit(c, hint, 1.1F, room), tone);
+        faces(c, cx, top + 156, v, time);
+    }
+
+    private static void spreadClock(Canvas c, float x, float y, float width, SynthView v) {
+        if (SynthNet.count(v.red()) == 0) return;
+        if (v.stalled()) {
+            c.text("SPREAD STOPPED. FILL STALLED", x, y, 1F, RED);
+            return;
+        }
+        boolean held = v.pulse() > 0;
+        c.text(held ? "SPREAD HELD" : "NEXT SPREAD", x, y, 1F, held ? BLUE : GREY);
+        bar(c, x, y + 12, width, 8, held ? v.pulse() / SynthView.PULSE_SECONDS : v.spread(), held ? BLUE : v.spread() > 0.75 ? RED : AMBER);
     }
 
     private static void faces(Canvas c, float cx, float y, SynthView v, float time) {
@@ -302,7 +330,7 @@ public final class SynthScreens {
     }
 
     private static void latticeNet(Canvas c, int w, float top, float bottom, SynthView v, float time) {
-        float room = bottom - top - 16;
+        float room = bottom - top - 44;
         float size = Math.min((w - 2 * MARGIN) / (float) SynthNet.WIDTH, room / SynthNet.HEIGHT);
         float ox = (w - size * SynthNet.WIDTH) / 2F;
         float oy = top + 4;
@@ -325,8 +353,19 @@ public final class SynthScreens {
         int red = SynthNet.count(v.red());
         c.textRight(red == 0 ? "CLEAN" : red + " DEFECTS", w - MARGIN, oy + 2, 1.1F, red == 0 ? GREEN : RED);
         c.text(String.format(Locale.ROOT, "FILL %d%%", Math.round(100F * SynthNet.count(v.filled()) / SynthNet.CELLS)), MARGIN, oy + 2, 1.1F, BLUE);
-        String hint = red == 0 ? "MOVE TO A RED CELL, PRESS ENTER" : SynthNet.has(v.red(), v.cursor()) ? "PRESS ENTER TO CLEAR" : "MOVE TO A RED CELL";
-        c.textCentered(hint, w / 2F, bottom - 10, 1F, red > 0 && SynthNet.has(v.red(), v.cursor()) ? GREEN : GREY);
+        spreadClock(c, w / 2F - 110, oy + SynthNet.HEIGHT * size + 4, 220, v);
+        String hint;
+        int tone = GREY;
+        if (red > 0 && SynthNet.has(v.red(), v.cursor())) {
+            hint = "PRESS ENTER TO CLEAR";
+            tone = GREEN;
+        } else if (red >= 3 && v.pulse() <= 0 && !v.stalled()) {
+            hint = "CALL THE FIELD CONSOLE FOR A PULSE";
+            tone = AMBER;
+        } else {
+            hint = red == 0 ? "MOVE TO A RED CELL, PRESS ENTER" : "MOVE TO A RED CELL";
+        }
+        c.textCentered(hint, w / 2F, bottom - 10, 1F, tone);
     }
 
     private static void latticeVent(Canvas c, int w, float top, float bottom, SynthView v, float time) {

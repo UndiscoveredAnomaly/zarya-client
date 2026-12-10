@@ -48,6 +48,8 @@ public record SynthPayload(SynthView view) implements CustomPacketPayload {
         buf.writeBoolean(v.quenchReady());
         buf.writeBoolean(v.quenchA());
         buf.writeBoolean(v.quenchB());
+        buf.writeFloat((float) v.pulse());
+        buf.writeFloat((float) v.spread());
     }
 
     private static SynthPayload read(FriendlyByteBuf buf) {
@@ -55,7 +57,8 @@ public record SynthPayload(SynthView view) implements CustomPacketPayload {
                 buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                 buf.readFloat(), buf.readFloat(), buf.readBoolean(), buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readVarInt(),
                 buf.readFloat(), buf.readLong(), buf.readLong(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                buf.readFloat(), buf.readBoolean(), buf.readFloat(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
+                buf.readFloat(), buf.readBoolean(), buf.readFloat(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
+                buf.readFloat(), buf.readFloat()));
     }
 
     @Override

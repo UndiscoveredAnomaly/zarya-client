@@ -4,7 +4,8 @@ public record SynthView(int stage, double stageTime, double door, boolean qcc, b
                         boolean occupied, int layers, double pass, double ringY, double flaps, double tilt, double heat,
                         boolean overheat, boolean dwelling, double needle, double window, int flash, double flashAge,
                         long filled, long red, int cursor, double temp, double target, double band, double soak,
-                        boolean vented, double gas, boolean quenchReady, boolean quenchA, boolean quenchB) {
+                        boolean vented, double gas, boolean quenchReady, boolean quenchA, boolean quenchB, double pulse,
+                        double spread) {
 
     public static final int IDLE = 0;
     public static final int INTRO = 1;
@@ -26,9 +27,15 @@ public record SynthView(int stage, double stageTime, double door, boolean qcc, b
     public static final double CHIP_Y = 45.8;
     public static final int LAYERS = 6;
     public static final int NOTCHES = 5;
+    public static final int STALL = 6;
+    public static final double PULSE_SECONDS = 6.0;
 
     public static final SynthView EMPTY = new SynthView(IDLE, 0, 0, false, false, 2, true, false, 0, 0, PARK_Y, 0, 0, 0,
-            false, false, -1, 0, FLASH_NONE, 99, 0, 0, 0, 0, 0, 0, 0, false, 0, false, false, false);
+            false, false, -1, 0, FLASH_NONE, 99, 0, 0, 0, 0, 0, 0, 0, false, 0, false, false, false, 0, 0);
+
+    public boolean stalled() {
+        return stage == LATTICE && SynthNet.count(red) >= STALL;
+    }
 
     public boolean running() {
         return stage >= INTRO && stage <= OUTRO;

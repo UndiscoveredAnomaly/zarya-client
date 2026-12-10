@@ -21,7 +21,7 @@ public final class SynthLive {
         return switch (id) {
             case "syn_overheat" -> v.overheat() && blink(time, 3);
             case "syn_cooling" -> v.overheat() || v.stage() == SynthView.SYNTH && v.dwelling();
-            case "syn_grid_lamp" -> v.stage() == SynthView.LATTICE;
+            case "syn_pulse" -> v.pulse() > 0 && (v.pulse() > 1.5 || blink(time, 3));
             case "syn_heater_lamp" -> v.stage() == SynthView.ANNEAL && !v.vented();
             case "syn_power" -> v.powered();
             case "syn_qcc" -> v.qcc();

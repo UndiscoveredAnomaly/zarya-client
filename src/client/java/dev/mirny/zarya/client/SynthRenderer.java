@@ -23,6 +23,8 @@ public class SynthRenderer implements BlockEntityRenderer<SynthBE> {
     static final String MODEL = "synth";
     static final int GREEN = 0xFF46FF8A;
     static final int BLUE = 0xFF4FB2FF;
+    static final int HELD = 0xFFBFE8FF;
+    static final int FROZEN_RED = 0xFF9A2A20;
     static final int AMBER = 0xFFFFB347;
     static final int RED = 0xFFFF3B30;
     static final int IDLE_RING = 0xFFB8C8D8;
@@ -195,7 +197,7 @@ public class SynthRenderer implements BlockEntityRenderer<SynthBE> {
             case 3 -> AMBER;
             default -> IDLE_RING;
         };
-        if (mode == 1 && v.overheat()) colour = pulse(RED, time, 4);
+        if ((mode == 1 || mode == 2) && v.overheat()) colour = pulse(RED, time, 4);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(m.textures[ringIn]));
         PanelRenderer.write(vc, pose.last(), data, 0, dy, 0, null, 0, 0, LightTexture.FULL_BRIGHT, colour);
         if (mode != 0) {
@@ -230,9 +232,10 @@ public class SynthRenderer implements BlockEntityRenderer<SynthBE> {
         for (int i = 0; i < SynthNet.CELLS; i++) {
             if (cells[i] == null || !SynthNet.has(v.filled(), i)) continue;
             if (SynthNet.has(v.red(), i)) {
-                int c = pulse(RED, time, 3);
+                boolean held = v.pulse() > 0;
+                int c = held ? FROZEN_RED : pulse(RED, time, 3);
                 PanelRenderer.write(vc, pose.last(), cells[i], 0, 0, 0, null, 0, 0, LightTexture.FULL_BRIGHT, c);
-                Glow.submit(pose.last().pose(), cells[i], dim(RED, 0.5F));
+                Glow.submit(pose.last().pose(), cells[i], dim(RED, held ? 0.25F : 0.5F));
             } else {
                 PanelRenderer.write(vc, pose.last(), cells[i], 0, 0, 0, null, 0, 0, baseLight, baseColour);
             }
@@ -244,10 +247,11 @@ public class SynthRenderer implements BlockEntityRenderer<SynthBE> {
         }
         if (v.stage() == SynthView.LATTICE && white >= 0) {
             VertexConsumer lines = buffers.getBuffer(RenderType.entityCutoutNoCull(m.textures[white]));
-            int grid = pulse(BLUE, time, 0.7F);
+            boolean held = v.pulse() > 0;
+            int grid = held ? HELD : pulse(BLUE, time, 0.7F);
             if (pGrid >= 0) {
                 PanelRenderer.write(lines, pose.last(), m.parts[pGrid][white], 0, 0, 0, null, 0, 0, LightTexture.FULL_BRIGHT, grid);
-                Glow.submit(pose.last().pose(), m.parts[pGrid][white], dim(BLUE, 0.4F));
+                Glow.submit(pose.last().pose(), m.parts[pGrid][white], held ? dim(HELD, 0.9F) : dim(BLUE, 0.4F));
             }
             if (pSheet >= 0) {
                 float y = (float) SynthState.ringY();
