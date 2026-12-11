@@ -175,4 +175,7 @@ public interface ServerLogic {
 
     default void shiftContinue(IPayloadContext context) {
     }
+
+    default void modelPayload(IPayloadContext context, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+    }
 }

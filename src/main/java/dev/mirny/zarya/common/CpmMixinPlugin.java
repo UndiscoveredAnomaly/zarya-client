@@ -1,0 +1,49 @@
+package dev.mirny.zarya.common;
+
+import java.util.List;
+import java.util.Set;
+import net.neoforged.fml.loading.LoadingModList;
+import org.objectweb.asm.tree.ClassNode;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+
+public final class CpmMixinPlugin implements IMixinConfigPlugin {
+    public static final String SUPPORTED_VERSION = "0.6.27a";
+
+    private boolean apply;
+
+    @Override
+    public void onLoad(String mixinPackage) {
+        apply = false;
+        LoadingModList list = LoadingModList.get();
+        if (list == null) return;
+        apply = list.getMods().stream().anyMatch(mod -> mod.getModId().equals("cpm") && mod.getVersion().toString().equals(SUPPORTED_VERSION));
+    }
+
+    @Override
+    public String getRefMapperConfig() {
+        return null;
+    }
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        return apply;
+    }
+
+    @Override
+    public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {
+    }
+
+    @Override
+    public List<String> getMixins() {
+        return null;
+    }
+
+    @Override
+    public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+    }
+
+    @Override
+    public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+    }
+}

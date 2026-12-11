@@ -13,7 +13,8 @@
     "client.AbstractWidgetClickMixin",
     "client.AbstractSelectionListMixin",
     "client.ScreenBackgroundMixin",
-    "client.ServerPackPushMixin"
+    "client.ServerPackPushMixin",
+    "client.KeyMappingAccessor"
   ],
   "server": [
     "server.ServerLoginMixin"

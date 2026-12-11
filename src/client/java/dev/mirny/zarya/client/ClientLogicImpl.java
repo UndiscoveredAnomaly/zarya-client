@@ -18,6 +18,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class ClientLogicImpl implements ClientLogic {
     @Override
+    public void modelPayload(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+        dev.mirny.zarya.client.model.ModelClient.handle(payload);
+    }
+
+    @Override
     public void pull(double x, double y, double z, double limit) {
         ClientPull.apply(x, y, z, limit);
     }

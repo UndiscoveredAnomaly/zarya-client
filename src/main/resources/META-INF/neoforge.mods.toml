@@ -31,5 +31,18 @@ versionRange = "[0.6,)"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies.zarya]]
+modId = "figura"
+type = "required"
+versionRange = "[0.1.6,0.2)"
+ordering = "NONE"
+side = "CLIENT"
+
 [[mixins]]
 config = "zarya.mixins.json"
+
+[[mixins]]
+config = "zarya_figura.mixins.json"
+
+[[mixins]]
+config = "zarya_cpm.mixins.json"

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.mirny.zarya.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.mirny.zarya.common.CpmMixinPlugin",
+  "server": [
+    "server.cpm.CpmSetSkinMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

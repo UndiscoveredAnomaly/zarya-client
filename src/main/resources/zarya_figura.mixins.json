@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.mirny.zarya.mixin.client.figura",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.mirny.zarya.common.FiguraMixinPlugin",
+  "client": [
+    "AuthHandlerMixin",
+    "NetworkStuffMixin",
+    "PauseScreenFiguraMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

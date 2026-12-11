@@ -363,5 +363,6 @@
   "block.zarya.synth_field_tilted": "Synthesizer Field Screen (3x2, Tilted)",
   "block.zarya.synth_lattice_panel": "Synthesizer Lattice Screen (3x2, Panel)",
   "block.zarya.synth_lattice_panel_offset": "Synthesizer Lattice Screen (3x2, Panel Offset)",
-  "block.zarya.synth_lattice_tilted": "Synthesizer Lattice Screen (3x2, Tilted)"
+  "block.zarya.synth_lattice_tilted": "Synthesizer Lattice Screen (3x2, Tilted)",
+  "key.categories.zarya_avatars": "Project ZARYA: Models"
 }

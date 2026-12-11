@@ -50,6 +50,9 @@ public interface ClientLogic {
     default void shockwave() {
     }
 
+    default void modelPayload(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
+    }
+
     default void shift(int number, double remaining, boolean running, boolean quotaMet) {
     }
 

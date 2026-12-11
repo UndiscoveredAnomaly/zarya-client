@@ -38,6 +38,7 @@ neoForge {
 }
 
 dependencies {
+    clientCompileOnly files('devlibs/figura-0.1.6+1.21.1-neoforge-mc.jar')
     clientImplementation sourceSets.main.output
 }
 

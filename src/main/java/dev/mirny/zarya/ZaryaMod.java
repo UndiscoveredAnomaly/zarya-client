@@ -626,5 +626,12 @@ public class ZaryaMod {
         registrar.configurationToServer(dev.mirny.zarya.net.AuthKeyPayload.TYPE, dev.mirny.zarya.net.AuthKeyPayload.CODEC, dev.mirny.zarya.net.AuthKeyPayload::handle);
         registrar.configurationToServer(dev.mirny.zarya.net.AuthSubmitPayload.TYPE, dev.mirny.zarya.net.AuthSubmitPayload.CODEC, dev.mirny.zarya.net.AuthSubmitPayload::handle);
         registrar.configurationToClient(dev.mirny.zarya.net.AuthResultPayload.TYPE, dev.mirny.zarya.net.AuthResultPayload.CODEC, dev.mirny.zarya.net.AuthResultPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.ModelChunkPayload.TYPE, dev.mirny.zarya.net.ModelChunkPayload.CODEC, dev.mirny.zarya.net.ModelChunkPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.ModelRequestPayload.TYPE, dev.mirny.zarya.net.ModelRequestPayload.CODEC, dev.mirny.zarya.net.ModelRequestPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.ModelPingSendPayload.TYPE, dev.mirny.zarya.net.ModelPingSendPayload.CODEC, dev.mirny.zarya.net.ModelPingSendPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ModelRosterPayload.TYPE, dev.mirny.zarya.net.ModelRosterPayload.CODEC, dev.mirny.zarya.net.ModelRosterPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ModelChangedPayload.TYPE, dev.mirny.zarya.net.ModelChangedPayload.CODEC, dev.mirny.zarya.net.ModelChangedPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ModelDataPayload.TYPE, dev.mirny.zarya.net.ModelDataPayload.CODEC, dev.mirny.zarya.net.ModelDataPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ModelPingPayload.TYPE, dev.mirny.zarya.net.ModelPingPayload.CODEC, dev.mirny.zarya.net.ModelPingPayload::handle);
     }
 }
