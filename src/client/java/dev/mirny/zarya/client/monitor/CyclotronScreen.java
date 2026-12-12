@@ -25,9 +25,16 @@ public final class CyclotronScreen {
 
     public record Display(String recipe, String phase, double value, double low, double high, double beam, double coolant,
                           boolean running, double stray, String headline, String sub, String hint, int tone, int hintTone, String requirement,
-                          boolean requirementMet) {
-        public static final Display IDLE = new Display("", "", 0, 0, 0, 0, 0, false, 0, "STANDBY", "NO BATCH LOADED",
-                "LOCK THE MOUNTS TO BEGIN", GREY, FOOTER_TEXT, "", true);
+                          boolean requirementMet, int step, int steps, String stepName, double stepLeft, double outputMw, double requiredMw) {
+        public static final Display IDLE = new Display("", "", 0, 0, 0, 0, 0, false, 0, "STANDBY", "NO BATCH",
+                "LOCK MOUNTS", GREY, FOOTER_TEXT, "", true);
+
+        public Display(String recipe, String phase, double value, double low, double high, double beam, double coolant,
+                       boolean running, double stray, String headline, String sub, String hint, int tone, int hintTone,
+                       String requirement, boolean requirementMet) {
+            this(recipe, phase, value, low, high, beam, coolant, running, stray, headline, sub, hint, tone, hintTone, requirement,
+                    requirementMet, 0, 0, phase, 0, 0, 0);
+        }
 
         public Status status() {
             if (!running) return Status.IDLE;
@@ -44,7 +51,7 @@ public final class CyclotronScreen {
                         (int) v.phaseLeft() / 60, (int) Math.ceil(v.phaseLeft()) % 60);
                 String need = v.requiredMw() > 0 ? String.format(Locale.ROOT, "REACTOR OUTPUT %,.0f / %,.0f MW", v.outputMw(), v.requiredMw()) : "";
                 return new Display(v.recipe(), phase, v.temp(), v.low(), v.high(), beam, coolant, true, v.stray(), "", "", "", GREY, GREY,
-                        need, v.outputMw() >= v.requiredMw());
+                        need, v.outputMw() >= v.requiredMw(), v.phase() + 1, v.phases(), v.phaseName(), v.phaseLeft(), v.outputMw(), v.requiredMw());
             }
             String head;
             String sub;
@@ -56,7 +63,7 @@ public final class CyclotronScreen {
                     if (v.warning()) {
                         head = String.format(Locale.ROOT, "STARTING IN %d", (int) Math.ceil(v.warn()));
                         sub = v.recipe();
-                        hint = "CLEAR THE INNER CHAMBER";
+                        hint = "CLEAR INNER CHAMBER";
                         tone = YELLOW;
                         hintTone = YELLOW;
                     } else {
@@ -69,43 +76,43 @@ public final class CyclotronScreen {
                 }
                 case 5 -> {
                     head = "RF DRIVE FAULT";
-                    sub = "QUENCH UNRESPONSIVE";
+                    sub = "QUENCH FAULT";
                     hint = String.format(Locale.ROOT, "EVACUATE  T-%d", Math.max(0, (int) Math.ceil(CyclotronParts.BLAST_AT - Math.max(0, v.fault()))));
                     tone = RED;
                     hintTone = RED;
                 }
                 case 6 -> {
                     head = "CYCLOTRON OFFLINE";
-                    sub = CyclotronParts.remaining(v.damaged()) + " PARTS DAMAGED";
-                    hint = "REPAIR EVERYTHING. RF DRIVE LAST";
+                    sub = CyclotronParts.remaining(v.damaged()) + " PARTS FAULTED";
+                    hint = "RF DRIVE: REPAIR LAST";
                     tone = RED;
                     hintTone = RED;
                 }
                 case 3 -> {
                     head = "BATCH COMPLETE";
-                    sub = v.cells() + " CELLS READY";
-                    hint = "RELEASE, THEN UNFOLD AND TAKE";
+                    sub = v.cells() + " CELLS";
+                    hint = "RELEASE MOUNTS";
                     tone = GREEN;
                     hintTone = GREEN;
                 }
                 case 4 -> {
                     head = "BATCH FAILED";
                     sub = v.failure();
-                    hint = "RELEASE THE MOUNTS";
+                    hint = "RELEASE MOUNTS";
                     tone = RED;
                     hintTone = RED;
                 }
                 default -> {
                     head = "STANDBY";
-                    sub = v.mix() && v.loaded() < 3 ? "FUSION BLEND SELECTED"
-                            : v.recipe().isEmpty() ? "NO BATCH LOADED" : v.recipe() + " SELECTED";
-                    hint = v.readyCells() > 0 ? "UNFOLD AND TAKE THE FINISHED CELLS"
-                            : v.loaded() < 3 ? (v.mix() ? "LOAD CELLS TO BLEND  " : "LOAD EMPTY CELLS  ") + v.loaded() + "/3"
-                            : v.lockedCount() < 3 ? "LOCK THE CELLS  " + v.lockedCount() + "/3" : "LOCK THE MOUNTS TO BEGIN";
+                    sub = v.mix() && v.loaded() < 3 ? "FUSION BLEND"
+                            : v.recipe().isEmpty() ? "NO BATCH" : v.recipe();
+                    hint = v.readyCells() > 0 ? "TAKE CELLS"
+                            : v.loaded() < 3 ? (v.mix() ? "BLEND " : "LOAD ") + v.loaded() + "/3"
+                            : v.lockedCount() < 3 ? "LOCK CELLS " + v.lockedCount() + "/3" : "LOCK MOUNTS";
                 }
             }
             if (v.lockout() > 0) {
-                hint = String.format(Locale.ROOT, "COOLING DOWN  %d:%02d", (int) v.lockout() / 60, (int) Math.ceil(v.lockout()) % 60);
+                hint = String.format(Locale.ROOT, "COOLDOWN %d:%02d", (int) v.lockout() / 60, (int) Math.ceil(v.lockout()) % 60);
                 hintTone = YELLOW;
             }
             return new Display("", "", 0, 0, 0, beam, coolant, false, 0, head, sub, hint, tone, hintTone, "", true);
@@ -114,13 +121,6 @@ public final class CyclotronScreen {
 
     static final double CRITICAL_MARGIN = 0.75;
     static final double CRITICAL_STRAY = 0.5;
-    private static final float MARGIN = 12;
-    private static final float FOOTER_HEIGHT = 18;
-    private static final float ICON_OFFSET = 104;
-    private static final float ICON_R = 19;
-    private static final float BAR_W = 34;
-    private static final float BAR_TOP = 46;
-    private static final float BAR_H = 146;
 
     private CyclotronScreen() {
     }
@@ -129,110 +129,103 @@ public final class CyclotronScreen {
         draw(c, w, h, s, time, Display.of(dev.mirny.zarya.client.CyclotronState.get()));
     }
 
-    public static void draw(Canvas c, int w, int h, Snapshot s, float time, Display d) {
-        c.layer(0);
-        c.rect(0, 0, w, h, s.powerOn() ? BG : MonitorScreens.OFF);
+    private static int op(int tone) {
+        return tone == GREEN ? Op.OK : tone == YELLOW || tone == AMBER ? Op.WARN : tone == RED ? Op.AL : Op.DIM2;
+    }
+
+    public static void draw(Canvas raw, int fw, int fh, Snapshot s, float time, Display d) {
+        raw.layer(0);
+        raw.rect(0, 0, fw, fh, s.powerOn() ? Op.BG : MonitorScreens.OFF);
         if (!s.powerOn()) return;
+        Canvas c = Op.hi(raw, Op.MINI_SCALE);
+        float w = fw * Op.MINI_SCALE;
+        float h = fh * Op.MINI_SCALE;
         Status status = d.status();
-        int tone = status == Status.ON_TARGET ? GREEN : status == Status.OFF_TARGET ? YELLOW : status == Status.CRITICAL ? RED : GREY;
+        boolean live = status != Status.IDLE;
+        int tc = status == Status.ON_TARGET ? Op.OK : status == Status.OFF_TARGET ? Op.WARN : status == Status.CRITICAL ? Op.AL : Op.DIM;
+        float y = Op.chrome(c, w, h, "CYCLOTRON", s.alertCode(), null, 0, "ZARYA - CYCLOTRON", true);
+        float y1 = Op.bottom(h, true);
 
-        c.layer(1);
-        String title = "CYCLOTRON";
-        c.text(title, MARGIN, 8, 1.6F, CYAN);
-        c.rect(MARGIN, 24, c.textWidth(title, 1.6F) + 8, 2, CYAN);
+        String head = live ? status == Status.ON_TARGET ? "RUNNING" : status == Status.OFF_TARGET ? "OFF TARGET" : "CRITICAL" : d.headline();
+        String sub = live ? d.recipe() : d.sub();
+        String hint = live ? "" : d.hint();
+        int hc = live ? tc : op(d.tone());
+        int hintCol = live ? tc : op(d.hintTone());
+        Op.box(c, 14, y, w - 28, 116, Op.PAN, hc, 3);
+        c.rect(14, y, 14, 116, hc);
+        Op.t(c, head, 46, y + 66, Op.fit(c, head, 60, w - 100), hc);
+        float hw = hint.isEmpty() ? 0 : Op.width(c, hint, Op.fit(c, hint, 22, (w - 92) / 2));
+        Op.t(c, sub, 46, y + 98, Op.fit(c, sub, 22, w - 110 - hw), Op.TX);
+        if (!hint.isEmpty()) Op.tr(c, hint, w - 34, y + 98, Op.fit(c, hint, 22, (w - 92) / 2), hintCol);
 
-        column(c, MARGIN, "BEAM", d.beam(), AMBER);
-        column(c, w - MARGIN - BAR_W, "COOLANT", d.coolant(), CYAN);
-
-        float cx = w / 2F;
-        float left = MARGIN + BAR_W + 14;
-        float right = w - MARGIN - BAR_W - 14;
-        float room = right - left;
-        c.layer(2);
-        if (status == Status.IDLE) {
-            c.textCentered(d.headline(), cx, 78, scale(c, d.headline(), 2.2F, room), d.tone());
-            c.textCentered(d.sub(), cx, 112, scale(c, d.sub(), 1.3F, room), WHITE);
-            c.textCentered(d.hint(), cx, 134, scale(c, d.hint(), 1.1F, room), d.hintTone());
-        } else {
-            c.textCentered(d.recipe(), cx, 44, scale(c, d.recipe(), 1.5F, room), WHITE);
-            String value = format(d.value());
-            float vs = scale(c, value, 3.4F, 2 * (ICON_OFFSET - ICON_R - 8));
-            c.textCentered(value, cx, 78, vs, tone);
-            c.rect(cx - c.textWidth(value, vs) / 2F, 78 + 9 * vs + 3, c.textWidth(value, vs), 2, tone);
-            c.textCentered("TARGET", cx, 126, 1F, GREY);
-            String target = format(d.low()) + " - " + format(d.high());
-            c.textCentered(target, cx, 138, scale(c, target, 1.9F, room - 20), WHITE);
-            icon(c, status, cx - ICON_OFFSET, 92, ICON_R);
-            icon(c, status, cx + ICON_OFFSET, 92, ICON_R);
-            c.textCentered(d.phase(), cx, 168, scale(c, d.phase(), 1.4F, room), tone);
-            if (!d.requirement().isEmpty()) c.textCentered(d.requirement(), cx, 190, scale(c, d.requirement(), 1F, room), d.requirementMet() ? GREEN : RED);
+        float y2 = y + 128;
+        float mh = 232;
+        float tw = 660;
+        Op.blk(c, 14, y2, tw, mh, "CELL TEMPERATURE");
+        Op.bf(c, 28, y2 + 36, 330, 100, "", live ? Op.n0(d.value()) : "--", live ? "K" : "", 0, live ? tc : Op.DIM, 0);
+        double mid = (d.low() + d.high()) / 2;
+        double dev = d.value() - mid;
+        String devText = live ? String.format(Locale.ROOT, "DEV %+,.0f K", dev) : "--";
+        Op.t(c, devText, 396, y2 + 80, Op.fit(c, devText, 34, tw - 400), live ? tc : Op.DIM);
+        String target = live ? "TARGET " + Op.n0(d.low()) + " - " + Op.n0(d.high()) + " K" : "TARGET --";
+        Op.t(c, target, 396, y2 + 112, Op.fit(c, target, 15, tw - 400), Op.DIM2);
+        float bx = 30;
+        float bw = tw - 32;
+        float by = y2 + 158;
+        Op.box(c, bx, by, bw, 34, Op.FBG, Op.DIM, 1.5F);
+        if (live) {
+            double span = Math.max(1, d.high() - d.low());
+            double lo = d.low() - span * 1.25;
+            double hi = d.high() + span * 1.25;
+            c.rect(bx + (float) ((d.low() - lo) / (hi - lo)) * bw, by, (float) (span / (hi - lo)) * bw, 34, Op.OK_FILL);
+            float mx = bx + (float) Math.max(0, Math.min(1, (d.value() - lo) / (hi - lo))) * bw;
+            c.rect(mx - 4, by - 8, 8, 50, tc);
+            Op.t(c, Op.n0(lo), bx, by + 60, 13, Op.DIM2);
+            Op.tc(c, Op.n0(mid), bx + bw / 2, by + 60, 13, Op.DIM2);
+            Op.tr(c, Op.n0(hi), bx + bw, by + 60, 13, Op.DIM2);
         }
-        footer(c, w, h, s);
-    }
 
-    private static void column(Canvas c, float x, String label, double fraction, int color) {
-        c.layer(2);
-        c.textCentered(label, x + BAR_W / 2F, 33, 1.1F, WHITE);
-        verticalBar(c, x, BAR_TOP, BAR_W, BAR_H, fraction, color);
-        c.textCentered(String.format(Locale.ROOT, "%.0f %%", fraction * 100), x + BAR_W / 2F, BAR_TOP + BAR_H + 8, 1.1F, WHITE);
-    }
-
-    private static void icon(Canvas c, Status status, float cx, float cy, float r) {
-        c.layer(3);
-        switch (status) {
-            case ON_TARGET -> {
-                ring(c, cx, cy, r, GREEN);
-                stroke(c, cx - r * 0.45F, cy + r * 0.02F, cx - r * 0.12F, cy + r * 0.38F, r * 0.16F, GREEN);
-                stroke(c, cx - r * 0.12F, cy + r * 0.38F, cx + r * 0.5F, cy - r * 0.3F, r * 0.16F, GREEN);
-            }
-            case OFF_TARGET -> {
-                ring(c, cx, cy, r, YELLOW);
-                stroke(c, cx - r * 0.38F, cy - r * 0.38F, cx + r * 0.38F, cy + r * 0.38F, r * 0.16F, YELLOW);
-                stroke(c, cx + r * 0.38F, cy - r * 0.38F, cx - r * 0.38F, cy + r * 0.38F, r * 0.16F, YELLOW);
-            }
-            case CRITICAL -> {
-                float k = r * 1.15F;
-                float ax = cx, ay = cy - k, bx = cx - k, by = cy + k * 0.8F, dx = cx + k, dy = cy + k * 0.8F;
-                float t = r * 0.16F;
-                stroke(c, ax, ay, bx, by, t, RED);
-                stroke(c, bx, by, dx, dy, t, RED);
-                stroke(c, dx, dy, ax, ay, t, RED);
-                stroke(c, cx, cy - k * 0.35F, cx, cy + k * 0.2F, t * 1.3F, RED);
-                c.disc(cx, cy + k * 0.5F, t * 0.8F, RED);
-            }
-            default -> {
-            }
+        float rx = 14 + tw + 12;
+        float rw = w - 14 - rx;
+        double[] vals = {d.beam(), d.coolant()};
+        String[] names = {"BEAM", "COOLANT"};
+        int[] cols = {Op.WARN, Op.WATER};
+        for (int i = 0; i < 2; i++) {
+            float yy = y2 + i * (mh / 2 + 6);
+            Op.blk(c, rx, yy, rw, mh / 2 - 6, names[i]);
+            Op.bf(c, rx + 12, yy + 34, 150, mh / 2 - 50, "", Op.pct(vals[i] * 100), "%", 0, 0, 44);
+            Op.lbar(c, rx + 176, yy + 44, rw - 190, mh / 2 - 72, vals[i], cols[i], -1, 14);
         }
-    }
 
-    private static void ring(Canvas c, float cx, float cy, float r, int color) {
-        c.arc(cx, cy, r * 0.82F, r, 0, 360, color);
-    }
-
-    private static void stroke(Canvas c, float x0, float y0, float x1, float y1, float t, int color) {
-        float dx = x1 - x0, dy = y1 - y0;
-        float len = (float) Math.sqrt(dx * dx + dy * dy);
-        float nx = -dy / len * t / 2F, ny = dx / len * t / 2F;
-        c.quad(x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, color);
-        c.disc(x0, y0, t / 2F, color);
-        c.disc(x1, y1, t / 2F, color);
-    }
-
-    private static String format(double kelvin) {
-        return String.format(Locale.ROOT, "%,.0f K", kelvin);
-    }
-
-    private static float scale(Canvas c, String text, float wanted, float room) {
-        return Math.min(wanted, room / Math.max(1F, c.textWidth(text, 1F)));
-    }
-
-    private static void footer(Canvas c, int w, int h, Snapshot s) {
-        c.layer(1);
-        c.rect(0, h - FOOTER_HEIGHT, w, FOOTER_HEIGHT, FOOTER);
-        c.layer(2);
-        c.text("ZARYA - CYCLOTRON", 10, h - 14, 1.2F, FOOTER_TEXT);
-        for (int i = 0; i < 3; i++) {
-            c.rect(w - 50 + i * 14, h - 13, 10, 8, s.powerOn() ? LED_ON : LED_OFF);
+        float y3 = y2 + mh + 12;
+        float h3 = y1 - y3;
+        float w3 = (w - 28 - 24) / 3;
+        Op.fpl(c, 14, y3, w3, h3, "STEP", null, 0);
+        int steps = Math.max(1, d.steps() > 0 ? d.steps() : 6);
+        float sw = (w3 - 28) / steps;
+        for (int i = 0; i < steps; i++) {
+            boolean on = live && i < d.step();
+            Op.box(c, 28 + i * sw, y3 + 46, sw - 5, 22, on ? tc : Op.FBG, Op.DIM, 1.5F);
         }
+        String name = live && d.stepName() != null && !d.stepName().isEmpty() ? d.stepName().toUpperCase(Locale.ROOT) : "--";
+        Op.tc(c, name, 14 + w3 / 2, y3 + h3 / 2 + 30, Op.fit(c, name, 60, w3 - 30), live ? tc : Op.DIM);
+        if (live && d.steps() > 0) Op.t(c, "STEP " + d.step() + " OF " + d.steps(), 28, y3 + h3 - 18, 24, Op.FV);
+
+        float tx = 14 + w3 + 12;
+        Op.fpl(c, tx, y3, w3, h3, "TIME", null, 0);
+        String left = live ? String.format(Locale.ROOT, "%d:%02d", (int) d.stepLeft() / 60, (int) Math.ceil(d.stepLeft()) % 60) : "--:--";
+        Op.tc(c, left, tx + w3 / 2, y3 + h3 / 2 + 30, Op.fit(c, left, 64, w3 - 30), live ? tc : Op.DIM);
+
+        float ox = 14 + 2 * (w3 + 12);
+        Op.fpl(c, ox, y3, w3, h3, "REACTOR OUTPUT", null, 0);
+        boolean need = live && d.requiredMw() > 0;
+        int oc = !live ? Op.DIM : need ? (d.outputMw() >= d.requiredMw() ? Op.OK : Op.AL) : Op.FV;
+        String out = live ? Op.n0(d.outputMw()) : "--";
+        Op.tc(c, out, ox + w3 / 2, y3 + h3 / 2 + 22, Op.fit(c, out, 76, w3 - 30), oc);
+        String of = need ? "OF " + Op.n0(d.requiredMw()) + " MW" : "MW";
+        Op.tc(c, of, ox + w3 / 2, y3 + h3 / 2 + 60, Op.fit(c, of, 24, w3 - 30), Op.DIM2);
+        double scaleMax = Math.max(1, Math.max(d.outputMw(), d.requiredMw() * 1.2));
+        Op.lbar(c, ox + 12, y3 + h3 - 30, w3 - 24, 14, live ? d.outputMw() / scaleMax : 0, oc == Op.DIM ? Op.DIM2 : oc,
+                need ? d.requiredMw() / scaleMax : -1, 30);
     }
 }

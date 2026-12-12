@@ -11,63 +11,69 @@ import dev.mirny.zarya.common.Snapshot;
 import java.util.List;
 
 final class NoticeScreen {
-    private record Notice(String title, String body) {
+    record Notice(String title, String body) {
     }
 
-    private static final List<Notice> NOTICES = List.of(
-            new Notice("COOLANT SAMPLING",
-                    "Samples are due from loops A and B before 18:00. Collect them at the thermal lab, not on the reactor deck."),
-            new Notice("SAFETY BRIEFING",
-                    "Mandatory briefing for all new arrivals at 09:00 in the briefing room. Bring your dosimeter and your permit."),
-            new Notice("LOST DOSIMETER",
-                    "A personal dosimeter was handed in at the gatehouse. The owner should collect it in person. Do not share readings."),
-            new Notice("CANTEEN HOURS",
-                    "Hot food is served 06:00-09:00, 12:00-14:00 and 18:00-21:00. Night ration cards are issued at the gatehouse."),
-            new Notice("SPILLS AND BREAKAGES",
-                    "Report any spill to the shift supervisor. Do not clean unknown coolant without gloves, a mask and the right kit."),
-            new Notice("VISITOR INDUCTION",
-                    "Visitors must be escorted at all times. Reactor chamber access needs a written permit from the shift engineer."));
+    static final List<Notice> NOTICES = List.of(
+            new Notice("GREEN LINE", "Tram 14 withdrawn for maintenance."),
+            new Notice("BLUE LINE", "Administration platform closed Saturday for track work."),
+            new Notice("ORANGE LINE", "Cargo Yard platform 3 closed until Monday."),
+            new Notice("RED LINE", "No service after 22:00 tonight."),
+            new Notice("CANTEEN", "Closed Sunday."),
+            new Notice("HOT WATER", "Off in Residential Wednesday, 02:00 to 06:00."),
+            new Notice("POWER", "Residential power off Sunday, 03:00 to 04:00."),
+            new Notice("LOST PROPERTY", "Keys found on Residential platform 2. Held at the gatehouse."),
+            new Notice("MEDICAL", "Flu injections Tuesday, 10:00 to 12:00."),
+            new Notice("MAIL", "Thursday's cargo run parcels at the gatehouse from Friday."),
+            new Notice("LAUNDRY", "Collection moves to Mondays."),
+            new Notice("FILM NIGHT", "Friday, 20:00, assembly hall."));
 
     private NoticeScreen() {
     }
 
-    static void draw(Canvas c, MiniMonitorSize size, int w, int h, Snapshot s, float time) {
+    static void draw(Canvas raw, MiniMonitorSize size, int fw, int fh, Snapshot s, float time) {
+        Canvas c = Op.hi(raw, Op.MINI_SCALE);
+        float w = fw * Op.MINI_SCALE;
+        float h = fh * Op.MINI_SCALE;
+        c.rect(0, 0, w, h, Op.BG);
         int index = ScreenLogic.noticeIndex(time, NOTICES.size());
         Notice notice = NOTICES.get(index);
-        String count = (index + 1) + "/" + NOTICES.size();
-        float top = DressingScreens.header(c, size, w, "NOTICE BOARD", "NOTICE\nBOARD", CYAN, count, GREY);
-        float edge = DressingScreens.edge(size);
-        float room = w - 2 * edge;
-
-        switch (size) {
-            case W3H2 -> {
-                DressingScreens.fitted(c, notice.title(), edge, top + 4, 2F, room, AMBER);
-                DressingScreens.wrapped(c, notice.body(), edge, top + 32, room, 1.4F, 18, WHITE, 6);
-                dots(c, w, h - 30, index);
-                DressingScreens.footer(c, w, h, "DATUM - POSTED BY ADMINISTRATION", s);
-            }
-            case W3H1 -> {
-                DressingScreens.fitted(c, notice.title(), edge, top + 5, 1.2F, room, AMBER);
-                DressingScreens.wrapped(c, notice.body(), edge, top + 22, room, 1F, 12, WHITE, 5);
-            }
-            case W2H1 -> {
-                DressingScreens.fitted(c, notice.title(), edge, top + 4, 1F, room, AMBER);
-                DressingScreens.wrapped(c, notice.body(), edge, top + 20, room, 0.9F, 11, WHITE, 7);
-            }
-            case W1H2 -> {
-                DressingScreens.wrapped(c, notice.title(), edge, top + 4, room, 1.2F, 12, AMBER, 3);
-                DressingScreens.wrapped(c, notice.body(), edge, top + 48, room, 0.85F, 11, WHITE, 11);
-                dots(c, w, h - 12, index);
-            }
+        boolean footer = h >= 500;
+        boolean tight = w < 500;
+        float y = Op.chrome(c, w, h, "NOTICE BOARD", s.alertCode(), null, 0, "DATUM - POSTED BY ADMINISTRATION", footer);
+        float y1 = Op.bottom(h, footer);
+        float hh = tight ? 46 : h >= 600 ? 70 : 48;
+        Op.box(c, 14, y, w - 28, y1 - y, Op.PAN, Op.DIM, 1.5F);
+        Op.box(c, 14, y, w - 28, hh, Op.HDR, Op.DIM, 1.5F);
+        String count = "NOTICE " + (index + 1) + " / " + NOTICES.size();
+        float cpx = tight ? 14 : h >= 600 ? 20 : 16;
+        float cw = tight ? 0 : Op.t(c, count, 32, y + hh / 2 + cpx * 0.35F, cpx, Op.DIM2);
+        float tpx = Op.fit(c, notice.title(), tight ? 26 : h >= 600 ? 46 : 32, w - 64 - cw - 30);
+        if (tight) Op.t(c, notice.title(), 28, y + hh / 2 + tpx * 0.35F, tpx, Op.WARN);
+        else Op.tr(c, notice.title(), w - 32, y + hh / 2 + tpx * 0.35F, tpx, Op.WARN);
+        float dots = footer ? 48 : 0;
+        float top = y + hh + 16;
+        float avail = y1 - top - dots - 10;
+        float room = w - 28 - 48;
+        String body = notice.body();
+        float px = 76;
+        List<String> lines = List.of(body);
+        for (float f = 76; f >= 14; f -= 2) {
+            px = f;
+            lines = MonitorBsod.wrap(c, body, room, Op.sc(f));
+            float widest = 0;
+            for (String line : lines) widest = Math.max(widest, Op.width(c, line, f));
+            if (lines.size() * f * 1.32F <= avail && widest <= room) break;
         }
-    }
-
-    private static void dots(Canvas c, int w, float y, int index) {
-        c.layer(1);
-        float step = 9;
-        float x = w / 2F - (NOTICES.size() * step) / 2F;
-        for (int i = 0; i < NOTICES.size(); i++) {
-            c.rect(x + i * step, y, 4, 4, i == index ? AMBER : DIM);
+        float block = lines.size() * px * 1.32F;
+        float base = top + Math.max(0, (avail - block) / 2) + px;
+        for (int i = 0; i < lines.size(); i++) Op.t(c, lines.get(i), 38, base + i * px * 1.32F, px, Op.TX);
+        if (footer) {
+            float sp = Math.min(40, (w - 100) / NOTICES.size());
+            for (int i = 0; i < NOTICES.size(); i++) {
+                boolean on = i == index;
+                Op.box(c, 36 + i * sp, y1 - 36, sp - 8, 12, on ? Op.WARN : Op.PAN2, on ? Op.WARN : Op.DIM, 1.5F);
+            }
         }
     }
 }

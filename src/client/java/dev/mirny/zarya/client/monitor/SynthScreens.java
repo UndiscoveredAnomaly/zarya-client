@@ -31,27 +31,38 @@ public final class SynthScreens {
 
     public static void draw(Canvas c, int w, int h, boolean lattice, SynthView v, float time) {
         c.layer(0);
-        c.rect(0, 0, w, h, v.powered() ? BG : MonitorScreens.OFF);
+        c.rect(0, 0, w, h, v.powered() ? Op.BG : MonitorScreens.OFF);
         if (!v.powered()) {
             c.layer(1);
-            c.textCentered("NO POWER", w / 2F, h / 2F - 8, 1.6F, DIM);
+            c.textCentered("NO POWER", w / 2F, h / 2F - 8, 1.6F, Op.DIM2);
             return;
         }
-        c.layer(1);
+        Canvas hc = Op.hi(c, Op.MINI_SCALE);
+        float hw = w * Op.MINI_SCALE;
+        float hh = h * Op.MINI_SCALE;
         String title = lattice ? "SYN-01  LATTICE" : "SYN-01  FIELD";
-        c.text(title, MARGIN, 8, 1.6F, CYAN);
-        c.rect(MARGIN, 24, c.textWidth(title, 1.6F) + 8, 2, CYAN);
+        boolean idle = isIdle(v);
         String stage = stageName(v);
-        int tone = stageTone(v);
-        float sw = c.textWidth(stage, 1.2F) + 12;
-        c.rect(w - MARGIN - sw, 6, sw, 18, tone);
-        c.layer(2);
-        c.text(stage, w - MARGIN - sw + 6, 10, 1.2F, 0xFF06090C);
-        float top = 34;
-        float bottom = h - FOOTER_HEIGHT - 6;
-        if (lattice) lattice(c, w, top, bottom, v, time);
-        else field(c, w, top, bottom, v, time);
-        footer(c, w, h);
+        float top = Op.chrome(hc, hw, hh, title, null, idle ? null : stage, op(stageTone(v)), "ZARYA - QPU SYNTHESIZER", true);
+        if (idle) {
+            standby(hc, hw, hh, top, v, lattice, stage);
+            return;
+        }
+        float lt = top / Op.MINI_SCALE + 2;
+        float lb = Op.bottom(hh, true) / Op.MINI_SCALE;
+        if (lattice) lattice(c, w, lt, lb, v, time);
+        else field(c, w, lt, lb, v, time);
+    }
+
+    static boolean isIdle(SynthView v) {
+        return switch (v.stage()) {
+            case SynthView.INTRO, SynthView.SYNTH, SynthView.LATTICE, SynthView.ANNEAL, SynthView.OUTRO -> false;
+            default -> true;
+        };
+    }
+
+    private static int op(int tone) {
+        return tone == GREEN ? Op.OK : tone == AMBER || tone == YELLOW ? Op.WARN : tone == RED ? Op.AL : tone == BLUE ? Op.LINE : Op.DIM2;
     }
 
     static String stageName(SynthView v) {
@@ -83,7 +94,8 @@ public final class SynthScreens {
             case SynthView.ANNEAL -> fieldAnneal(c, w, top, bottom, v, time);
             case SynthView.INTRO -> progress(c, w, top, "PRIMING FIELD", "RING RISING", v.stageTime() / 6.0, GREEN);
             case SynthView.OUTRO -> progress(c, w, top, "QUENCH CONFIRMED", "QPU COOLING", v.stageTime() / 4.0, AMBER);
-            default -> standby(c, w, top, v, false);
+            default -> {
+            }
         }
     }
 
@@ -94,37 +106,57 @@ public final class SynthScreens {
             case SynthView.ANNEAL -> latticeVent(c, w, top, bottom, v, time);
             case SynthView.INTRO -> progress(c, w, top, "PRIMING FIELD", "STAND BY TO ALIGN", v.stageTime() / 6.0, GREEN);
             case SynthView.OUTRO -> progress(c, w, top, "QUENCH CONFIRMED", "QPU COOLING", v.stageTime() / 4.0, AMBER);
-            default -> standby(c, w, top, v, true);
+            default -> {
+            }
         }
     }
 
-    private static void standby(Canvas c, int w, float top, SynthView v, boolean lattice) {
-        c.layer(2);
-        float y = top + 8;
-        y = check(c, MARGIN, y, "POWER", v.powered(), "ON", "OFF");
-        y = check(c, MARGIN, y, "QCC", v.qcc() || v.qpu(), v.qpu() ? "QPU" : "SEATED", "EMPTY");
+    private static void standby(Canvas c, float w, float h, float y, SynthView v, boolean lattice, String stage) {
+        float y1 = Op.bottom(h, true);
+        boolean done = v.stage() == SynthView.DONE;
+        int bc = done ? Op.OK : Op.DIM2;
+        Op.box(c, 14, y, w - 28, 110, Op.PAN, bc, 3);
+        c.rect(14, y, 14, 110, bc);
+        Op.t(c, stage, 46, y + 64, Op.fit(c, stage, 58, w * 0.55F), bc);
+        Op.tr(c, lattice ? "LATTICE" : "FIELD COIL", w - 34, y + 66, 26, Op.LINE);
         boolean loading = v.qpu() || !v.qcc();
-        String door = v.door() >= 1 ? "OPEN" : v.door() <= 0 ? "SEALED" : String.format(Locale.ROOT, "MOVING %d%%", (int) (v.door() * 100));
-        y = check(c, MARGIN, y, "DOOR", loading ? v.door() >= 1 : v.door() <= 0, door, door);
-        check(c, MARGIN, y, "CHAMBER", loading || !v.occupied(), v.occupied() ? "OCCUPIED" : "CLEAR", "OCCUPIED");
+        String door = v.door() >= 1 ? "OPEN" : v.door() <= 0 ? "SEALED" : String.format(Locale.ROOT, "%d%%", (int) (v.door() * 100));
+        String[] names = {"POWER", "QCC", "DOOR", "CHAMBER"};
+        boolean[] ok = {v.powered(), v.qcc() || v.qpu(), loading ? v.door() >= 1 : v.door() <= 0, loading || !v.occupied()};
+        String[] vals = {v.powered() ? "ON" : "OFF", v.qpu() ? "QPU" : v.qcc() ? "SEATED" : "EMPTY", door,
+                v.occupied() ? "OCCUPIED" : "CLEAR"};
+        float iy = y + 122;
+        float ih = 250;
+        float fw = (w - 28 - 3 * 12) / 4;
+        for (int i = 0; i < 4; i++) {
+            float x = 14 + i * (fw + 12);
+            int col = ok[i] ? Op.OK : Op.AL;
+            Op.fpl(c, x, iy, fw, ih, names[i], null, 0);
+            c.rect(x + fw / 2 - 30, iy + 56, 60, 60, col);
+            Op.tc(c, vals[i], x + fw / 2, iy + 200, Op.fit(c, vals[i], 44, fw - 24), col);
+        }
         String hint;
-        int tone = GREY;
+        int tone;
         if (v.qpu()) {
-            hint = v.door() >= 1 ? "TAKE THE QPU FROM THE CHAMBER" : "QPU READY. OPEN THE DOOR";
-            tone = GREEN;
+            hint = v.door() >= 1 ? "TAKE THE QPU" : "OPEN THE DOOR";
+            tone = Op.OK;
         } else if (!v.qcc()) {
             hint = v.door() >= 1 ? "SEAT A QCC AT THE CENTRE" : "OPEN THE DOOR TO LOAD A QCC";
+            tone = Op.FV;
         } else if (v.door() > 0) {
             hint = "SHUT THE DOOR";
-            tone = YELLOW;
+            tone = Op.WARN;
         } else if (v.occupied()) {
             hint = "CHAMBER OCCUPIED";
-            tone = RED;
+            tone = Op.AL;
         } else {
             hint = lattice ? "FIELD CONSOLE: PRESS START" : "PRESS START";
-            tone = GREEN;
+            tone = Op.OK;
         }
-        c.textCentered(hint, w / 2F, top + 112, fit(c, hint, 1.3F, w - 2 * MARGIN), tone);
+        float ny = iy + ih + 12;
+        Op.blk(c, 14, ny, w - 28, y1 - ny, "NEXT STEP");
+        float px = Op.fit(c, hint, 54, w - 80);
+        Op.tc(c, hint, w / 2, ny + 26 + (y1 - ny - 26) / 2 + px * 0.35F, px, tone);
     }
 
     private static float check(Canvas c, float x, float y, String label, boolean ok, String good, String bad) {
@@ -466,11 +498,4 @@ public final class SynthScreens {
         return Math.min(wanted, room / Math.max(1F, c.textWidth(text, 1F)));
     }
 
-    private static void footer(Canvas c, int w, int h) {
-        c.layer(1);
-        c.rect(0, h - FOOTER_HEIGHT, w, FOOTER_HEIGHT, FOOTER);
-        c.layer(2);
-        c.text("ZARYA - QPU SYNTHESIZER", 10, h - 14, 1.2F, FOOTER_TEXT);
-        for (int i = 0; i < 3; i++) c.rect(w - 50 + i * 14, h - 13, 10, 8, LED_ON);
-    }
 }

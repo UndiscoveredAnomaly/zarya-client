@@ -15,13 +15,14 @@ import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
 
 final class ChamberScreen {
-    private static final String[] LABEL = {"CORE TEMP", "PRESSURE", "STRESS", "INTEGRITY", "FUEL", "OUTPUT", "CBL POWER",
-            "DOSE"};
-
     private ChamberScreen() {
     }
 
-    static void draw(Canvas c, MiniMonitorSize size, int w, int h, Snapshot s, float time) {
+    static void draw(Canvas raw, MiniMonitorSize size, int fw, int fh, Snapshot s, float time) {
+        Canvas c = Op.hi(raw, Op.MINI_SCALE);
+        float w = fw * Op.MINI_SCALE;
+        float h = fh * Op.MINI_SCALE;
+        c.rect(0, 0, w, h, Op.BG);
         ScreenLogic.ChamberState state = ScreenLogic.chamberState(s);
         String banner = switch (state) {
             case SAFE_TO_ENTER -> "SAFE TO ENTER";
@@ -29,9 +30,9 @@ final class ChamberScreen {
             case DO_NOT_ENTER -> "DO NOT ENTER";
         };
         int color = switch (state) {
-            case SAFE_TO_ENTER -> GREEN;
-            case SUIT_REQUIRED -> AMBER;
-            case DO_NOT_ENTER -> RED;
+            case SAFE_TO_ENTER -> Op.OK;
+            case SUIT_REQUIRED -> Op.WARN;
+            case DO_NOT_ENTER -> Op.AL;
         };
         boolean blink = state != ScreenLogic.ChamberState.DO_NOT_ENTER || ((long) (time * 2) & 1) == 0;
         int bannerColor = blink ? color : dim(color, 0.35F);
@@ -40,83 +41,53 @@ final class ChamberScreen {
             case SUIT_REQUIRED -> 14.0 + 3 * Math.sin(time / 7.0);
             case DO_NOT_ENTER -> 180 + 20 * Math.sin(time / 3.0);
         };
-        String[] value = {
-                Snapshot.kelvin(s.temp()), fmt("%,.0f KPA", s.pressure()),
-                s.stressErr() ? "ERR" : fmt("%.0f %%", s.stress()),
-                s.auxiliaryShielding() ? "AUXILIARY" : fmt("%.0f %%", s.integrity()),
-                fmt("%.0f %%", s.fuel()), fmt("%.0f MW", s.powerMw()),
-                fmt("%.0f %%", ReactorConstants.laserPercent(s.cblPower())),
-                String.format(Locale.ROOT, "%.1f uSv/H", dose)};
-        int[] colors = {MonitorScreens.tempColor(s.temp()), MonitorScreens.pressureColor(s.pressure()),
-                s.stressErr() ? RED : MonitorScreens.stressColor(s.stress()),
-                s.auxiliaryShielding() ? AMBER : MonitorScreens.integrityColor(s.integrity()),
-                s.fuel() < 20 ? AMBER : WHITE, s.powerMw() > 0 ? CYAN : GREY, WHITE, color};
-        float edge = DressingScreens.edge(size);
-
+        int ic = MonitorScreens.integrityColor(s.integrity());
+        Op.F temp = new Op.F("CORE TEMP  TI-101", MonitorScreens.num(s.temp()), "K", MonitorScreens.tempState(s.temp()));
+        Op.F pressure = new Op.F("PRESSURE  PI-102", MonitorScreens.num(s.pressure()), "KPA", MonitorScreens.pressureState(s.pressure()));
+        Op.F stress = new Op.F("STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), "%", s.stressErr() ? 2 : MonitorScreens.stressState(s.stress()));
+        Op.F integrity = s.auxiliaryShielding() ? new Op.F("INTEGRITY  ZI-104", "AUX", "", 0, Op.AUX_YELLOW)
+                : new Op.F("INTEGRITY  ZI-104", Op.pct(s.integrity()), "%", ic == RED ? 2 : ic == AMBER ? 1 : 0);
+        Op.F fuel = new Op.F("FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0);
+        Op.F output = new Op.F("OUTPUT  JI-202", MonitorScreens.num(s.powerMw()), "MW", 0);
+        Op.F overclock = new Op.F("OVERCLOCK  SC-203", Op.pct(s.overclock()), "%", 0);
+        Op.F doseF = new Op.F("DOSE  RE-905", String.format(Locale.ROOT, "%.1f", dose), "uSv/H", state == ScreenLogic.ChamberState.SAFE_TO_ENTER ? 0 : state == ScreenLogic.ChamberState.SUIT_REQUIRED ? 1 : 2);
+        boolean footer = h >= 500;
+        float y = Op.chrome(c, w, h, "REACTOR CHAMBER ENTRY", s.alertCode(), null, 0, "ZARYA - REACTOR CHAMBER ENTRY", footer);
+        float y1 = Op.bottom(h, footer);
         switch (size) {
             case W3H2 -> {
-                DressingScreens.hazard(c, 0, 0, w, 8);
-                oneLine(c, banner, w / 2F, 18, 3F, w - 2 * edge, bannerColor);
-                rule(c, edge, 54, w - 2 * edge, color);
-                float mid = w / 2F + 4;
-                for (int i = 0; i < 4; i++) {
-                    DressingScreens.row(c, edge, mid - 8, 68 + i * 34, LABEL[i], value[i], colors[i], 1.2F);
-                    DressingScreens.row(c, mid, w - edge, 68 + i * 34, LABEL[i + 4], value[i + 4], colors[i + 4], 1.2F);
-                }
-                DressingScreens.footer(c, w, h, "ZARYA - REACTOR CHAMBER ENTRY", s);
-            }
-            case W3H1 -> {
-                DressingScreens.hazard(c, 0, 0, w, 5);
-                DressingScreens.hazard(c, 0, h - 5, w, 5);
-                float panel = 148;
-                oneLine(c, banner, panel / 2F, h / 2F - 8, 1.8F, panel - 16, bannerColor);
-                c.layer(1);
-                c.rect(panel, 14, 1.5F, h - 28, dim(color, 0.6F));
-                int[] pick = {7, 0, 1, 2, 3};
-                for (int i = 0; i < pick.length; i++) {
-                    DressingScreens.row(c, panel + 12, w - edge, 14 + i * 19, LABEL[pick[i]], value[pick[i]], colors[pick[i]], 1F);
-                }
-            }
-            case W2H1 -> {
-                DressingScreens.hazard(c, 0, 0, w, 5);
-                DressingScreens.hazard(c, 0, h - 5, w, 5);
-                oneLine(c, banner, w / 2F, 11, 1.8F, w - 2 * edge, bannerColor);
-                rule(c, edge, 31, w - 2 * edge, color);
-                int[] pick = {7, 0, 1, 3};
-                for (int i = 0; i < pick.length; i++) {
-                    DressingScreens.row(c, edge, w - edge, 38 + i * 17, LABEL[pick[i]], value[pick[i]], colors[pick[i]], 1F);
-                }
+                float sh = 230;
+                Op.stripes(c, 14, y, w - 28, 22);
+                Op.box(c, 14, y + 22, w - 28, sh - 44, Op.PAN, color, 3);
+                float px = Op.fit(c, banner, 110, w - 80);
+                Op.tc(c, banner, w / 2, y + 22 + (sh - 44) / 2 + px * 0.36F, px, bannerColor);
+                Op.stripes(c, 14, y + sh - 22, w - 28, 22);
+                float y2 = y + sh + 14;
+                Op.grid(c, 14, y2, w - 28, y1 - y2, new Op.F[]{temp, fuel, pressure, output, stress, overclock, integrity, doseF}, 4, 12);
             }
             case W1H2 -> {
-                DressingScreens.hazard(c, 0, 0, w, 7);
-                DressingScreens.hazard(c, 0, h - 7, w, 7);
-                twoLines(c, banner, w / 2F, 16, 1.5F, w - 2 * edge, bannerColor);
-                rule(c, edge, 53, w - 2 * edge, color);
-                int[] pick = {7, 0, 1, 2, 3};
-                for (int i = 0; i < pick.length; i++) {
-                    DressingScreens.reading(c, edge, 60 + i * 33, w - 2 * edge, LABEL[pick[i]], value[pick[i]], colors[pick[i]]);
-                }
+                Op.stripes(c, 14, y, w - 28, 12);
+                Op.box(c, 14, y + 12, w - 28, 118, Op.PAN, color, 3);
+                int cut = banner.lastIndexOf(' ');
+                String a = banner.substring(0, cut);
+                String b = banner.substring(cut + 1);
+                float px = Math.min(Op.fit(c, a, 38, w - 56), Op.fit(c, b, 38, w - 56));
+                Op.tc(c, a, w / 2, y + 66, px, bannerColor);
+                Op.tc(c, b, w / 2, y + 112, px, bannerColor);
+                float fy = y + 144;
+                Op.grid(c, 14, fy, w - 28, y1 - fy, new Op.F[]{doseF, temp, pressure, stress, integrity}, 1, 10);
+            }
+            default -> {
+                float bh = 66;
+                Op.stripes(c, 14, y, w - 28, 12);
+                Op.box(c, 14, y + 12, w - 28, bh, Op.PAN, color, 3);
+                float px = Op.fit(c, banner, 40, w - 60);
+                Op.tc(c, banner, w / 2, y + 12 + bh / 2 + px * 0.36F, px, bannerColor);
+                float fy = y + bh + 24;
+                Op.F[] f = size == MiniMonitorSize.W3H1 ? new Op.F[]{doseF, temp, pressure, stress, integrity, fuel}
+                        : new Op.F[]{doseF, temp, pressure, integrity};
+                Op.grid(c, 14, fy, w - 28, y1 - fy, f, size == MiniMonitorSize.W3H1 ? 3 : 2, 10);
             }
         }
-    }
-
-    private static void oneLine(Canvas c, String text, float cx, float y, float wanted, float room, int color) {
-        c.layer(2);
-        c.textCentered(text, cx, y, MiniScreens.fit(c, text, wanted, room), color);
-    }
-
-    private static void twoLines(Canvas c, String text, float cx, float y, float wanted, float room, int color) {
-        int cut = text.lastIndexOf(' ');
-        String first = text.substring(0, cut);
-        String second = text.substring(cut + 1);
-        float scale = Math.min(MiniScreens.fit(c, first, wanted, room), MiniScreens.fit(c, second, wanted, room));
-        c.layer(2);
-        c.textCentered(first, cx, y, scale, color);
-        c.textCentered(second, cx, y + 9 * scale + 4, scale, color);
-    }
-
-    private static void rule(Canvas c, float x, float y, float w, int color) {
-        c.layer(1);
-        c.rect(x, y, w, 1.5F, dim(color, 0.6F));
     }
 }

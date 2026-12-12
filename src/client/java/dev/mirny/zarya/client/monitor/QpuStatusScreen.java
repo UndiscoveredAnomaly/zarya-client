@@ -37,56 +37,47 @@ public final class QpuStatusScreen {
         return pulled ? "N/A" : health.display;
     }
 
-    public static void draw(Canvas c, int w, int h, Snapshot s) {
-        c.layer(0);
-        c.rect(0, 0, w, h, BG);
-        c.layer(1);
-        String title = "QUANTUM PROCESSOR MONITORING";
-        c.textCentered(title, w / 2F, 10, 1.7F, CYAN);
-        c.rect((w - c.textWidth(title, 1.7F)) / 2F, 28, c.textWidth(title, 1.7F), 1.6F, CYAN);
+    static int opColour(QpuHealth health, boolean pulled) {
+        if (pulled) return Op.DIM2;
+        return switch (health) {
+            case NOMINAL, OKAY -> Op.OK;
+            case DEGRADED -> Op.WARN;
+            case CRITICAL, OFFLINE -> Op.AL;
+        };
+    }
 
-        float cell = (w - 2 * MARGIN) / QpuHealth.UNITS;
-        float size = Math.min(cell - 28, (h - 100) * 0.9F);
+    public static void draw(Canvas raw, int fw, int fh, Snapshot s) {
+        Canvas c = Op.hi(raw, Op.MINI_SCALE);
+        float w = fw * Op.MINI_SCALE;
+        float h = fh * Op.MINI_SCALE;
+        c.layer(0);
+        c.rect(0, 0, w, h, Op.BG);
+        float y = Op.chrome(c, w, h, "QUANTUM PROCESSOR MONITORING", s.alertCode(), null, 0, "QPU BAY MONITOR", true);
+        float y1 = Op.bottom(h, true);
+        float pw = (w - 28 - 24) / QpuHealth.UNITS;
+        float ph = y1 - y;
         for (int i = 0; i < QpuHealth.UNITS; i++) {
             QpuHealth health = s.qpuHealth(i);
             boolean pulled = s.qpuPulled(i);
-            int colour = colour(health, pulled);
-            float cx = MARGIN + cell * (i + 0.5F);
-            float top = 48;
-            c.layer(1);
-            c.textCentered("QPU " + (i + 1), cx, top, 1.9F, WHITE);
-            chip(c, cx - size / 2, top + 26, size, colour, pulled);
-            c.layer(2);
-            c.textCentered(label(health, pulled), cx, top + 26 + size + 10, 1.5F, colour);
-        }
-        c.layer(1);
-        c.rect(0, h - 20, w, 20, FOOTER);
-        c.text("QPU BAY MONITOR", MARGIN, h - 14, 0.95F, FOOTER_TEXT);
-    }
-
-    private static void chip(Canvas c, float x, float y, float size, int colour, boolean dim) {
-        int line = dim ? DIM : colour;
-        int fill = dim ? 0xFF10181F : mix(colour, 0xFF08121C, 0.78F);
-        float pad = size * 0.07F;
-        c.layer(1);
-        c.rect(x, y, size, size, line);
-        c.rect(x + pad, y + pad, size - 2 * pad, size - 2 * pad, 0xFF08121C);
-        float in = pad * 2.4F;
-        float cell = (size - 2 * in) / 3;
-        c.layer(2);
-        for (int r = 0; r < 3; r++) {
-            for (int k = 0; k < 3; k++) {
-                if (r == 1 && k == 1) continue;
-                c.rect(x + in + k * cell + 1.5F, y + in + r * cell + 1.5F, cell - 3, cell - 3, dim ? 0xFF1A252E : mix(colour, 0xFF08121C, 0.15F));
+            int col = opColour(health, pulled);
+            float x = 14 + i * (pw + 12);
+            Op.fpl(c, x, y, pw, ph, "QPU " + (i + 1), null, 0);
+            float size = Math.min(pw - 80, ph - 190);
+            float cx = x + pw / 2;
+            float cy = y + 36 + (ph - 36 - 70) / 2;
+            float x0 = cx - size / 2;
+            float y0 = cy - size / 2;
+            c.rect(x0, y0, size, size, pulled ? Op.DIM : col);
+            c.rect(x0 + 10, y0 + 10, size - 20, size - 20, Op.PAN2);
+            float cell = (size - 60) / 3;
+            for (int a = 0; a < 3; a++) {
+                for (int b = 0; b < 3; b++) {
+                    int fill = a == 1 && b == 1 ? Op.PAN : pulled ? Op.DIM : col;
+                    c.rect(x0 + 20 + a * (cell + 10), y0 + 20 + b * (cell + 10), cell, cell, fill);
+                }
             }
+            String text = label(health, pulled);
+            Op.tc(c, text, cx, y + ph - 28, Op.fit(c, text, 40, pw - 24), col);
         }
-        c.rect(x + in + cell + 1.5F, y + in + cell + 1.5F, cell - 3, cell - 3, fill);
-    }
-
-    private static int mix(int a, int b, float t) {
-        int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
-        int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
-        int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
-        return 0xFF000000 | r << 16 | g << 8 | bl;
     }
 }

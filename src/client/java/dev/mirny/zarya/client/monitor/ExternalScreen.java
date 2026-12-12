@@ -10,70 +10,59 @@ import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
 
 final class ExternalScreen {
-    private static final String[] LABEL = {"OUTSIDE TEMPERATURE", "WIND", "VISIBILITY", "BACKGROUND DOSE"};
-    private static final String[] SHORT = {"TEMP", "WIND", "VIS", "DOSE"};
-    private static final String[] TALL = {"OUTSIDE TEMP", "WIND", "VISIBILITY", "BACKGROUND DOSE"};
-
     private ExternalScreen() {
     }
 
-    static void draw(Canvas c, MiniMonitorSize size, int w, int h, Snapshot s, float time) {
+    static void draw(Canvas raw, MiniMonitorSize size, int fw, int fh, Snapshot s, float time) {
+        Canvas c = Op.hi(raw, Op.MINI_SCALE);
+        float w = fw * Op.MINI_SCALE;
+        float h = fh * Op.MINI_SCALE;
+        c.rect(0, 0, w, h, Op.BG);
         ScreenLogic.Weather weather = ScreenLogic.weather(time);
-        String[] value = {
-                String.format(Locale.ROOT, "%+.1f C", weather.tempC()),
-                String.format(Locale.ROOT, "%.1f M/S %s", weather.windMs(), weather.windDirName()),
-                String.format(Locale.ROOT, "%.1f KM", weather.visibilityKm()),
-                String.format(Locale.ROOT, "%.2f uSv/H", weather.dose())};
-        int[] color = {WHITE, WHITE, WHITE, CYAN};
-        float top = DressingScreens.header(c, size, w, "EXTERNAL CONDITIONS", "EXTERNAL\nCONDITIONS", CYAN, null, 0);
-        float edge = DressingScreens.edge(size);
-
-        switch (size) {
-            case W3H2 -> {
-                for (int i = 0; i < LABEL.length; i++) {
-                    DressingScreens.row(c, edge, w - edge, top + 2 + i * 20, LABEL[i], value[i], color[i], 1.35F);
-                }
-                trend(c, w, 134, 56, time);
-                DressingScreens.footer(c, w, h, "DATUM - MIRNY STATION WEATHER MAST", s);
-            }
-            case W3H1 -> {
-                float mid = w / 2F + 4;
-                for (int i = 0; i < 2; i++) {
-                    DressingScreens.row(c, edge, mid - 10, top + 10 + i * 28, SHORT[i], value[i], color[i], 1.2F);
-                    DressingScreens.row(c, mid, w - edge, top + 10 + i * 28, SHORT[i + 2], value[i + 2], color[i + 2], 1.2F);
-                }
-            }
-            case W2H1 -> {
-                for (int i = 0; i < SHORT.length; i++) {
-                    DressingScreens.row(c, edge, w - edge, top + 8 + i * 20, SHORT[i], value[i], color[i], 1F);
-                }
-            }
-            case W1H2 -> {
-                for (int i = 0; i < TALL.length; i++) {
-                    DressingScreens.reading(c, edge, top + 6 + i * 40, w - 2 * edge, TALL[i], value[i], color[i]);
-                }
-            }
+        boolean footer = h >= 500;
+        float y = Op.chrome(c, w, h, "EXTERNAL CONDITIONS", s.alertCode(), null, 0, "DATUM - MIRNY STATION WEATHER MAST", footer);
+        float y1 = Op.bottom(h, footer);
+        boolean big = size == MiniMonitorSize.W3H2;
+        Op.F[] f = {
+                new Op.F(big ? "OUTSIDE TEMPERATURE  TE-901" : "OUTSIDE TEMPERATURE", String.format(Locale.ROOT, "%+.1f", weather.tempC()), "C", 0),
+                new Op.F(big ? "WIND  WS-902" : "WIND", String.format(Locale.ROOT, "%.1f", weather.windMs()), "M/S " + weather.windDirName(), 0),
+                new Op.F(big ? "VISIBILITY  VI-903" : "VISIBILITY", String.format(Locale.ROOT, "%.1f", weather.visibilityKm()), "KM", 0),
+                new Op.F(big ? "BACKGROUND DOSE  RE-904" : "BACKGROUND DOSE", String.format(Locale.ROOT, "%.2f", weather.dose()), "uSv/H", 0)};
+        if (!big) {
+            Op.grid(c, 14, y, w - 28, y1 - y, f, size == MiniMonitorSize.W1H2 ? 1 : 2, 12);
+            return;
         }
-    }
-
-    private static void trend(Canvas c, int w, float top, float height, float time) {
-        float x0 = DressingScreens.MARGIN;
-        float x1 = w - DressingScreens.MARGIN;
-        c.layer(2);
-        c.text("TEMPERATURE / LAST 4 MIN", x0, top - 12, 1F, GREY);
-        c.layer(1);
-        c.rect(x0, top, x1 - x0, height, FOOTER);
-        c.layer(2);
-        float prevX = x0;
-        float prevY = top + height / 2;
-        for (int i = 1; i <= 40; i++) {
-            float f = i / 40F;
-            float x = x0 + (x1 - x0) * f;
-            double v = Math.sin((time - (1 - f) * 240) / 90.0);
-            float y = top + height / 2F - (float) v * height * 0.38F;
-            c.quad(prevX, prevY - 0.6F, x, y - 0.6F, x, y + 0.6F, prevX, prevY + 0.6F, CYAN);
-            prevX = x;
-            prevY = y;
+        float gh = 190;
+        Op.grid(c, 14, y, w - 28, y1 - gh - 12 - y, f, 2, 12);
+        float gy = y1 - gh;
+        Op.blk(c, 14, gy, w - 28, gh, "TEMPERATURE  LAST 4 MIN");
+        float px = 64;
+        float pw = w - 28 - 80;
+        float py = gy + 44;
+        float ph = gh - 82;
+        int n = 60;
+        double[] v = new double[n];
+        double lo = Double.MAX_VALUE;
+        double hi = -Double.MAX_VALUE;
+        for (int i = 0; i < n; i++) {
+            v[i] = ScreenLogic.weather(time - 240 + 240F * i / (n - 1)).tempC();
+            lo = Math.min(lo, v[i]);
+            hi = Math.max(hi, v[i]);
+        }
+        double mid = (lo + hi) / 2;
+        double span = Math.max(2, hi - lo + 1);
+        lo = Math.floor(mid - span / 2);
+        hi = Math.ceil(mid + span / 2);
+        for (int i = 0; i <= 2; i++) Op.hline(c, px, px + pw, py + i * ph / 2, 1, Op.DIM);
+        for (int i = 0; i <= 4; i++) Op.tc(c, i == 4 ? "NOW" : "-" + (4 - i) + " MIN", px + i * pw / 4, py + ph + 20, 12, Op.DIM2);
+        Op.tr(c, String.format(Locale.ROOT, "%.0f", hi), px - 8, py + 4, 11, Op.DIM2);
+        Op.tr(c, String.format(Locale.ROOT, "%.0f", lo), px - 8, py + ph + 4, 11, Op.DIM2);
+        for (int i = 1; i < n; i++) {
+            float xa = px + (i - 1) * pw / (n - 1);
+            float xb = px + i * pw / (n - 1);
+            float ya = py + ph - (float) ((v[i - 1] - lo) / (hi - lo)) * ph;
+            float yb = py + ph - (float) ((v[i] - lo) / (hi - lo)) * ph;
+            Op.line(c, xa, ya, xb, yb, 2.4F, Op.FV);
         }
     }
 }

@@ -30,14 +30,6 @@ import dev.mirny.zarya.common.Phase;
 import dev.mirny.zarya.common.Snapshot;
 
 public final class MiniScreens {
-    private static final float MARGIN = 12;
-    private static final float FOOTER_HEIGHT = 18;
-    private static final float TOP = 38;
-    private static final float BAR_PITCH = 36;
-    private static final float BAR_TEXT = 1.2F;
-    private static final float BAR_HEIGHT = 12;
-    private static final float SIDE_LEFT = 250;
-
     private MiniScreens() {
     }
 
@@ -128,216 +120,70 @@ public final class MiniScreens {
         }
         c.layer(0);
         c.rect(0, 0, w, h, BG);
-        switch (variant.size()) {
-            case W3H2 -> {
-                if (variant.content() == dev.mirny.zarya.block.MiniMonitorContent.COOLANT) {
-                    CoolantScreen.draw(c, w, h, s, time);
-                } else {
-                    statistics(c, w, h, s, time);
-                }
-            }
-            case W3H1 -> strip(c, w, s);
-            case W2H1 -> small(c, w, s);
-            case W1H2 -> tall(c, w, s);
-        }
-    }
-
-    private static void statistics(Canvas c, int w, int h, Snapshot s, float time) {
-        c.layer(1);
-        String title = "REACTOR STATISTICS";
-        c.text(title, MARGIN, 8, 2.2F, CYAN);
-        c.rect(MARGIN, 29, c.textWidth(title, 2.2F) + 10, 2.5F, CYAN);
-
-        float barW = SIDE_LEFT - 14 - MARGIN;
-        double peakCbl = 0;
-        for (double pressure : s.cbl()) peakCbl = Math.max(peakCbl, pressure);
-        int cblColor = peakCbl >= 80 ? RED : peakCbl >= 60 ? AMBER : GREEN;
-
-        float y = TOP;
-        bar(c, MARGIN, y, barW, "CORE TEMPERATURE", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()), WHITE,
-                3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
-        y += BAR_PITCH;
-        bar(c, MARGIN, y, barW, "CHAMBER PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000,
-                pressureColor(s.pressure()), WHITE, ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
-        y += BAR_PITCH;
-        if (s.stressErr()) {
-            bar(c, MARGIN, y, barW, "MRSA STRESS", "ERR", 1, RED, RED, 0.75);
+        if (variant.content() == dev.mirny.zarya.block.MiniMonitorContent.COOLANT) {
+            CoolantScreen.draw(c, w, h, s, time, variant.size());
         } else {
-            bar(c, MARGIN, y, barW, "MRSA STRESS", fmt("%.0f %%", s.stress()), s.stress() / 100, stressColor(s.stress()), WHITE, 0.75);
-        }
-        y += BAR_PITCH;
-        bar(c, MARGIN, y, barW, "FUEL", fmt("%.0f %%", s.fuel()), s.fuel() / 100, s.fuel() < 20 ? AMBER : GREEN, WHITE, 0.2);
-        y += BAR_PITCH;
-        bar(c, MARGIN, y, barW, "CBL PRESSURE (PEAK)", fmt("%.0f %%", peakCbl), peakCbl / 100, cblColor, WHITE, 0.6, 0.8);
-
-        side(c, w, s, time);
-        footer(c, w, h, s);
-    }
-
-    private static void side(Canvas c, int w, Snapshot s, float time) {
-        Phase phase = Phase.values()[s.phase()];
-        Mode mode = Mode.values()[s.mode()];
-        float x0 = SIDE_LEFT;
-        float x1 = w - MARGIN;
-
-        float cx = (x0 + x1) / 2;
-        float cy = TOP + 36;
-        double heat = Math.min(1, s.temp() / 12000);
-        float pulse = (float) (0.5 + 0.5 * Math.sin(time * (2 + 6 * heat)));
-        int core = mode == Mode.OFFLINE ? 0xFF2A3743 : tempColor(s.temp());
-        c.layer(1);
-        c.disc(cx, cy, 34, 0xFF2A3D4E);
-        c.disc(cx, cy, 31.5F, BG);
-        c.disc(cx, cy, 29, 0xFF1B2B39);
-        c.disc(cx, cy, 27, BG);
-        c.layer(2);
-        float coreR = 11 + (float) (9 * heat) + 1.8F * pulse * (float) heat;
-        c.disc(cx, cy, coreR + 3, dim(tempColor(s.temp()), 0.25F));
-        c.layer(3);
-        c.disc(cx, cy, coreR, core);
-
-        int lasers = ReactorConstants.CBLS;
-        for (int i = 0; i < ReactorConstants.CBLS; i++) if (s.tripped(i)) lasers--;
-        boolean live = mode == Mode.RUNNING || mode == Mode.STARTUP;
-        c.layer(2);
-        float y = TOP + 76;
-        reading(c, x0, x1, y, "STATE", phase.display, phaseColor(phase));
-        reading(c, x0, x1, y + 26, "NET OUTPUT", fmt("%.0f MW", s.powerMw()), s.powerMw() > 0 ? CYAN : GREY);
-        reading(c, x0, x1, y + 52, "MRSA INTEGRITY", s.auxiliaryShielding() ? MonitorScreens.AUXILIARY : fmt("%.0f %%", s.integrity()),
-                s.auxiliaryShielding() ? YELLOW : integrityColor(s.integrity()));
-        reading(c, x0, x1, y + 78, "LASERS", lasers < ReactorConstants.CBLS ? (ReactorConstants.CBLS - lasers) + " TRIPPED"
-                : live ? lasers + "/" + ReactorConstants.CBLS + " ONLINE" : "OFFLINE",
-                lasers < ReactorConstants.CBLS ? RED : live ? GREEN : GREY);
-    }
-
-    private static void reading(Canvas c, float x0, float x1, float y, String label, String value, int color) {
-        c.text(label, x0, y, 1F, GREY);
-        c.text(value, x0, y + 9.5F, fit(c, value, 1.4F, x1 - x0), color);
-    }
-
-    private static void footer(Canvas c, int w, int h, Snapshot s) {
-        c.layer(1);
-        c.rect(0, h - FOOTER_HEIGHT, w, FOOTER_HEIGHT, FOOTER);
-        c.layer(2);
-        c.text("ZARYA - REACTOR STATISTICS", 10, h - 14, 1.2F, FOOTER_TEXT);
-        for (int i = 0; i < 3; i++) {
-            c.rect(w - 50 + i * 14, h - 13, 10, 8, s.powerOn() ? LED_ON : LED_OFF);
+            statistics(c, w, h, s, time, variant.size());
         }
     }
 
-    private static void bar(Canvas c, float x, float y, float w, String label, String value, double fraction, int color,
-                            int valueColor, double... marks) {
-        c.layer(2);
-        c.text(label, x, y, BAR_TEXT, WHITE);
-        c.textRight(value, x + w, y, BAR_TEXT, valueColor);
-        gridBar(c, x, y + 12, w, BAR_HEIGHT, fraction, color);
-        c.layer(3);
-        for (double mark : marks) c.rect(x + (float) (w * mark) - 0.6F, y + 11, 1.2F, BAR_HEIGHT + 4, WHITE);
-    }
-
-    private static void vitals(Canvas c, float x, float y, float w, float pitch, Snapshot s) {
-        compactBar(c, x, y, w, "CORE TEMPERATURE", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()), WHITE,
-                3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
-        compactBar(c, x, y + pitch, w, "CHAMBER PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000,
-                pressureColor(s.pressure()), WHITE, ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
-        stress(c, x, y + 2 * pitch, w, s);
-    }
-
-    private static void stress(Canvas c, float x, float y, float w, Snapshot s) {
-        if (s.stressErr()) {
-            compactBar(c, x, y, w, "MRSA STRESS", "ERR", 1, RED, RED, 0.75);
-        } else {
-            compactBar(c, x, y, w, "MRSA STRESS", fmt("%.0f %%", s.stress()), s.stress() / 100, stressColor(s.stress()), WHITE, 0.75);
-        }
-    }
-
-    private static void fuel(Canvas c, float x, float y, float w, Snapshot s) {
-        compactBar(c, x, y, w, "FUEL", fmt("%.0f %%", s.fuel()), s.fuel() / 100, s.fuel() < 20 ? AMBER : GREEN, WHITE, 0.2);
-    }
-
-    private static void peakCbl(Canvas c, float x, float y, float w, Snapshot s) {
+    static Op.F[] vitals(Snapshot s) {
         double peak = 0;
         for (double pressure : s.cbl()) peak = Math.max(peak, pressure);
-        compactBar(c, x, y, w, "CBL PRESSURE (PEAK)", fmt("%.0f %%", peak), peak / 100,
-                peak >= 80 ? RED : peak >= 60 ? AMBER : GREEN, WHITE, 0.6, 0.8);
+        return new Op.F[]{
+                new Op.F("CORE TEMPERATURE  TI-101", MonitorScreens.num(s.temp()), "K", MonitorScreens.tempState(s.temp())),
+                new Op.F("CHAMBER PRESSURE  PI-102", MonitorScreens.num(s.pressure()), "KPA", MonitorScreens.pressureState(s.pressure())),
+                new Op.F("MRSA STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), "%", s.stressErr() ? 2 : MonitorScreens.stressState(s.stress())),
+                new Op.F("FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0),
+                new Op.F("CBL PRESSURE (PEAK)  PI-111", Op.pct(peak), "%", peak >= 80 ? 2 : peak >= 60 ? 1 : 0),
+                new Op.F("NET OUTPUT  JI-202", MonitorScreens.num(s.powerMw()), "MW", 0)};
     }
 
-    private static void title(Canvas c, float x, float y, String text, float scale, float ruleY) {
-        c.layer(1);
-        c.text(text, x, y, scale, CYAN);
-        c.rect(x, ruleY, c.textWidth(text, scale) + 8, 2, CYAN);
-    }
-
-    private static void strip(Canvas c, int w, Snapshot s) {
-        title(c, MARGIN, 6, "REACTOR STATISTICS", 1.6F, 21);
+    private static void statistics(Canvas raw, int fw, int fh, Snapshot s, float time, MiniMonitorSize size) {
+        Canvas c = Op.hi(raw, Op.MINI_SCALE);
+        float w = fw * Op.MINI_SCALE;
+        float h = fh * Op.MINI_SCALE;
+        c.rect(0, 0, w, h, Op.BG);
         Phase phase = Phase.values()[s.phase()];
-        String state = phase.display;
-        float room = w - MARGIN - (MARGIN + c.textWidth("REACTOR STATISTICS", 1.6F) + 16);
-        c.textRight(state, w - MARGIN, 7, fit(c, state, 1.4F, room), phaseColor(phase));
-
-        float colW = (w - 2 * MARGIN - 16) / 2;
-        float x1 = MARGIN + colW + 16;
-        vitals(c, MARGIN, 29, colW, 27, s);
-        fuel(c, x1, 29, colW, s);
-        peakCbl(c, x1, 56, colW, s);
-        int colour = OutputBand.colour(s, CYAN, GREEN);
-        compactBar(c, x1, 83, colW, "NET OUTPUT", OutputBand.value(s), OutputBand.fraction(s), colour, s.meetingDemand() ? GREEN : WHITE);
-        demandBand(c, x1, 93, colW, 9, s, colour);
-    }
-
-    private static void small(Canvas c, int w, Snapshot s) {
-        title(c, 10, 6, "REACTOR STATISTICS", 1.2F, 17);
-        Phase phase = Phase.values()[s.phase()];
-        float room = w - 10 - (10 + c.textWidth("REACTOR STATISTICS", 1.2F) + 10);
-        c.textRight(phase.display, w - 10, 7, fit(c, phase.display, 1.1F, room), phaseColor(phase));
-        vitals(c, 10, 24, w - 20, 28, s);
-    }
-
-    private static void tall(Canvas c, int w, Snapshot s) {
-        c.layer(1);
-        c.text("REACTOR", 8, 5, 1.5F, CYAN);
-        c.text("STATISTICS", 8, 17, fit(c, "STATISTICS", 1.5F, w - 16), CYAN);
-        c.rect(8, 31, w - 16, 2, CYAN);
-
-        float x = 8;
-        float bw = w - 16;
-        stacked(c, x, 38, bw, "CORE TEMP", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()), WHITE,
-                3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
-        stacked(c, x, 74, bw, "PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000, pressureColor(s.pressure()),
-                WHITE, ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
-        if (s.stressErr()) {
-            stacked(c, x, 110, bw, "MRSA STRESS", "ERR", 1, RED, RED, 0.75);
-        } else {
-            stacked(c, x, 110, bw, "MRSA STRESS", fmt("%.0f %%", s.stress()), s.stress() / 100, stressColor(s.stress()), WHITE, 0.75);
+        int pc = MonitorScreens.phaseOp(phase);
+        boolean footer = h >= 500;
+        float y = Op.chrome(c, w, h, "REACTOR STATISTICS", s.alertCode(), phase.display, pc, "DATUM - REACTOR STATISTICS", footer);
+        float y1 = Op.bottom(h, footer);
+        Op.F[] f = vitals(s);
+        switch (size) {
+            case W3H2 -> {
+                float stH = 150;
+                float gH = y1 - y - stH - 12;
+                float lw = 720;
+                Op.grid(c, 14, y, lw, gH, f, 2, 10);
+                float rx = 14 + lw + 12;
+                float rw = w - 28 - lw - 12;
+                Op.blk(c, rx, y, rw, gH, "REACTOR");
+                float u = Math.min(78, (gH - 40) / 3.1F);
+                ReactorFan.draw(c, rx + rw / 2, y + 26 + (gH - 26) / 2 + 4, u, MonitorScreens.lasers(s, 0, 8), MonitorScreens.live(s), false);
+                Op.blk(c, 14, y + gH + 12, w - 28, stH, "STATUS");
+                int tripped = 0;
+                for (int i = 0; i < ReactorConstants.CBLS; i++) if (s.tripped(i)) tripped++;
+                boolean live = MonitorScreens.live(s);
+                String lasers = tripped > 0 ? tripped + " TRIPPED" : live ? ReactorConstants.CBLS + " / " + ReactorConstants.CBLS : "OFFLINE";
+                int ic = MonitorScreens.integrityColor(s.integrity());
+                double rate = TempRate.rate(s.temp(), time);
+                Op.F[] st = {
+                        new Op.F("STATE", phase.display, "", 0, pc),
+                        new Op.F("MRSA INTEGRITY", s.auxiliaryShielding() ? MonitorScreens.AUXILIARY : Op.pct(s.integrity()) + " %", "", 0,
+                                s.auxiliaryShielding() ? Op.AUX_YELLOW : ic == RED ? Op.AL : ic == AMBER ? Op.WARN : Op.OK),
+                        new Op.F("DELTA", String.format(java.util.Locale.ROOT, "%+.1f K/S", rate), "", 0,
+                                rate >= 1 ? Op.WARN : rate <= -1 ? Op.OK : Op.FV),
+                        new Op.F("LASERS", lasers, "", 0, tripped > 0 ? Op.AL : live ? Op.OK : Op.DIM2)};
+                float cw = (w - 28 - 28 - 3 * 14) / 4;
+                for (int i = 0; i < 4; i++) {
+                    Op.bf(c, 28 + i * (cw + 14), y + gH + 44, cw, stH - 58, st[i].label(), st[i].val(), "", 0, st[i].col(), 30);
+                }
+            }
+            case W3H1 -> Op.grid(c, 14, y, w - 28, y1 - y, f, 3, 12);
+            case W2H1 -> Op.grid(c, 14, y, w - 28, y1 - y, java.util.Arrays.copyOf(f, 4), 2, 12);
+            case W1H2 -> Op.grid(c, 14, y, w - 28, y1 - y, java.util.Arrays.copyOf(f, 5), 1, 12);
         }
-        stacked(c, x, 146, bw, "FUEL", fmt("%.0f %%", s.fuel()), s.fuel() / 100, s.fuel() < 20 ? AMBER : GREEN, WHITE, 0.2);
-
-        Phase phase = Phase.values()[s.phase()];
-        c.layer(2);
-        reading(c, x, x + bw, 184, "STATE", phase.display, phaseColor(phase));
-        reading(c, x, x + bw, 210, "NET OUTPUT", fmt("%.0f MW", s.powerMw()), s.powerMw() > 0 ? CYAN : GREY);
-    }
-
-    private static void compactBar(Canvas c, float x, float y, float w, String label, String value, double fraction,
-                                   int color, int valueColor, double... marks) {
-        if (Double.isNaN(fraction)) value = "ERR";
-        c.layer(2);
-        c.text(label, x, y, 1F, WHITE);
-        c.textRight(value, x + w, y, 1F, valueColor);
-        gridBar(c, x, y + 10, w, 9, fraction, color);
-        c.layer(3);
-        for (double mark : marks) c.rect(x + (float) (w * mark) - 0.6F, y + 9, 1.2F, 13, WHITE);
-    }
-
-    private static void stacked(Canvas c, float x, float y, float w, String label, String value, double fraction, int color,
-                                int valueColor, double... marks) {
-        if (Double.isNaN(fraction)) value = "ERR";
-        c.layer(2);
-        c.text(label, x, y, 1F, WHITE);
-        c.text(value, x, y + 9.5F, fit(c, value, 1.2F, w), valueColor);
-        gridBar(c, x, y + 23, w, 8, fraction, color);
-        c.layer(3);
-        for (double mark : marks) c.rect(x + (float) (w * mark) - 0.6F, y + 22, 1.2F, 12, WHITE);
     }
 
     static float fit(Canvas c, String text, float wanted, float maxWidth) {

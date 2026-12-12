@@ -21,10 +21,6 @@ public final class RackScreen {
     public static final int W = 200;
     public static final int H = 111;
 
-    private static final float MARGIN = 6;
-    private static final float TEXT = 0.7F;
-    private static final float ROW = 11;
-
     private RackScreen() {
     }
 
@@ -69,19 +65,26 @@ public final class RackScreen {
     }
 
     private static int levelColor(double v) {
-        return v < 0.7 ? GREEN : v < 0.9 ? AMBER : RED;
+        return v < 0.7 ? Op.OK : v < 0.9 ? Op.WARN : Op.AL;
     }
 
-    private static void statistics(Canvas c, Snapshot s, float time, long pos) {
+    static final float SCALE = 2.5F;
+
+    private static void statistics(Canvas raw, Snapshot s, float time, long pos) {
         double seed = RackFire.unit(pos, 20) * 100;
         double load = load(s);
+        Canvas c = Op.hi(raw, SCALE);
+        float w = W * SCALE;
+        float h = H * SCALE;
         c.layer(0);
-        c.rect(0, 0, W, H, BG);
-
-        c.text("DATUM MAINFRAME", MARGIN, 5, 0.9F, CYAN);
-        c.textRight(String.format(Locale.ROOT, "NODE %02d", 1 + (int) (RackFire.unit(pos, 21) * 30)), W - MARGIN, 6, TEXT, GREY);
-        c.rect(MARGIN, 15, W - 2 * MARGIN, 1, DIM);
-
+        c.rect(0, 0, w, h, Op.BG);
+        String node = String.format(Locale.ROOT, "NODE %02d", 1 + (int) (RackFire.unit(pos, 21) * 30));
+        Op.bar(c, w, 32, "DATUM MAINFRAME", 20, node, Op.DIM2);
+        float fy = h - 24;
+        c.rect(0, fy, w, 24, Op.HDR);
+        Op.hline(c, 0, w, fy, 1.5F, Op.LINE);
+        String line = log(s, (long) Math.floor(time / 2.4), pos);
+        Op.t(c, line, 8, h - 7, Op.fit(c, line, 14, w - 16), Op.DIM2);
         double[] value = {
                 clamp(load + 0.08 * wobble(time, seed, 0.9)),
                 clamp(0.38 + 0.4 * load + 0.03 * wobble(time, seed + 3, 0.2)),
@@ -89,44 +92,27 @@ public final class RackScreen {
                 clamp(0.2 + 0.6 * load + 0.1 * wobble(time, seed + 7, 1.3)),
                 clamp(0.25 + 0.5 * load + 0.1 * wobble(time, seed + 9, 1.1))};
         String[] label = {"CPU", "MEMORY", "STORAGE", "I/O", "NETWORK"};
-        for (int i = 0; i < value.length; i++) {
-            float y = 21 + i * ROW;
-            c.text(label[i], MARGIN, y, TEXT, GREY);
-            bar(c, 38, y + 0.5F, 46, 6, value[i], levelColor(value[i]));
-            c.textRight(String.format(Locale.ROOT, "%3d%%", Math.round(value[i] * 100)), 110, y, TEXT, WHITE);
+        float y = 38;
+        float lh = fy - 6 - y;
+        float lw = 262;
+        Op.blk(c, 6, y, lw, lh, "NODE LOAD", 14);
+        float rh = (lh - 32) / 5;
+        for (int i = 0; i < 5; i++) {
+            float mid = y + 30 + i * rh + rh / 2;
+            Op.t(c, label[i], 14, mid + 5, 14, Op.DIM2);
+            Op.tr(c, Math.round(value[i] * 100) + "%", 132, mid + 6, 17, Op.FV);
+            Op.lbar(c, 140, mid - 6, lw - 140, 12, value[i], levelColor(value[i]), -1, 16);
         }
-
-        c.text("CORES", MARGIN, 79, TEXT, GREY);
-        for (int i = 0; i < 8; i++) {
-            double v = clamp(load + 0.15 * wobble(time, seed + i * 1.7, 0.8 + i * 0.07));
-            float x = 38 + i * 9;
-            c.rect(x, 78, 6, 12, 0xFF04080D);
-            float h = (float) (12 * v);
-            c.rect(x, 90 - h, 6, h, levelColor(v));
-        }
-
-        String[] name = {"RCMS", "POWER", "DATUM", "AEAS", "REACTOR"};
-        String[] state = {s.rcmsLinked() ? "CONNECTED" : "SEVERED", power(s), "ONLINE", "STANDBY", reactor(s)};
+        String[] name = {"RCMS", "POWER", "DATUM", "AEAS", "REACTOR", "UPTIME"};
+        String[] state = {s.rcmsLinked() ? "CONNECTED" : "SEVERED", power(s), "ONLINE", "STANDBY", reactor(s), uptime(time, pos)};
         boolean blink = ((long) (time * 3) & 1) == 0;
-        int[] colour = {s.rcmsLinked() ? GREEN : (blink ? RED : DIM), DressingScreens.powerColor(s), GREEN, GREY, reactorColor(s)};
-        for (int i = 0; i < name.length; i++) {
-            float y = 21 + i * ROW;
-            c.text(name[i], 120, y, TEXT, GREY);
-            c.textRight(state[i], W - MARGIN, y, TEXT, colour[i]);
-        }
-        c.text("UPTIME", 120, 79, TEXT, GREY);
-        c.textRight(uptime(time, pos), W - MARGIN, 79, TEXT, WHITE);
-
-        c.rect(MARGIN, 94, W - 2 * MARGIN, 1, DIM);
-        for (int i = 0; i < 2; i++) {
-            long n = (long) Math.floor(time / 2.4) - i;
-            c.text(log(s, n, pos), MARGIN, 97 + i * 6.5F, 0.6F, i == 0 ? GREY : DIM);
-        }
-    }
-
-    private static void bar(Canvas c, float x, float y, float w, float h, double fraction, int color) {
-        c.rect(x, y, w, h, 0xFF04080D);
-        c.rect(x, y, (float) (w * fraction), h, color);
+        int[] colour = {s.rcmsLinked() ? Op.OK : (blink ? Op.AL : Op.DIM), FacilityScreen.op(DressingScreens.powerColor(s)), Op.OK,
+                Op.DIM2, reactorColor(s), Op.TX};
+        float rx = 6 + lw + 6;
+        float rw = w - 6 - rx;
+        Op.blk(c, rx, y, rw, lh, "LINKS", 14);
+        float lr = (lh - 32) / 6;
+        for (int i = 0; i < 6; i++) Op.rowL(c, rx + 8, y + 30 + lr * (i + 0.75F), rw - 16, name[i], state[i], colour[i], 17);
     }
 
     private static String power(Snapshot s) {
@@ -143,8 +129,8 @@ public final class RackScreen {
     }
 
     private static int reactorColor(Snapshot s) {
-        if (s.meltdown() != Meltdown.NONE.ordinal()) return RED;
-        return s.mode() == Mode.OFFLINE.ordinal() ? GREY : GREEN;
+        if (s.meltdown() != Meltdown.NONE.ordinal()) return Op.AL;
+        return s.mode() == Mode.OFFLINE.ordinal() ? Op.DIM2 : Op.OK;
     }
 
     static String uptime(float time, long pos) {

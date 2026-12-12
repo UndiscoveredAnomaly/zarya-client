@@ -22,9 +22,6 @@ import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
 
 public final class MainframeScreens {
-    private static final float MARGIN = 12;
-    private static final float TEXT = 1.1F;
-    private static final float SMALL = 0.95F;
 
     private MainframeScreens() {
     }
@@ -51,11 +48,13 @@ public final class MainframeScreens {
             QpuStatusScreen.draw(c, w, h, s);
             return;
         }
-        c.layer(0);
-        c.rect(0, 0, w, h, BG);
-        c.layer(1);
-        if (variant.content() == MiniMonitorContent.MAINFRAME_SAFETY) safety(c, w, h, s, time, elapsed);
-        else status(c, w, h, s, time, elapsed, pos);
+        Canvas hc = Op.hi(c, Op.MINI_SCALE);
+        float hw = w * Op.MINI_SCALE;
+        float hh = h * Op.MINI_SCALE;
+        hc.layer(0);
+        hc.rect(0, 0, hw, hh, Op.BG);
+        if (variant.content() == MiniMonitorContent.MAINFRAME_SAFETY) safety(hc, hw, hh, s, time, elapsed);
+        else status(hc, hw, hh, s, time, elapsed, pos);
     }
 
     private static double clamp(double v) {
@@ -63,40 +62,34 @@ public final class MainframeScreens {
     }
 
     private static int levelColor(double v) {
-        return v < 0.7 ? GREEN : v < 0.9 ? AMBER : RED;
+        return v < 0.7 ? Op.OK : v < 0.9 ? Op.WARN : Op.AL;
     }
 
-    private static void title(Canvas c, int w, String title, String state, int stateColor) {
-        c.text(title, MARGIN, 8, 1.8F, CYAN);
-        c.textRight(state, w - MARGIN, 10, 1.3F, stateColor);
-        c.rect(MARGIN, 28, w - 2 * MARGIN, 1.5F, DIM);
-    }
-
-    private static void footer(Canvas c, int w, int h, String text) {
-        c.rect(0, h - 20, w, 20, FOOTER);
-        c.text(text, MARGIN, h - 14, SMALL, FOOTER_TEXT);
-    }
-
-    private static void status(Canvas c, int w, int h, Snapshot s, float time, double elapsed, long pos) {
+    private static void status(Canvas c, float w, float h, Snapshot s, float time, double elapsed, long pos) {
         boolean down = MainframeLive.link("datum", s, elapsed) == MainframeLive.Link.DOWN;
-        title(c, w, "MAINFRAME STATUS", down ? "FAILING" : "ONLINE", down ? RED : GREEN);
-
+        float y = Op.chrome(c, w, h, "MAINFRAME STATUS", s.alertCode(), down ? "FAILING" : "ONLINE", down ? Op.AL : Op.OK,
+                RackScreen.log(s, (long) Math.floor(time / 2.4), pos), true);
+        float y1 = Op.bottom(h, true);
+        float lh = 118;
+        float ah = y1 - y - lh - 12;
         double[] load = new double[8];
         double mean = 0;
         for (int i = 0; i < 8; i++) {
             load[i] = MainframeLive.load(i, s, elapsed, time);
             mean += load[i] / 8;
         }
-        c.text("PROCESSOR ARRAY", MARGIN, 36, SMALL, GREY);
-        float top = 54;
-        float bottom = 138;
+        float aw = w * 0.58F;
+        Op.blk(c, 14, y, aw, ah, "PROCESSOR ARRAY");
+        float cw = (aw - 28 - 3 * 10) / 4;
+        float chh = (ah - 40 - 10) / 2;
         for (int i = 0; i < 8; i++) {
-            float x = MARGIN + i * 24;
-            c.rect(x, top, 16, bottom - top, 0xFF04080D);
-            float fill = (float) ((bottom - top) * Math.min(1, load[i]));
-            c.rect(x, bottom - fill, 16, fill, levelColor(load[i]));
-            c.textCentered("P" + (i + 1), x + 8, bottom + 4, SMALL, GREY);
-            c.textCentered(String.format(Locale.ROOT, "%d", Math.round(load[i] * 100)), x + 8, bottom + 15, SMALL, WHITE);
+            float x = 28 + (i % 4) * (cw + 10);
+            float yy = y + 34 + (i / 4) * (chh + 10);
+            Op.box(c, x, yy, cw, chh, Op.PAN2, Op.DIM, 1.5F);
+            Op.t(c, "P" + (i + 1), x + 12, yy + 24, 16, Op.DIM2);
+            String v = Math.round(load[i] * 100) + "%";
+            Op.tr(c, v, x + cw - 12, yy + chh / 2 + 14, Op.fit(c, v, Math.min(48, chh * 0.4F), cw - 24), Op.FV);
+            Op.lbar(c, x + 12, yy + chh - 30, cw - 24, 14, Math.min(1, load[i]), levelColor(load[i]), -1, 16);
         }
 
         double seed = RackFire.unit(pos, 40) * 100;
@@ -107,73 +100,94 @@ public final class MainframeScreens {
                 clamp(0.25 + 0.5 * mean + 0.1 * RackScreen.wobble(time, seed + 9, 1.1))};
         if (down) java.util.Arrays.fill(value, 0.02);
         String[] label = {"MEMORY", "STORAGE", "I/O", "NETWORK"};
-        float x0 = 222;
-        float bw = w - MARGIN - x0;
-        for (int i = 0; i < value.length; i++) {
-            float y = 36 + i * 31;
-            c.text(label[i], x0, y, SMALL, GREY);
-            c.textRight(String.format(Locale.ROOT, "%d%%", Math.round(value[i] * 100)), x0 + bw, y, SMALL, WHITE);
-            c.rect(x0, y + 11, bw, 8, 0xFF04080D);
-            c.rect(x0, y + 11, (float) (bw * value[i]), 8, levelColor(value[i]));
+        float rx = 14 + aw + 14;
+        float rw = w - 14 - rx;
+        Op.blk(c, rx, y, rw, ah, "RESOURCES");
+        float rh = (ah - 40) / 4;
+        for (int i = 0; i < 4; i++) {
+            float yy = y + 34 + i * rh;
+            Op.t(c, label[i], rx + 14, yy + 22, 14, Op.DIM2);
+            Op.tr(c, Math.round(value[i] * 100) + "%", rx + rw - 14, yy + rh * 0.55F, Math.min(46, rh * 0.5F), Op.FV);
+            Op.lbar(c, rx + 14, yy + rh - 34, rw - 28, 16, value[i], levelColor(value[i]), -1, 30);
         }
 
-        c.rect(MARGIN, 162, w - 2 * MARGIN, 1.5F, DIM);
-        String[] name = {"RCMS", "POWER", "DATUM", "AEAS"};
-        String[] state = {s.rcmsLinked() ? "CONNECTED" : "SEVERED", s.powerSource(),
-                linkWord(MainframeLive.link("datum", s, elapsed)), linkWord(MainframeLive.link("aeas", s, elapsed))};
-        int[] colour = {s.rcmsLinked() ? GREEN : RED, DressingScreens.powerColor(s),
-                linkColor(MainframeLive.link("datum", s, elapsed)), linkColor(MainframeLive.link("aeas", s, elapsed))};
-        for (int i = 0; i < name.length; i++) {
-            float x = i % 2 == 0 ? MARGIN : 196;
-            float y = 170 + i / 2 * 14;
-            c.text(name[i], x, y, TEXT, GREY);
-            c.textRight(state[i], x + 160, y, TEXT, colour[i]);
+        float ly = y + ah + 12;
+        String[] name = {"RCMS", "DATUM", "POWER", "AEAS", "UPTIME"};
+        MainframeLive.Link datum = MainframeLive.link("datum", s, elapsed);
+        MainframeLive.Link aeas = MainframeLive.link("aeas", s, elapsed);
+        String[] state = {s.rcmsLinked() ? "CONNECTED" : "SEVERED", linkWord(datum), s.powerSource(), linkWord(aeas),
+                RackScreen.uptime(time, pos)};
+        int[] colour = {s.rcmsLinked() ? Op.OK : Op.AL, linkColor(datum), FacilityScreen.op(DressingScreens.powerColor(s)),
+                linkColor(aeas), Op.TX};
+        float tw = (w - 28 - 4 * 10) / 5;
+        for (int i = 0; i < 5; i++) {
+            float x = 14 + i * (tw + 10);
+            Op.box(c, x, ly, tw, lh, Op.PAN, Op.DIM, 1.5F);
+            Op.t(c, name[i], x + 12, ly + 24, 14, Op.DIM2);
+            boolean lamp = colour[i] != Op.TX;
+            if (lamp) Op.sq(c, x + 22, ly + lh - 34, 8, colour[i] == Op.DIM2 ? Op.DIM : colour[i]);
+            float vx = x + (lamp ? 42 : 12);
+            Op.t(c, state[i], vx, ly + lh - 26, Op.fit(c, state[i], 26, x + tw - 10 - vx), colour[i]);
         }
-        c.text("UPTIME", MARGIN, 198, TEXT, GREY);
-        c.textRight(RackScreen.uptime(time, pos), MARGIN + 160, 198, TEXT, WHITE);
-        footer(c, w, h, RackScreen.log(s, (long) Math.floor(time / 2.4), pos));
     }
 
-    private static void safety(Canvas c, int w, int h, Snapshot s, float time, double elapsed) {
+    private static void safety(Canvas c, float w, float h, Snapshot s, float time, double elapsed) {
         boolean cut = !s.rcmsLinked();
         int holding = MainframeLive.healthy(s, elapsed);
         boolean blink = ((long) (time * 3) & 1) == 0;
         String state = cut ? "DISENGAGED" : holding == 0 ? "OFFLINE" : "ENGAGED " + holding + "/" + MainframeLive.INTERLOCKS;
-        int stateColor = cut ? (blink ? RED : DIM) : holding == MainframeLive.INTERLOCKS ? GREEN : holding > 4 ? AMBER : RED;
-        title(c, w, "SAFETY AND NETWORK", state, stateColor);
-
-        c.text("SAFETY INTERLOCKS", MARGIN, 36, SMALL, GREY);
+        int stateColor = cut ? (blink ? Op.AL : Op.DIM) : holding == MainframeLive.INTERLOCKS ? Op.OK : holding > 4 ? Op.WARN : Op.AL;
+        String foot = cut ? "RCMS LINK LOST. SAFETY SYSTEMS DISENGAGED." : holding == MainframeLive.INTERLOCKS
+                ? "ALL SAFETY INTERLOCKS HOLDING." : "SAFETY INTERLOCK FAULT.";
+        float y = Op.chrome(c, w, h, "SAFETY AND NETWORK", s.alertCode(), state, stateColor, foot, true);
+        float y1 = Op.bottom(h, true);
+        float nh = 210;
+        float ih = y1 - y - nh - 12;
+        Op.blk(c, 14, y, w - 28, ih, "SAFETY INTERLOCKS");
+        float tw = (w - 28 - 28 - 3 * 12) / 4;
+        float th = (ih - 40 - 12) / 2;
         for (int i = 0; i < MainframeLive.INTERLOCKS; i++) {
-            float y = 50 + i * 20;
+            float x = 28 + (i % 4) * (tw + 12);
+            float yy = y + 34 + (i / 4) * (th + 12);
             boolean ok = MainframeLive.lamp("mf_si_" + (i + 1) + "_ok", s, elapsed, time);
             boolean fault = MainframeLive.lamp("mf_si_" + (i + 1) + "_fault", s, elapsed, time);
-            int colour = ok ? GREEN : fault ? RED : DIM;
-            c.rect(MARGIN, y + 1, 8, 8, colour);
-            c.text(MainframeLive.INTERLOCK_NAMES[i], MARGIN + 14, y, TEXT, ok || fault ? WHITE : GREY);
-            c.textRight(ok ? "HOLDING" : fault ? "FAULT" : "---", 206, y, TEXT, colour);
+            int colour = ok ? Op.OK : fault ? Op.AL : Op.DIM;
+            Op.box(c, x, yy, tw, th, Op.PAN2, Op.DIM, 1.5F);
+            c.rect(x, yy, 10, th, colour);
+            String n = MainframeLive.INTERLOCK_NAMES[i];
+            Op.t(c, n, x + 24, yy + 28, Op.fit(c, n, 16, tw - 34), ok || fault ? Op.TX : Op.DIM2);
+            String v = ok ? "HOLDING" : fault ? "FAULT" : "---";
+            Op.t(c, v, x + 24, yy + th - 22, Op.fit(c, v, 26, tw - 34), colour == Op.DIM ? Op.DIM2 : colour);
         }
-
-        float x0 = 222;
-        float bw = w - MARGIN - x0;
-        c.text("FACILITY NETWORK", x0, 36, SMALL, GREY);
+        float ny = y + ih + 12;
+        Op.blk(c, 14, ny, w - 28, nh, "FACILITY NETWORK");
         String[] id = {"datum", "aeas", "node"};
-        String[] label = {"DATUM LINK", "AEAS LINK", "TELECOM NODE"};
-        for (int i = 0; i < id.length; i++) {
-            float y = 50 + i * 38;
-            MainframeLive.Link link = MainframeLive.link(id[i], s, elapsed);
-            c.text(label[i], x0, y, TEXT, WHITE);
-            c.textRight(linkWord(link), x0 + bw, y, SMALL, linkColor(link));
-            float seg = bw / 12;
-            for (int k = 0; k < 12; k++) {
-                boolean on = MainframeLive.lamp("mf_net_" + id[i] + "_" + k, s, elapsed, time);
-                c.rect(x0 + k * seg, y + 13, seg - 1.5F, 9, on ? linkColor(link) : 0xFF04080D);
+        String[] label = {"DATUM LINK", "AEAS LINK", "TELECOM NODE", "RCMS LINK"};
+        float nw = (w - 28 - 28 - 3 * 12) / 4;
+        for (int i = 0; i < 4; i++) {
+            float x = 28 + i * (nw + 12);
+            String word;
+            int col;
+            if (i < 3) {
+                MainframeLive.Link link = MainframeLive.link(id[i], s, elapsed);
+                word = linkWord(link);
+                col = linkColor(link);
+            } else {
+                word = cut ? "SEVERED" : "CONNECTED";
+                col = cut ? Op.AL : Op.OK;
+            }
+            Op.box(c, x, ny + 34, nw, nh - 46, Op.PAN2, Op.DIM, 1.5F);
+            Op.t(c, label[i], x + 14, ny + 58, Op.fit(c, label[i], 15, nw - 28), Op.DIM2);
+            Op.t(c, word, x + 14, ny + 96, Op.fit(c, word, 30, nw - 28), col);
+            if (i < 3) {
+                float seg = (nw - 28) / 12;
+                for (int k = 0; k < 12; k++) {
+                    boolean on = MainframeLive.lamp("mf_net_" + id[i] + "_" + k, s, elapsed, time);
+                    if (on) c.rect(x + 14 + k * seg, ny + nh - 44, seg - 2.5F, 12, col);
+                    else Op.box(c, x + 14 + k * seg, ny + nh - 44, seg - 2.5F, 12, Op.PAN2, Op.DIM, 1);
+                }
             }
         }
-        c.rect(x0, 166, bw, 1.5F, DIM);
-        c.text("RCMS LINK", x0, 174, TEXT, GREY);
-        c.textRight(cut ? "SEVERED" : "CONNECTED", x0 + bw, 174, TEXT, cut ? RED : GREEN);
-        footer(c, w, h, cut ? "RCMS LINK LOST. SAFETY SYSTEMS DISENGAGED." : holding == MainframeLive.INTERLOCKS
-                ? "ALL SAFETY INTERLOCKS HOLDING." : "SAFETY INTERLOCK FAULT. SEE THE RCMS PANEL.");
     }
 
     private static String linkWord(MainframeLive.Link link) {
@@ -190,10 +204,10 @@ public final class MainframeScreens {
 
     private static int linkColor(MainframeLive.Link link) {
         return switch (link) {
-            case UP, COMPLETE -> GREEN;
-            case DEGRADED, BOOTING, UPLOADING -> AMBER;
-            case DOWN -> RED;
-            case STANDBY -> GREY;
+            case UP, COMPLETE -> Op.OK;
+            case DEGRADED, BOOTING, UPLOADING -> Op.WARN;
+            case DOWN -> Op.AL;
+            case STANDBY -> Op.DIM2;
         };
     }
 }

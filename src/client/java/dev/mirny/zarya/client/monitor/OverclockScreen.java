@@ -21,10 +21,6 @@ public final class OverclockScreen {
     public static final int W = 128;
     public static final int H = 80;
 
-    private static final float MARGIN = 6;
-    private static final float TEXT = 0.62F;
-    private static final float ROW = 8.5F;
-
     private OverclockScreen() {
     }
 
@@ -51,51 +47,54 @@ public final class OverclockScreen {
     }
 
     private static int settingColor(double overclock) {
-        return overclock <= 0 ? GREY : overclock < 50 ? GREEN : overclock < 100 ? AMBER : RED;
+        return overclock <= 0 ? Op.DIM2 : overclock < 50 ? Op.OK : overclock < 100 ? Op.WARN : Op.AL;
     }
 
-    public static void draw(Canvas c, Snapshot s, float time) {
-        c.layer(0);
+    static final float SCALE = 4F;
+
+    public static void draw(Canvas raw, Snapshot s, float time) {
+        raw.layer(0);
         if (!s.powerOn() || s.outcome() == Outcome.KABOOM.ordinal()) {
-            c.rect(0, 0, W, H, OFF);
+            raw.rect(0, 0, W, H, OFF);
             return;
         }
-        c.rect(0, 0, W, H, BG);
-
-        c.text("OVERCLOCK", MARGIN, 5, 0.9F, CYAN);
+        Canvas c = Op.hi(raw, SCALE);
+        float w = W * SCALE;
+        float h = H * SCALE;
+        c.rect(0, 0, w, h, Op.BG);
         boolean locked = OverclockLive.locked(s);
-        int chip = locked ? AMBER : GREEN;
-        c.rect(W - MARGIN - 38, 3, 38, 10, DIM);
-        c.rect(W - MARGIN - 38, 3, 38, 1, chip);
-        c.textCentered(state(s), W - MARGIN - 19, 5.5F, TEXT, chip);
-        c.rect(MARGIN, 15, W - 2 * MARGIN, 1, DIM);
-
+        Op.bar(c, w, 40, "OVERCLOCK", 24, state(s), locked ? Op.WARN : Op.OK);
         double oc = s.overclock();
         int notch = Math.round((float) oc / 25);
-        c.textCentered(String.format(Locale.ROOT, "%.0f%%", oc), 30, 21, 2.2F, settingColor(oc));
+        int sc = settingColor(oc);
+        float y = 48;
+        float bh = 196;
+        float lw = 196;
+        Op.blk(c, 8, y, lw, bh, "SETTING", 20);
+        String val = String.format(Locale.ROOT, "%.0f %%", oc);
+        Op.tc(c, val, 8 + lw / 2, y + 108, Op.fit(c, val, 60, lw - 20), sc);
+        float nw = (lw - 20) / 5;
         for (int i = 0; i < 5; i++) {
-            float x = 8 + i * 9;
-            c.rect(x, 44, 7, 5, i <= notch && oc > 0 ? settingColor(oc) : 0xFF04080D);
-            c.rect(x, 44, 7, 1, DIM);
+            boolean on = i <= notch && oc > 0;
+            Op.box(c, 18 + i * nw, y + 132, nw - 6, 22, on ? sc : Op.FBG, Op.DIM, 1.5F);
         }
-        c.text("0", 8, 51, 0.5F, GREY);
-        c.textRight("100", 50, 51, 0.5F, GREY);
-
+        Op.t(c, "0", 18, y + 182, 20, Op.DIM2);
+        Op.tr(c, "100", 8 + lw - 10, y + 182, 20, Op.DIM2);
+        float rx = 8 + lw + 8;
+        float rw = w - 8 - rx;
+        Op.blk(c, rx, y, rw, bh, "EFFECT", 20);
         double[] fx = effects(oc);
         String[] label = {"OUTPUT", "FUEL BURN", "PRESSURE", "STRESS"};
         String[] value = {
                 String.format(Locale.ROOT, "x%.1f", fx[0]), String.format(Locale.ROOT, "x%.2f", fx[1]),
                 String.format(Locale.ROOT, "x%.1f", fx[2]), String.format(Locale.ROOT, "+%.0f K", fx[3])};
+        float rh = (bh - 48) / 4;
         for (int i = 0; i < label.length; i++) {
-            float y = 21 + i * ROW;
-            c.text(label[i], 62, y, TEXT, GREY);
-            c.textRight(value[i], W - MARGIN, y, TEXT, oc > 0 ? WHITE : DIM);
+            Op.rowF(c, rx + 10, y + 44 + rh * (i + 0.7F), rw - 20, label[i], value[i], oc > 0 ? (i == 2 ? Op.WARN : Op.FV) : Op.DIM, 28);
         }
-
-        c.rect(MARGIN, 66, W - 2 * MARGIN, 1, DIM);
         String[] lines = bottomLines(s);
         boolean blink = OverclockLive.engaging(s) && ((long) (time * 3) & 1) == 0;
-        c.textCentered(lines[0], W / 2F, 68, 0.55F, blink ? WHITE : locked ? AMBER : GREEN);
-        if (!lines[1].isEmpty()) c.textCentered(lines[1], W / 2F, 74, 0.55F, GREY);
+        Op.tc(c, lines[0], w / 2, h - 44, Op.fit(c, lines[0], 24, w - 20), blink ? Op.WHITE : locked ? Op.WARN : Op.OK);
+        if (!lines[1].isEmpty()) Op.tc(c, lines[1], w / 2, h - 14, Op.fit(c, lines[1], 20, w - 20), Op.DIM2);
     }
 }

@@ -46,7 +46,7 @@ public final class DressingScreens {
         switch (variant.content()) {
             case FACILITY -> FacilityScreen.draw(c, size, w, h, s, time, bsodAge);
             case EVACUATION -> AlertStrip.withStrip(c, size, w, h, s.alertCode(), (shifted, hh) -> EvacuationScreen.draw(shifted, size, w, hh, s));
-            case NOTICE -> AlertStrip.withStrip(c, size, w, h, s.alertCode(), (shifted, hh) -> NoticeScreen.draw(shifted, size, w, hh, s, time));
+            case NOTICE -> NoticeScreen.draw(c, size, w, h, s, time);
             case EXTERNAL -> ExternalScreen.draw(c, size, w, h, s, time);
             case NO_SIGNAL -> NoSignalScreen.draw(c, w, h, time);
             case CHAMBER -> ChamberScreen.draw(c, size, w, h, s, time);

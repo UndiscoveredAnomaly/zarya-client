@@ -1,6 +1,7 @@
 package dev.mirny.zarya.client.monitor;
 
 import dev.mirny.zarya.block.MonitorKind;
+import dev.mirny.zarya.common.CellType;
 import dev.mirny.zarya.common.FanState;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.ReactorConstants;
@@ -33,23 +34,6 @@ public final class MonitorScreens {
     static final int GREY_METAL_OFF = 0xFF5E6870;
     static final int LED_ON = 0xFFA6FF4D;
     static final int LED_OFF = 0xFF1E2A12;
-
-    private static final int MARGIN = 16;
-    private static final int FOOTER_HEIGHT = 22;
-    private static final int TOP = 58;
-
-    private static final float[] ROUND = {0.72F, 0.86F, 0.97F, 1F, 0.92F, 0.80F, 0.66F};
-
-    private static final double[][] CBL_PROFILE = {
-            {0.030, 0.50}, {0.060, 0.50}, {0.060, 0.46}, {0.380, 0.46}, {0.380, 0.62}, {0.405, 0.62},
-            {0.405, 0.50}, {0.700, 0.50}, {0.700, 0.66}, {0.725, 0.66}, {0.725, 0.52}, {0.765, 0.52},
-            {0.765, 0.66}, {0.790, 0.66}, {0.790, 0.54}, {0.870, 0.58}, {0.910, 0.70}, {0.950, 0.86}, {0.985, 0.97},
-            {1.000, 1.00}};
-
-    private static final double[][] PUMP_PROFILE = {
-            {0.000, 0.00}, {0.006, 0.20}, {0.016, 0.34}, {0.034, 0.44}, {0.060, 0.49}, {0.120, 0.50},
-            {0.300, 0.52}, {0.520, 0.56}, {0.700, 0.60}, {0.800, 0.65}, {0.880, 0.76}, {0.940, 0.90}, {0.980, 0.98},
-            {1.000, 1.00}};
 
     private MonitorScreens() {
     }
@@ -116,209 +100,323 @@ public final class MonitorScreens {
             MonitorEmergency.draw(c, s, time, countdown);
             return;
         }
-        c.layer(0);
-        c.rect(0, 0, W, H, BG);
+        Canvas hc = Op.hi(c, Op.MONITOR_SCALE);
+        float w = W * Op.MONITOR_SCALE;
+        float h = H * Op.MONITOR_SCALE;
+        hc.layer(0);
+        hc.rect(0, 0, w, h, Op.BG);
         switch (kind) {
-            case CENTRAL -> central(c, s, time);
-            case CBL_1_4 -> cbls(c, s, 0);
-            case CBL_5_8 -> cbls(c, s, 4);
-            case COOLING -> cooling(c, s, time);
-            case AUXILIARY -> auxiliary(c, s);
+            case CENTRAL -> central(hc, w, h, s, time);
+            case CBL_1_4 -> cbls(hc, w, h, s, time, 0);
+            case CBL_5_8 -> cbls(hc, w, h, s, time, 4);
+            case COOLING -> cooling(hc, w, h, s, time);
+            case AUXILIARY -> auxiliary(hc, w, h, s, time);
         }
-        footer(c, s);
+        nav(hc, w, h, kind.ordinal());
     }
 
-    private static void central(Canvas c, Snapshot s, float time) {
-        title(c, "MAIN REACTOR MONITORING");
-        Phase phase = Phase.values()[s.phase()];
+    private static final String[] PAGES = {"REACTOR", "CBL 1-4", "CBL 5-8", "COOLING", "AUXILIARY"};
+
+    private static void header(Canvas c, float w, String title, Snapshot s, float time) {
+        c.rect(0, 0, w, 46, Op.HDR);
+        Op.hline(c, 0, w, 46, 1.5F, Op.LINE);
+        Op.t(c, title, 20, 32, Op.fit(c, title, 24, 310), Op.TX);
+        Op.codeChip(c, 340, 6, 560, 34, s.alertCode(), true, 20);
+        Op.tr(c, ScreenLogic.clock(time), w - 20, 31, 18, Op.DIM2);
+    }
+
+    private static void nav(Canvas c, float w, float h, int active) {
+        c.rect(0, h - 52, w, 52, Op.HDR);
+        Op.hline(c, 0, w, h - 52, 1.5F, Op.LINE);
+        float bw = (w - 28 - 4 * 10) / 5;
+        for (int i = 0; i < PAGES.length; i++) {
+            float x = 14 + i * (bw + 10);
+            boolean on = i == active;
+            Op.box(c, x, h - 44, bw, 36, on ? Op.BTN_ON : Op.BTN, on ? Op.LINE : Op.DIM, 1.5F);
+            Op.tc(c, PAGES[i], x + bw / 2, h - 20, 16, Op.TX);
+        }
+    }
+
+    static boolean live(Snapshot s) {
         Mode mode = Mode.values()[s.mode()];
+        return mode == Mode.RUNNING || mode == Mode.STARTUP;
+    }
 
-        String[] labels = {"CORE TEMPERATURE -", "CHAMBER PRESSURE -", "MRSA STRESS -", "MRSA INTEGRITY -", "FUEL -",
-                "NET OUTPUT -", "OVERCLOCK -", "CBL POWER -", "REACTOR STATE -"};
-        String[] values = {
-                Snapshot.kelvin(s.temp()), fmt("%,.0f KPA", s.pressure()), s.stressErr() ? "ERR" : fmt("%.0f %%", s.stress()),
-                s.auxiliaryShielding() ? AUXILIARY : fmt("%.0f %%", s.integrity()), fmt("%.0f %%", s.fuel()), fmt("%.0f MW", s.powerMw()),
-                fmt("%.0f %%", s.overclock()), fmt("%.0f %%", ReactorConstants.laserPercent(s.cblPower())), phase.display};
-        int[] colors = {tempColor(s.temp()), pressureColor(s.pressure()), stressColor(s.stress()),
-                s.auxiliaryShielding() ? YELLOW : integrityColor(s.integrity()), s.fuel() < 20 ? AMBER : WHITE, CYAN, WHITE, WHITE,
-                phaseColor(phase)};
-
-        c.layer(1);
-        for (int i = 0; i < labels.length; i++) {
-            float y = TOP + 4 + i * 31;
-            c.text(labels[i], MARGIN, y, 1.35F, WHITE);
-            c.textRight(values[i], 250, y, 1.35F, colors[i]);
-        }
-
-        float cx = 356;
-        float cy = TOP + 50;
-        double heat = Math.min(1, s.temp() / 12000);
-        float pulse = (float) (0.5 + 0.5 * Math.sin(time * (2 + 6 * heat)));
-        c.layer(1);
-        c.disc(cx, cy, 46, 0xFF2A3D4E);
-        c.disc(cx, cy, 43, BG);
-        c.disc(cx, cy, 40, 0xFF1B2B39);
-        c.disc(cx, cy, 38, BG);
-        c.layer(2);
-        float coreR = 17 + (float) (12 * heat) + 2.5F * pulse * (float) heat;
-        c.disc(cx, cy, coreR + 4, dim(tempColor(s.temp()), 0.25F));
-        c.layer(3);
-        c.disc(cx, cy, coreR, mode == Mode.OFFLINE ? 0xFF2A3743 : tempColor(s.temp()));
-        c.text("CORONA", 270, TOP + 6, 1F, WHITE);
-        c.rect(270, TOP + 17, 70, 1.2F, AMBER);
-        c.text("CORE", 408, TOP + 48, 1F, WHITE);
-        c.rect(402, TOP + 59, 40, 1.2F, AMBER);
-
-        float bx = 266;
-        float bw = 180;
-        bar(c, bx, 178, bw, "TEMPERATURE", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()),
-                3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0);
-        bar(c, bx, 236, bw, "PRESSURE", fmt("%,.0f KPA", s.pressure()), s.pressure() / 16000,
-                pressureColor(s.pressure()), ReactorConstants.STALL_PRESSURE / 16000, 10000 / 16000.0);
-        if (s.auxiliaryShielding()) {
-            auxiliaryBar(c, bx, 294, bw, "MRSA INTEGRITY");
-        } else {
-            bar(c, bx, 294, bw, "MRSA INTEGRITY", fmt("%.0f %%", s.integrity()), s.integrity() / 100,
-                    integrityColor(s.integrity()), 0.2, 0.6);
-        }
-
-        float dx = 530;
-        float dy = TOP + 160;
-        c.layer(1);
-        c.text("REACTOR DIAGRAM", 468, TOP + 2, 1F, WHITE);
-        c.layer(1);
-        c.disc(dx, dy, 32, 0xFF3B4650);
-        c.disc(dx, dy, 29, 0xFF121B24);
-        c.disc(dx, dy, 24, dim(tempColor(s.temp()), 0.55F));
-        c.disc(dx, dy, 19, 0xFF0D151D);
-        c.disc(dx, dy, 7, mode == Mode.OFFLINE ? 0xFF2A3743 : tempColor(s.temp()));
+    static ReactorFan.Laser[] lasers(Snapshot s, int first, int count) {
+        boolean live = live(s);
+        ReactorFan.Laser[] out = new ReactorFan.Laser[8];
         for (int i = 0; i < 8; i++) {
-            float angle = i * 45;
-            Axis a = new Axis(dx, dy, angle, 30);
-            cblSilhouette(c, a, 30, 6.5F, s.tripped(i) ? RED : GREY_METAL);
-            c.textCentered(String.valueOf(i + 1), a.x(0, 41), a.y(0, 41) - 4, 1F, WHITE);
+            boolean shown = i >= first && i < first + count;
+            out[i] = new ReactorFan.Laser(live && !s.tripped(i), s.tripped(i), shown);
         }
+        return out;
     }
 
-    private static void cbls(Canvas c, Snapshot s, int first) {
-        title(c, "COMBUSTION LASER MONITORING");
-        Mode mode = Mode.values()[s.mode()];
-        boolean live = mode == Mode.RUNNING || mode == Mode.STARTUP;
+    static int tempState(double t) {
+        return Double.isNaN(t) ? 2 : t >= 9500 ? 2 : t >= 8000 ? 1 : 0;
+    }
 
+    static int pressureState(double p) {
+        int col = pressureColor(p);
+        return Double.isNaN(p) ? 2 : col == RED ? 2 : col == AMBER ? 1 : 0;
+    }
+
+    static int stressState(double v) {
+        return Double.isNaN(v) ? 2 : v >= 75 ? 2 : v > 50 ? 1 : 0;
+    }
+
+    static int phaseOp(Phase p) {
+        int col = phaseColor(p);
+        return col == GREEN ? Op.OK : col == AMBER ? Op.WARN : col == RED ? Op.AL : Op.TX;
+    }
+
+    static String num(double v) {
+        return Double.isNaN(v) ? "ERR" : Op.n0(v);
+    }
+
+    private static void central(Canvas c, float w, float h, Snapshot s, float time) {
+        header(c, w, "MAIN REACTOR", s, time);
+        Phase phase = Phase.values()[s.phase()];
+        float cx = 595;
+        float cy = 372;
+        float u = 170;
+        Op.dashed(c, 250, cx - 0.2F * u - 10, cy, 2, Op.LINE);
+        Op.dashed(c, cx + 0.2F * u + 10, 930, cy, 2, Op.LINE);
+        ReactorFan.draw(c, cx, cy, u, lasers(s, 0, 8), live(s), true);
+
+        Op.field(c, 40, cy - 15, 210, "CORE TEMPERATURE  TI-101", num(s.temp()), "K", tempState(s.temp()));
+        Op.t(c, "REACTOR STATE", 40, cy + 50, 12, Op.DIM2);
+        Op.tr(c, phase.display, 250, cy + 52, Op.fit(c, phase.display, 20, 110), phaseOp(phase));
+        Op.hline(c, 40, 250, cy + 60, 1, Op.DIM);
+        double rate = TempRate.rate(s.temp(), time);
+        Op.t(c, "DELTA", 40, cy + 88, 12, Op.DIM2);
+        Op.tr(c, String.format(Locale.ROOT, "%+.1f K/S", rate), 250, cy + 90, 20,
+                rate >= 1 ? Op.WARN : rate <= -1 ? Op.OK : Op.FV);
+        Op.field(c, 930, cy - 15, 278, "CHAMBER PRESSURE  PI-102", num(s.pressure()), "KPA", pressureState(s.pressure()));
+
+        Op.blk24(c, 40, 92, 220, 94, "FUEL");
+        Op.field(c, 56, 136, 188, "FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0);
+        Op.blk24(c, 968, 92, 240, 94, "POWER OUTPUT");
+        Op.field(c, 984, 136, 208, "NET OUTPUT  JI-202", num(s.powerMw()), "MW", 0);
+
+        Op.blk24(c, 40, 520, 220, 150, "MRSA ARRAY");
+        Op.field(c, 56, 572, 188, "STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), "%",
+                s.stressErr() ? 2 : stressState(s.stress()));
+        if (s.auxiliaryShielding()) {
+            Op.field(c, 56, 628, 188, "INTEGRITY  ZI-104", AUXILIARY, "", 0, Op.AUX_YELLOW);
+        } else {
+            int ic = integrityColor(s.integrity());
+            Op.field(c, 56, 628, 188, "INTEGRITY  ZI-104", Op.pct(s.integrity()), "%", ic == RED ? 2 : ic == AMBER ? 1 : 0);
+        }
+        Op.blk24(c, 968, 576, 240, 94, "OVERCLOCK");
+        Op.field(c, 984, 620, 208, "SETTING  SC-203", Op.pct(s.overclock()), "%", 0);
+    }
+
+    static String cblState(Snapshot s, int i) {
+        Mode mode = Mode.values()[s.mode()];
+        if (s.tripped(i)) return "TRIPPED";
+        if (mode == Mode.OFFLINE) return "OFFLINE";
+        if (mode == Mode.STALLING) return "SHUTDOWN";
+        if (s.cbl()[i] >= 80) return "OVERPRESSURE";
+        return mode == Mode.STARTUP ? "CHARGING" : "ACTIVE";
+    }
+
+    private static int cblStateColor(String state) {
+        return switch (state) {
+            case "TRIPPED" -> Op.AL;
+            case "OFFLINE" -> Op.DIM;
+            case "SHUTDOWN", "OVERPRESSURE" -> Op.WARN;
+            default -> Op.OK;
+        };
+    }
+
+    private static void cbls(Canvas c, float w, float h, Snapshot s, float time, int first) {
+        header(c, w, "COMBUSTION LASERS " + (first + 1) + "-" + (first + 4), s, time);
+        ReactorFan.draw(c, 624, 206, 98, lasers(s, first, 4), live(s), true);
+        float fw = (w - 28 - 3 * 12) / 4;
+        boolean live = live(s);
+        String[] levels = {"0", "1", "2", "3", "4"};
         for (int k = 0; k < 4; k++) {
             int i = first + k;
-            float x = MARGIN + (k % 2) * 304;
-            float y = TOP + (k / 2) * 146;
-            boolean tripped = s.tripped(i);
-            double pressure = s.cbl()[i];
+            float x = 14 + k * (fw + 12);
+            float y = 384;
+            String state = cblState(s, i);
+            int stateCol = cblStateColor(state);
+            Op.fpl(c, x, y, fw, 300, "CBL-" + (i + 1) + "  " + ReactorFan.CODES[i], state, stateCol);
             double level = s.cblLevel()[i];
-
-            heading(c, "CBL " + (i + 1), x, x + 288, y, 2.25F);
-            cblSilhouette(c, new Axis(x + 36, y + 34, 180, 0), 100, 18, tripped ? RED : GREY_METAL);
-
-            String state;
-            int stateColor;
-            if (tripped) {
-                state = "TRIPPED";
-                stateColor = RED;
-            } else if (mode == Mode.OFFLINE) {
-                state = "OFFLINE";
-                stateColor = GREY;
-            } else if (mode == Mode.STALLING) {
-                state = "SHUTDOWN";
-                stateColor = AMBER;
-            } else if (pressure >= 80) {
-                state = "OVERPRESSURE";
-                stateColor = AMBER;
-            } else {
-                state = mode == Mode.STARTUP ? "CHARGING" : "ACTIVE";
-                stateColor = GREEN;
-            }
-            double output = tripped || !live ? 0 : ReactorConstants.laserPercent(level);
-            int pressureColor = tripped || pressure >= 80 ? RED : pressure >= 60 ? AMBER : GREEN;
-
-            float sx = x + 76;
-            float sr = x + 288;
-            row(c, sx, sr, y + 36, "POWER LEVEL -", fmt("%.0f %%", ReactorConstants.laserPercent(level)), WHITE, 1.35F);
-            row(c, sx, sr, y + 58, "NET OUTPUT -", fmt("%.0f %%", output), output > 0 ? CYAN : GREY, 1.35F);
-            row(c, sx, sr, y + 80, "STATE -", state, stateColor, 1.35F);
-            c.layer(2);
-            c.text("CBL PRESSURE", sx, y + 106, 1.3F, WHITE);
-            c.textRight(fmt("%.0f %%", pressure), sr, y + 106, 1.3F, pressureColor);
-            gridBar(c, sx, y + 120, sr - sx, 14, pressure / 100, pressureColor);
-            hex(c, sx + (sr - sx) * 0.8F, y + 127, 6, AMBER);
+            Op.t(c, "POWER LEVEL", x + 12, y + 58, 12, Op.DIM2);
+            Op.segs(c, x + 12, y + 66, fw - 24, levels, dev.mirny.zarya.panel.PanelDefs.level(level, 5), 22);
+            double output = s.tripped(i) || !live ? 0 : ReactorConstants.laserPercent(level);
+            float half = (fw - 36) / 2;
+            Op.field(c, x + 12, y + 118, half, "POWER  XC-" + (120 + i + 1), Op.pct(ReactorConstants.laserPercent(level)), "%", 0);
+            Op.field(c, x + 24 + half, y + 118, half, "OUTPUT  JI-" + (130 + i + 1), Op.pct(output), "%", 0,
+                    output > 0 ? Op.FV : Op.DIM2);
+            double pr = s.cbl()[i];
+            int pc = s.tripped(i) || pr >= 80 ? Op.AL : pr >= 60 ? Op.WARN : Op.OK;
+            Op.t(c, "CBL PRESSURE  PI-" + (110 + i + 1), x + 12, y + 178, 12, Op.DIM2);
+            Op.lbar(c, x + 12, y + 188, fw - 24, 16, pr / 100, pc, 0.8, 30);
+            Op.t(c, Op.pct(pr) + " %", x + 12, y + 232, 22, pc == Op.OK ? Op.FV : pc);
+            Op.tr(c, "HIGH 80 %", x + fw - 12, y + 232, 12, Op.WARN);
+            Op.hline(c, x + 12, x + fw - 12, y + 248, 1, Op.DIM);
+            cellLine(c, s, 2 * i, x + 12, y + 276, (fw - 36) / 2, false);
+            cellLine(c, s, 2 * i + 1, x + fw - 12, y + 276, (fw - 36) / 2, true);
         }
     }
 
-    private static void cooling(Canvas c, Snapshot s, float time) {
-        title(c, "REACTOR THERMALS MONITORING");
-        boolean empty = s.reservoir() <= 0.5;
-        for (int i = 0; i < 3; i++) {
-            float x = MARGIN + i * 120;
-            boolean broken = s.pumpBroken(i);
+    private static void cellLine(Canvas c, Snapshot s, int port, float x, float base, float room, boolean right) {
+        int kind = s.portCell(port);
+        String side = port % 2 == 0 ? "A" : "B";
+        String text = kind < 0 || kind >= CellType.values().length ? "CELL " + side + "  EMPTY"
+                : "CELL " + side + "  " + CellType.values()[kind].display.toUpperCase(Locale.ROOT) + " " + s.portFuel(port) + "%";
+        int col = kind < 0 || kind >= CELL_COLORS.length ? Op.DIM2 : CELL_COLORS[kind];
+        float px = Op.fit(c, text, 13, room);
+        if (right) Op.tr(c, text, x, base, px, col);
+        else Op.t(c, text, x, base, px, col);
+    }
 
+    private static void cooling(Canvas c, float w, float h, Snapshot s, float time) {
+        header(c, w, "REACTOR THERMALS", s, time);
+        boolean empty = s.reservoir() <= 0.5;
+        Op.blk(c, 24, 62, 760, 340, "COOLANT PUMPS");
+        float pw = (760 - 28 - 24) / 3F;
+        String[] flowSet = {"MIN", "25", "50", "75", "MAX"};
+        for (int i = 0; i < 3; i++) {
+            float x = 38 + i * (pw + 12);
+            float y = 98;
+            boolean broken = s.pumpBroken(i);
             boolean on = s.pumpOn(i) && !broken;
             double flow = on && !empty ? s.pumpLevel()[i] : 0;
-
-            heading(c, "PUMP C" + (i + 1), x, x + 112, TOP, 2F);
-            pumpSilhouette(c, new Axis(x + 32, TOP + 36, 180, 0), 200, 30,
-                    empty ? YELLOW : broken ? RED : on ? GREY_METAL : GREY_METAL_OFF);
-
-            c.layer(2);
-            c.textCentered("FLOW", x + 86, TOP + 38, 1F, WHITE);
-            verticalBar(c, x + 72, TOP + 52, 28, 184, flow / 100, empty ? YELLOW : flow < 25 ? AMBER : CYAN);
-            c.layer(2);
-            row(c, x, x + 112, TOP + 250, "FLOW -", fmt("%.0f %%", flow), empty || on ? WHITE : GREY, 1.25F);
-            row(c, x, x + 112, TOP + 272, "STATUS -", empty ? "EMPTY" : broken ? "FAULT" : on ? "ON" : "OFF",
-                    empty ? YELLOW : on ? GREEN : RED, 1.25F);
+            String badge = empty ? "EMPTY" : broken ? "FAULT" : on ? "RUN" : "STOP";
+            int bc = empty ? Op.WARN : broken ? Op.AL : on ? Op.OK : Op.DIM;
+            Op.fpl(c, x, y, pw, 292, "PUMP C" + (i + 1), badge, bc);
+            Op.t(c, "FLOW SETTING", x + 12, y + 54, 12, Op.DIM2);
+            Op.segs(c, x + 12, y + 62, pw - 24, flowSet, dev.mirny.zarya.panel.PanelDefs.level(s.pumpLevel()[i], 5), 24);
+            Op.bf(c, x + 12, y + 100, pw - 24, 112, "FLOW  FI-30" + (i + 1), Op.pct(flow), "%", 0, on || empty ? 0 : Op.DIM2, 0);
+            Op.lbar(c, x + 12, y + 226, pw - 24, 18, flow / 100, Op.WATER, -1, 22);
+            Op.t(c, "0", x + 12, y + 266, 11, Op.DIM2);
+            Op.tr(c, "100 %", x + pw - 12, y + 266, 11, Op.DIM2);
         }
-
-        float fx = 388;
-        heading(c, "EXHAUST FANS", fx, W - MARGIN, TOP, 1.75F);
+        Op.blk(c, 798, 62, 426, 340, "EXHAUST FANS");
+        float fw = (426 - 28 - 12) / 2F;
         for (int i = 0; i < 6; i++) {
-            float x = fx + (i % 2) * 110;
-            float y = TOP + 36 + (i / 2) * 56;
+            float x = 812 + (i % 2) * (fw + 12);
+            float y = 98 + (i / 2) * 98;
             FanState state = s.fan(i);
-            fan(c, x + 15, y + 17, 15, state != FanState.OFF, time, i);
-            c.layer(2);
-            c.text("FAN " + (i + 1), x + 38, y + 1, 1.4F, WHITE);
-            c.rect(x + 38, y + 14, 68, 1.2F, GREY);
-            c.text(state.display, x + 38, y + 20, 1F,
-                    state == FanState.ON ? GREEN : state == FanState.OFF ? RED : AMBER);
+            int col = state == FanState.ON ? Op.OK : state == FanState.OFF ? Op.DIM : Op.WARN;
+            Op.box(c, x, y, fw, 86, Op.PAN2, Op.DIM, 1.5F);
+            Op.sq(c, x + 22, y + 43, 10, col);
+            Op.t(c, "FAN " + (i + 1), x + 44, y + 38, 20, Op.TX);
+            Op.t(c, state.display, x + 44, y + 66, Op.fit(c, state.display, 19, fw - 56), col == Op.DIM ? Op.DIM2 : col);
         }
-
+        double res = s.reservoir();
+        int rs = res < ReactorConstants.RESERVOIR_LOW ? 2 : res < 50 ? 1 : 0;
+        Op.blk(c, 24, 416, 760, 280, "COOLANT RESERVOIR");
+        Op.bf(c, 40, 450, 728, 130, "LEVEL  LI-302", Op.pct(res), "%", rs);
+        Op.lbar(c, 40, 600, 728, 26, res / 100, rs == 2 ? Op.AL : Op.WATER, ReactorConstants.RESERVOIR_LOW / 100, 60);
+        Op.t(c, "EMPTY", 40, 648, 12, Op.DIM2);
+        Op.tr(c, "FULL", 768, 648, 12, Op.DIM2);
+        Op.tc(c, "LOW " + Op.n0(ReactorConstants.RESERVOIR_LOW), 40 + 728 * (float) (ReactorConstants.RESERVOIR_LOW / 100), 648, 12, Op.WARN);
         double net = empty ? 0 : s.coolant();
-        bar(c, fx, TOP + 190, W - MARGIN - fx, "NET COOLANT FLOW", fmt("%.0f %%", net), net / 100,
-                net < 25 ? AMBER : CYAN);
-        double reservoir = s.reservoir();
-        bar(c, fx, TOP + 244, W - MARGIN - fx, "COOLANT RESERVOIR", fmt("%.0f %%", reservoir), reservoir / 100,
-                reservoir < ReactorConstants.RESERVOIR_LOW ? RED : reservoir < 50 ? AMBER : CYAN);
+        Op.blk(c, 798, 416, 426, 280, "NET COOLANT FLOW");
+        Op.bf(c, 812, 450, 398, 130, "FLOW  FI-300", Op.pct(net), "%", net < 25 ? 1 : 0);
+        Op.lbar(c, 812, 600, 398, 26, net / 100, Op.WATER, 0.25, 40);
+        Op.t(c, "0", 812, 648, 12, Op.DIM2);
+        Op.tr(c, "100 %", 1210, 648, 12, Op.DIM2);
+        Op.tc(c, "LOW 25", 812 + 398 * 0.25F, 648, 12, Op.WARN);
     }
 
-    private static void auxiliary(Canvas c, Snapshot s) {
-        title(c, "AUXILIARY SYSTEMS MONITORING");
+    private static void auxiliary(Canvas c, float w, float h, Snapshot s, float time) {
+        header(c, w, "AUXILIARY SYSTEMS", s, time);
         Phase phase = Phase.values()[s.phase()];
+        Op.blk(c, 24, 62, 600, 634, "FACILITY POWER");
+        int pc = DressingScreens.powerColor(s);
+        Op.bf(c, 40, 98, 568, 104, "GRID SOURCE  XI-201", gridState(s), "", 0, pc == RED ? Op.AL : pc == AMBER ? Op.WARN : Op.OK, 0);
+        for (int i = 0; i < 2; i++) {
+            float x = 40 + i * 288;
+            double f = s.genFuelLevel(i);
+            boolean run = s.genRunning(i);
+            Op.fpl(c, x, 222, 280, 206, "GENERATOR " + (char) ('A' + i), run ? "RUNNING" : "STANDBY", run ? Op.OK : Op.DIM);
+            Op.bf(c, x + 12, 264, 256, 96, "FUEL  LI-20" + (5 + i), Op.pct(f * 100), "%", f < 0.2 ? 1 : 0);
+            Op.lbar(c, x + 12, 376, 256, 16, f, Op.WATER, 0.2, 22);
+            Op.t(c, "EMPTY", x + 12, 414, 11, Op.DIM2);
+            Op.tr(c, "FULL", x + 268, 414, 11, Op.DIM2);
+        }
+        for (int i = 0; i < 2; i++) {
+            float x = 40 + i * 288;
+            String badge = massState(s, i);
+            int bc = s.massRebooting(i) ? Op.AL : s.massOn(i) ? Op.OK : Op.DIM;
+            Op.fpl(c, x, 442, 280, 244, "M.A.S.S. RAIL " + (i + 1), badge, bc);
+            double stress = s.massStress()[i];
+            boolean err = s.massErr(i);
+            boolean carrying = s.massCarrying(i);
+            int st = err ? 2 : stress >= ReactorConstants.MASS_WARN ? 2 : stress >= 60 ? 1 : 0;
+            Op.bf(c, x + 12, 484, 256, 104, "STRESS  SI-" + (105 + i), err ? "ERR" : Op.pct(stress), "%", st,
+                    carrying || err ? 0 : Op.DIM2, 0);
+            Op.lbar(c, x + 12, 606, 256, 18, err ? 1 : stress / 100, st == 0 ? Op.WATER : Op.state(st),
+                    ReactorConstants.MASS_WARN / 100, 22);
+            Op.t(c, "0", x + 12, 652, 11, Op.DIM2);
+            Op.tr(c, "HIGH " + Op.n0(ReactorConstants.MASS_WARN) + " %", x + 268, 652, 11, Op.WARN);
+        }
 
-        float lx = MARGIN;
-        float lr = 296;
-        float rx = 328;
-        float rr = W - MARGIN;
-        heading(c, "FACILITY POWER", lx, lr, TOP, 2F);
-        row(c, lx, lr, TOP + 40, "GRID -", gridState(s), DressingScreens.powerColor(s), 1.5F);
-        row(c, lx, lr, TOP + 76, "GENERATORS (FUEL) -", String.format(Locale.ROOT, "A %.0f%%  B %.0f%%", s.genFuelLevel(0) * 100, s.genFuelLevel(1) * 100),
-                s.gensOn() ? AMBER : GREY, 1.5F);
-        row(c, lx, lr, TOP + 112, "M.A.S.S. RAIL 1 -", massState(s, 0), massStateColor(s, 0), 1.5F);
-        massBar(c, lx, TOP + 160, lr - lx, s, 0);
-        massBar(c, lx, TOP + 220, lr - lx, s, 1);
-
-        heading(c, "REACTOR SYSTEMS", rx, rr, TOP, 2F);
+        Op.blk(c, 640, 62, 584, 634, "REACTOR SYSTEMS");
         boolean cooling = s.purgeCooldown() > 0;
-        row(c, rx, rr, TOP + 40, "ATMOSPHERIC PURGE -", cooling ? fmt("%.0f S", Math.ceil(s.purgeCooldown())) : "READY",
-                cooling ? AMBER : GREEN, 1.5F);
-        row(c, rx, rr, TOP + 76, "REACTOR STATE -", phase.display, phaseColor(phase), 1.5F);
-        row(c, rx, rr, TOP + 112, "FUEL -", fmt("%.0f %%", s.fuel()), s.fuel() < 20 ? AMBER : WHITE, 1.5F);
-        fuelBar(c, rx, TOP + 160, rr - rx, s);
-        outputBar(c, rx, TOP + 220, rr - rx, "REACTOR OUTPUT", s);
+        Op.fpl(c, 656, 98, 552, 146, "ATMOSPHERIC PURGE", null, 0);
+        Op.bf(c, 672, 140, 520, 92, "PURGE  XI-211", cooling ? fmt("%.0f S", Math.ceil(s.purgeCooldown())) : "READY", "",
+                0, cooling ? Op.WARN : Op.OK, 0);
+        Op.bf(c, 656, 262, 268, 104, "REACTOR STATE  XI-210", phase.display, "", 0, phaseOp(phase), 40);
+        Op.bf(c, 940, 262, 268, 104, "NET OUTPUT  JI-202", num(s.powerMw()), "MW", 0);
+        Op.bf(c, 656, 384, 552, 96, "FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0);
+        fuelCells(c, 656, 496, 552, 16, s);
+        boolean demand = s.demandMw() > 0;
+        String out = demand ? num(s.powerMw()) + " / " + Op.n0(s.demandMw()) : num(s.powerMw());
+        Op.bf(c, 656, 548, 552, 106, demand ? "REACTOR OUTPUT / DEMAND MINIMUM  JI-202" : "REACTOR OUTPUT  JI-202", out, "MW",
+                demand && !s.meetingDemand() ? 1 : 0, demand && s.meetingDemand() ? Op.OK : 0, 0);
+        double[] band = OutputBand.range(s);
+        Op.lbar(c, 656, 670, 552, 14, OutputBand.fraction(s), s.meetingDemand() ? Op.OK : Op.WARN, band == null ? -1 : band[0], 48);
+    }
+
+    private static void fuelCells(Canvas c, float x, float y, float w, float h, Snapshot s) {
+        int[] count = new int[CELL_COLORS.length];
+        int loaded = 0;
+        for (int p = 0; p < ReactorConstants.FUEL_PORTS; p++) {
+            int kind = s.portCell(p);
+            if (kind >= 0 && kind < count.length) {
+                count[kind]++;
+                loaded++;
+            }
+        }
+        double f = Double.isNaN(s.fuel()) ? 0 : Math.max(0, Math.min(1, s.fuel() / 100));
+        int n = 48;
+        float cw = w / n;
+        for (int i = 0; i < n; i++) {
+            double p = (i + 0.5) / n;
+            if (p <= f) {
+                int col = Op.OK;
+                if (loaded > 0) {
+                    double q = p / f * loaded;
+                    int seen = 0;
+                    for (int k = 0; k < count.length; k++) {
+                        seen += count[k];
+                        if (count[k] > 0 && q < seen) {
+                            col = CELL_COLORS[k];
+                            break;
+                        }
+                    }
+                }
+                c.rect(x + i * cw + 1, y, cw - 2.5F, h, col);
+            } else {
+                Op.box(c, x + i * cw + 1, y, cw - 2.5F, h, Op.PAN2, Op.DIM, 1);
+            }
+        }
+        c.rect(x + 0.2F * w - 1.25F, y - 4, 2.5F, h + 8, Op.WARN);
+        float lx = x;
+        for (int k = 0; k < count.length; k++) {
+            if (count[k] == 0 && !(loaded == 0 && k < 3)) continue;
+            String name = CellType.values()[k].display.toUpperCase(Locale.ROOT);
+            if (lx + 16 + Op.width(c, name, 11) > x + w) break;
+            c.rect(lx, y + 28, 10, 10, CELL_COLORS[k]);
+            lx += 16 + Op.t(c, name, lx + 16, y + 37, 11, Op.DIM2) + 14;
+        }
     }
 
     static void outputBar(Canvas c, float x, float y, float w, String label, Snapshot s) {
@@ -353,114 +451,16 @@ public final class MonitorScreens {
         return s.massOn(i) ? "ONLINE" : "OFF";
     }
 
-    private static int massStateColor(Snapshot s, int i) {
-        return s.massRebooting(i) ? RED : s.massOn(i) ? GREEN : GREY;
-    }
-
-    private static void massBar(Canvas c, float x, float y, float w, Snapshot s, int i) {
-        double stress = s.massStress()[i];
-        boolean live = s.massCarrying(i);
-        boolean err = s.massErr(i);
-        int color = err ? RED : !live ? GREY : stress >= ReactorConstants.MASS_WARN ? RED : stress >= 60 ? AMBER : GREEN;
-        String value = err ? "ERR" : s.massRebooting(i) ? massState(s, i) : fmt("%.0f %%", stress) + (live ? "" : " OFF");
-        bar(c, x, y, w, "M.A.S.S. RAIL " + (i + 1) + " STRESS", value, err ? 1 : stress / 100, color, ReactorConstants.MASS_WARN / 100);
-    }
-
-    private static void footer(Canvas c, Snapshot s) {
-        c.layer(1);
-        c.rect(0, H - FOOTER_HEIGHT, W, FOOTER_HEIGHT, FOOTER);
-        c.layer(2);
-        c.text("ZARYA - CONTROL ROOM MONITOR", 12, H - 17, 1.5F, FOOTER_TEXT);
-        for (int i = 0; i < 3; i++) {
-            c.rect(W - 62 + i * 18, H - 17, 13, 10, s.powerOn() ? LED_ON : LED_OFF);
-        }
-    }
-
-    private static void title(Canvas c, String text) {
-        c.layer(1);
-        c.text(text, MARGIN, 12, 3F, CYAN);
-        c.rect(MARGIN, 40, c.textWidth(text, 3F) + 12, 3, CYAN);
-    }
-
-    private static void heading(Canvas c, String text, float x0, float x1, float y, float scale) {
-        c.layer(2);
-        c.textCentered(text, (x0 + x1) / 2, y, scale, WHITE);
-        c.rect(x0, y + 8 * scale + 4, x1 - x0, 1.6F, WHITE);
-    }
-
-    private static void row(Canvas c, float x0, float x1, float y, String label, String value, int color, float scale) {
-        c.layer(2);
-        c.text(label, x0, y, scale, WHITE);
-        c.textRight(value, x1, y, scale, color);
-    }
-
-    private static void bar(Canvas c, float x, float y, float w, String label, String value, double fraction, int color,
-                            double... marks) {
-        if (Double.isNaN(fraction)) value = "ERR";
-        c.layer(2);
-        c.text(label, x, y, 1.3F, WHITE);
-        c.textRight(value, x + w, y, 1.3F, WHITE);
-        gridBar(c, x, y + 17, w, 22, fraction, color);
-        c.layer(3);
-        for (double mark : marks) c.rect(x + (float) (w * mark) - 0.7F, y + 15, 1.4F, 26, WHITE);
-    }
-
     private static final int[] CELL_COLORS = cellColors();
 
     private static int[] cellColors() {
         dev.mirny.zarya.common.CellType[] types = dev.mirny.zarya.common.CellType.values();
         int[] colors = new int[types.length];
         for (int i = 0; i < types.length; i++) colors[i] = 0xFF000000 | types[i].rgb;
-        colors[0] = GREEN;
-        colors[1] = AMBER;
-        colors[2] = 0xFFB36BFF;
+        colors[0] = Op.OK;
+        colors[1] = Op.WARN;
+        colors[2] = Op.REACTIVE;
         return colors;
-    }
-
-    private static void fuelBar(Canvas c, float x, float y, float w, Snapshot s) {
-        c.layer(2);
-        c.text("FUEL", x, y, 1.3F, WHITE);
-        c.textRight(Double.isNaN(s.fuel()) ? "ERR" : fmt("%.0f %%", s.fuel()), x + w, y, 1.3F, WHITE);
-        float bx = x;
-        float by = y + 17;
-        float bh = 22;
-        float fill = w * (float) Math.max(0, Math.min(1, s.fuel() / 100));
-
-        int[] count = new int[CELL_COLORS.length];
-        int loaded = 0;
-        for (int p = 0; p < ReactorConstants.FUEL_PORTS; p++) {
-            int kind = s.portCell(p);
-            if (kind >= 0 && kind < count.length) {
-                count[kind]++;
-                loaded++;
-            }
-        }
-        c.rect(bx - 2F, by - 2F, w + 4, bh + 4, FRAME);
-        c.rect(bx, by, w, bh, TRACK);
-        if (loaded == 0) {
-            c.rect(bx, by, fill, bh, dim(GREEN, 0.85F));
-        } else {
-            int seen = 0;
-            for (int kind = 0; kind < count.length; kind++) {
-                if (count[kind] == 0) continue;
-                float from = fill * seen / loaded;
-                seen += count[kind];
-                float to = fill * seen / loaded;
-                c.rect(bx + from, by, to - from, bh, dim(CELL_COLORS[kind], 0.85F));
-            }
-        }
-        grid(c, bx, by, w, bh);
-        c.layer(3);
-        c.rect(bx + w * 0.2F - 0.7F, y + 15, 1.4F, 26, WHITE);
-    }
-
-    private static void auxiliaryBar(Canvas c, float x, float y, float w, String label) {
-        c.layer(2);
-        c.text(label, x, y, 1.3F, WHITE);
-        c.rect(x - 2F, y + 15, w + 4, 26, FRAME);
-        c.rect(x, y + 17, w, 22, YELLOW);
-        c.layer(3);
-        c.textCentered(AUXILIARY, x + w / 2, y + 22, 1.4F, INK);
     }
 
     static void gridBar(Canvas c, float x, float y, float w, float h, double fraction, int color) {
@@ -495,97 +495,6 @@ public final class MonitorScreens {
         for (int i = 1; i < cols; i++) c.rect(x + w * i / cols - 0.4F, y, 0.8F, h, GRID_LINE);
         int rows = Math.max(2, Math.round(h / 4.5F));
         for (int i = 1; i < rows; i++) c.rect(x, y + h * i / rows - 0.4F, w, 0.8F, GRID_LINE);
-    }
-
-    static void hex(Canvas c, float cx, float cy, float r, int color) {
-        c.layer(3);
-        for (int i = 0; i < 6; i++) {
-            double a0 = Math.toRadians(i * 60);
-            double a1 = Math.toRadians(i * 60 + 60);
-            c.tri(cx, cy, cx + (float) Math.sin(a0) * r, cy - (float) Math.cos(a0) * r,
-                    cx + (float) Math.sin(a1) * r, cy - (float) Math.cos(a1) * r, color);
-        }
-        c.disc(cx, cy, r * 0.55F, 0xFF1A1208);
-        c.disc(cx, cy, r * 0.22F, color);
-    }
-
-    private static final class Axis {
-        private final float ox;
-        private final float oy;
-        private final float dx;
-        private final float dy;
-        private final float px;
-        private final float py;
-
-        Axis(float cx, float cy, float angleDegrees, float startDistance) {
-            double a = Math.toRadians(angleDegrees);
-            dx = (float) Math.sin(a);
-            dy = -(float) Math.cos(a);
-            px = (float) Math.cos(a);
-            py = (float) Math.sin(a);
-            ox = cx + dx * startDistance;
-            oy = cy + dy * startDistance;
-        }
-
-        float x(float u, float v) {
-            return ox + dx * v + px * u;
-        }
-
-        float y(float u, float v) {
-            return oy + dy * v + py * u;
-        }
-
-        void quad(Canvas c, float u0, float v0, float u1, float v1, int color) {
-            c.quad(x(u0, v0), y(u0, v0), x(u1, v0), y(u1, v0), x(u1, v1), y(u1, v1), x(u0, v1), y(u0, v1), color);
-        }
-    }
-
-    private static void lathe(Canvas c, Axis axis, float length, float maxHalfWidth, double[][] profile, int color) {
-        c.layer(2);
-        for (int i = 0; i + 1 < profile.length; i++) {
-            float v0 = (float) profile[i][0] * length;
-            float v1 = (float) profile[i + 1][0] * length;
-            float h0 = (float) profile[i][1] * maxHalfWidth;
-            float h1 = (float) profile[i + 1][1] * maxHalfWidth;
-            if (v1 - v0 < 0.01F) continue;
-            for (int b = 0; b < ROUND.length; b++) {
-                float f0 = -1 + 2F * b / ROUND.length;
-                float f1 = -1 + 2F * (b + 1) / ROUND.length;
-                c.quad(axis.x(h0 * f0, v0), axis.y(h0 * f0, v0), axis.x(h0 * f1, v0), axis.y(h0 * f1, v0),
-                        axis.x(h1 * f1, v1), axis.y(h1 * f1, v1), axis.x(h1 * f0, v1), axis.y(h1 * f0, v1),
-                        dim(color, ROUND[b]));
-            }
-        }
-    }
-
-    private static void cblSilhouette(Canvas c, Axis axis, float length, float baseHalfWidth, int color) {
-        lathe(c, axis, length, baseHalfWidth, CBL_PROFILE, color);
-        float tip = (float) CBL_PROFILE[0][1] * baseHalfWidth;
-        float toothDepth = (float) CBL_PROFILE[0][0] * length;
-        int teeth = 3;
-        float step = 2 * tip / (2 * teeth - 1);
-        c.layer(2);
-        for (int t = 0; t < teeth; t++) {
-            float u0 = -tip + t * 2 * step;
-            axis.quad(c, u0, 0, u0 + step, toothDepth + 0.2F, dim(color, ROUND[Math.min(ROUND.length - 1, t * 3)]));
-        }
-    }
-
-    private static void pumpSilhouette(Canvas c, Axis axis, float length, float baseHalfWidth, int color) {
-        lathe(c, axis, length, baseHalfWidth, PUMP_PROFILE, color);
-    }
-
-    private static void fan(Canvas c, float cx, float cy, float r, boolean on, float time, int seed) {
-        c.layer(1);
-        c.disc(cx, cy, r, on ? 0xFF3C5463 : 0xFF2A3540);
-        c.disc(cx, cy, r - 2.2F, 0xFF121C26);
-        float spin = on ? time * 240 + seed * 40 : 20;
-        c.layer(2);
-        for (int b = 0; b < 3; b++) {
-            c.arc(cx, cy, 2, r - 4F, spin + b * 120, spin + b * 120 + 62, on ? 0xFFB5C3CE : 0xFF74818C);
-        }
-        c.layer(3);
-        c.disc(cx, cy, 3.2F, on ? 0xFF3C5463 : 0xFF2A3540);
     }
 
     static int tempColor(double t) {

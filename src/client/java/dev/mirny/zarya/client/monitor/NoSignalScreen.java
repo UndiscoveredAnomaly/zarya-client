@@ -23,8 +23,8 @@ final class NoSignalScreen {
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < cols; x++) {
                 double r = MonitorBsod.random(slot, x * 131 + y * 977, 0);
-                int shade = 18 + (int) (r * 78);
-                int color = 0xFF000000 | (shade << 16) | (shade << 8) | shade;
+                int shade = 14 + (int) (r * 52);
+                int color = 0xFF000000 | (shade << 16) | ((int) (shade * 0.8) << 8) | (int) (shade * 0.5);
                 float cw = Math.min(cell, w - x * cell);
                 float ch = Math.min(cell, h - y * cell);
                 c.rect(x * cell, y * cell, cw, ch, color);
@@ -33,19 +33,19 @@ final class NoSignalScreen {
 
         float scan = ((time * 26) % h);
         c.layer(2);
-        c.rect(0, scan, w, 1.5F, 0xFF2A3038);
+        c.rect(0, scan, w, 1.5F, Op.DIM);
 
         float bandH = Math.min(52, h * 0.34F);
         float bandY = (h - bandH) / 2F;
         c.layer(1);
-        c.rect(0, bandY, w, bandH, BAND);
-        c.rect(0, bandY, w, 1.5F, dim(GREY, 0.7F));
-        c.rect(0, bandY + bandH - 1.5F, w, 1.5F, dim(GREY, 0.7F));
+        c.rect(0, bandY, w, bandH, Op.BG);
+        c.rect(0, bandY, w, 1F, Op.LINE);
+        c.rect(0, bandY + bandH - 1F, w, 1F, Op.LINE);
         c.layer(2);
         float scale = MiniScreens.fit(c, "NO SIGNAL", Math.min(3.4F, bandH * 0.5F / 9), w - 16);
         float titleY = bandY + bandH * 0.12F;
-        c.textCentered("NO SIGNAL", w / 2F, titleY, scale, WHITE);
+        c.textCentered("NO SIGNAL", w / 2F, titleY, scale, Op.WARN);
         float sub = MiniScreens.fit(c, SUB, DressingScreens.MIN_TEXT, w - 16);
-        c.textCentered(SUB, w / 2F, titleY + 9 * scale + 4, sub, GREY);
+        c.textCentered(SUB, w / 2F, titleY + 9 * scale + 4, sub, Op.DIM2);
     }
 }
