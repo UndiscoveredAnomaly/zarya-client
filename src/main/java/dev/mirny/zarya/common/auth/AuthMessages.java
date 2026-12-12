@@ -11,14 +11,14 @@ public final class AuthMessages {
     public static final byte[] SUBMIT_AAD = "zarya/auth/submit".getBytes(StandardCharsets.US_ASCII);
     public static final byte[] RESULT_AAD = "zarya/auth/result".getBytes(StandardCharsets.US_ASCII);
     public static final int MAX_FIELD = 256;
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
 
     public enum Kind {
         LOGIN, SET_PASSWORD, TOKEN
     }
 
     public record Submit(Kind kind, String password, String code, String newPassword, boolean probe, boolean remember,
-            String token) {
+            String token, String clientVersion, String clientHash) {
         public byte[] encode() {
             try {
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -31,6 +31,8 @@ public final class AuthMessages {
                 out.writeBoolean(probe);
                 out.writeBoolean(remember);
                 writeField(out, token);
+                writeField(out, clientVersion);
+                writeField(out, clientHash);
                 return bytes.toByteArray();
             } catch (IOException e) {
                 throw new IllegalStateException(e);
@@ -42,7 +44,7 @@ public final class AuthMessages {
                 if (in.readByte() != VERSION) throw new AuthException("unknown message version");
                 Kind kind = enumAt(Kind.values(), in.readByte());
                 Submit submit = new Submit(kind, readField(in), readField(in), readField(in), in.readBoolean(), in.readBoolean(),
-                        readField(in));
+                        readField(in), readField(in), readField(in));
                 if (in.available() != 0) throw new AuthException("trailing bytes");
                 return submit;
             } catch (IOException e) {

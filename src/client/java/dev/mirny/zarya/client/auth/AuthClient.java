@@ -80,7 +80,7 @@ public final class AuthClient {
             AuthSession opened = client.session();
             session = opened;
             AuthMessages.Submit submit = new AuthMessages.Submit(c.kind(), c.password(), c.code(), c.newPassword(), c.probe(),
-                    c.remember(), c.token());
+                    c.remember(), c.token(), ClientIntegrity.version(), ClientIntegrity.hash());
             context.reply(new AuthKeyPayload(key));
             context.reply(new AuthSubmitPayload(opened.seal(submit.encode(), AuthMessages.SUBMIT_AAD)));
         } catch (AuthException e) {
