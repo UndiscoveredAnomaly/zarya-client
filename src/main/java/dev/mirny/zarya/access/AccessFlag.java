@@ -8,7 +8,7 @@ public enum AccessFlag {
     SERVICE("Service"),
     ENGINEERING("Engineering"),
     REACTOR_CONTROL("Reactor Control"),
-    REACTOR_HALL("Reactor Hall"),
+    REACTOR_CHAMBER("Reactor Chamber"),
     CYCLOTRON("Cyclotron"),
     RESEARCH("Research"),
     SERVER_ROOM("Server Room"),
@@ -18,8 +18,11 @@ public enum AccessFlag {
     ARMOURY("Armoury"),
     SURFACE("Surface"),
     COMMAND("Command"),
-    CODES("Codes"),
-    PERSONNEL("Personnel"),
+    ADMIN("Admin"),
+    XO("XO"),
+    DIRECTOR("Site Director"),
+    VAULT("Vault"),
+    TELECOM("Telecom"),
     REACTOR_HEAD("Reactor Ops Head"),
     ENGINEERING_HEAD("Chief Engineer"),
     SECURITY_HEAD("Security Head"),
@@ -42,6 +45,9 @@ public enum AccessFlag {
     }
 
     public static Optional<AccessFlag> byKey(String key) {
+        if (key.equals("personnel")) return Optional.of(XO);
+        if (key.equals("reactor_hall")) return Optional.of(REACTOR_CHAMBER);
+        if (key.equals("codes")) return Optional.of(ADMIN);
         for (AccessFlag flag : values()) if (flag.key().equals(key)) return Optional.of(flag);
         return Optional.empty();
     }
