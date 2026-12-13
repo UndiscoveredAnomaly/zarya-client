@@ -50,7 +50,11 @@ public record Control(String id, Kind kind, float a0, float a1, float b0, float 
         SYNTH_DOOR,
         SYNTH_ENTER,
         SYNTH_MOVE,
-        SYNTH_QUENCH
+        SYNTH_QUENCH,
+        SEAL_ARM,
+        SEAL_CONFIRM,
+        SEAL_LOCK,
+        SEAL_OPEN
     }
 
     public boolean contains(float a, float b) {

@@ -178,4 +178,23 @@ public interface ServerLogic {
 
     default void modelPayload(IPayloadContext context, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
     }
+
+    default void readerUse(Level level, BlockPos pos, BlockState state, Player player) {
+    }
+
+    default void readerTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.KeycardReaderBE be) {
+    }
+
+    default void readerRemoved(Level level, BlockPos pos, BlockState state) {
+    }
+
+    default InteractionResult readerToolUse(net.minecraft.world.item.context.UseOnContext context) {
+        return InteractionResult.PASS;
+    }
+
+    default void readerConfigSave(IPayloadContext context, dev.mirny.zarya.access.ReaderConfigData data) {
+    }
+
+    default void inspectRequest(IPayloadContext context, int targetId, boolean full) {
+    }
 }

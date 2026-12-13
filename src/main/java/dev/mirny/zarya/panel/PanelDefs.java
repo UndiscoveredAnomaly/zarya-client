@@ -27,6 +27,7 @@ public final class PanelDefs {
     private static final Pattern FUEL_PUMP = Pattern.compile("fuel_pump_([ab])_switch");
     private static final Pattern RESERVOIR_PUMP = Pattern.compile("reservoir_pump_(\\d)_switch");
     private static final Pattern GEN_START = Pattern.compile("generator_([ab])_start_button");
+    private static final Pattern SEAL_LOCK = Pattern.compile("lock_(\\d)_lever");
     private static final Pattern CODE_KEY = Pattern.compile("code_key_(\\d)");
 
     public static final List<PanelDef> ALL = new ArrayList<>();
@@ -50,6 +51,7 @@ public final class PanelDefs {
     public static final PanelDef OVERCLOCK = add("fuel_injection", "Overclock", 1, 2, 10.5F, 9.26F);
     public static final PanelDef SYNTH_FIELD = add("synth_field", "Synthesizer Field Control");
     public static final PanelDef SYNTH_LATTICE = add("synth_lattice", "Synthesizer Lattice Control");
+    public static final PanelDef SEAL = add("tartarus_seal", "Tartarus Seal Control");
 
     private PanelDefs() {
     }
@@ -150,6 +152,10 @@ public final class PanelDefs {
         if (id.equals("synth_right_key")) return move(arg, 1);
         if (id.equals("synth_down_key")) return move(arg, 2);
         if (id.equals("synth_left_key")) return move(arg, 3);
+        if (id.equals("arm_lever")) return Bind.SEAL_ARM;
+        if (id.equals("arm_confirm_button")) return Bind.SEAL_CONFIRM;
+        if (id.equals("open_lever")) return Bind.SEAL_OPEN;
+        if ((m = SEAL_LOCK.matcher(id)).matches()) return numbered(arg, m, Bind.SEAL_LOCK);
         if (id.equals("shop_up_key")) return Bind.SHOP_UP;
         if (id.equals("shop_down_key")) return Bind.SHOP_DOWN;
         if (id.equals("shop_buy_key")) return Bind.SHOP_BUY;

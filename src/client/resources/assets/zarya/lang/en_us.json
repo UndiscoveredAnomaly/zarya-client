@@ -248,6 +248,13 @@
   "block.zarya.signal_alert_yellow_up": "Signal: Alert Code Yellow and Worse",
   "block.zarya.signal_alert_orange_up": "Signal: Alert Code Orange and Worse",
   "block.zarya.signal_alert_red_up": "Signal: Alert Code Red and Worse",
+  "block.zarya.tartarus_seal": "Tartarus Seal",
+  "block.zarya.tartarus_seal_part": "Tartarus Seal Part",
+  "block.zarya.seal_authorize_a": "Tartarus Seal Authorization A",
+  "block.zarya.seal_authorize_b": "Tartarus Seal Authorization B",
+  "block.zarya.seal_open_output": "Tartarus Seal Open Output",
+  "block.zarya.seal_fully_open_output": "Tartarus Seal Fully Open Output",
+  "block.zarya.panel_tartarus_seal": "Tartarus Seal Control Panel",
   "block.zarya.alert_beacon": "Alert Beacon",
   "block.zarya.alert_beacon_offset": "Alert Beacon (Offset)",
   "block.zarya.datum_display_5x3_panel": "DATUM Display (5x3, Panel)",
@@ -364,5 +371,13 @@
   "block.zarya.synth_lattice_panel": "Synthesizer Lattice Screen (3x2, Panel)",
   "block.zarya.synth_lattice_panel_offset": "Synthesizer Lattice Screen (3x2, Panel Offset)",
   "block.zarya.synth_lattice_tilted": "Synthesizer Lattice Screen (3x2, Tilted)",
-  "key.categories.zarya_avatars": "Project ZARYA: Models"
+  "key.categories.zarya_avatars": "Project ZARYA: Models",
+  "block.zarya.keycard_reader": "Keycard Reader",
+  "item.zarya.id_card": "ID Card",
+  "item.zarya.reader_tool": "Reader Screwdriver",
+  "subtitles.zarya.reader_click": "Card inserted",
+  "subtitles.zarya.reader_granted": "Access granted",
+  "subtitles.zarya.reader_denied": "Access denied",
+  "key.zarya.inspect_modifier": "Inspect modifier (hold, then use)",
+  "key.categories.zarya": "Project ZARYA"
 }

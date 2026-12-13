@@ -1,0 +1,77 @@
+arm_lever	slider	14.000	16.500	6.500	12.400	2	0	11.200	-3.500
+arm_confirm_button	button	14.350	16.150	2.300	4.100	1	0	0	0
+lock_1_lever	slider	25.150	27.250	6.600	11.200	2	0	10.000	-2.200
+lock_2_lever	slider	28.650	30.750	6.600	11.200	2	0	10.000	-2.200
+lock_3_lever	slider	32.150	34.250	6.600	11.200	2	0	10.000	-2.200
+lock_4_lever	slider	35.650	37.750	6.600	11.200	2	0	10.000	-2.200
+open_lever	slider	40.350	42.850	6.500	12.400	2	0	11.200	-3.500
+seal_card1_deny	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_card1_auth	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_card2_deny	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_card2_auth	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_0_a	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_0_b	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_0_c	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_0_d	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_0_e	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_0_f	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_0_g	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_1_a	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_1_b	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_1_c	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_1_d	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_1_e	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_1_f	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_1_g	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_2_a	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_2_b	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_2_c	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_2_d	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_2_e	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_2_f	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_2_g	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_3_a	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_3_b	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_3_c	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_3_d	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_3_e	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_3_f	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_3_g	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_colon_0	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_cd_colon_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lamp_armed	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_lamp_count	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_lamp_zero	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_pressure_needle	dial	0	0	0	0	0	0	0	0	37.8000	10.4630	3.5732	0.8000	-120.0000	240.0000
+seal_status_safe	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_status_armed	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_status_confirmed	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_status_alarm	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_authorized	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_fault	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_ready	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_armed	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_1_red	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_1_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_bolt_1_amber	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_bolt_1_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_2_red	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_2_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_bolt_2_amber	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_bolt_2_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_3_red	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_3_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_bolt_3_amber	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_bolt_3_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_4_red	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_lock_4_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_bolt_4_amber	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_bolt_4_green	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_hyd_needle	dial	0	0	0	0	0	0	0	0	14.0000	10.2211	2.6029	0.0800	-120.0000	240.0000
+seal_accum_needle	dial	0	0	0	0	0	0	0	0	11.1000	10.2211	2.6029	0.0800	-120.0000	240.0000
+seal_door_locks	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+seal_door_moving	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_door_open	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_red_1	lamp	0	0	0	0	0	0	0	0	-0.500000	-0.333333
+fx_amber_2	lamp	0	0	0	0	0	0	0	0	0.500000	-0.666667
+seal_door_needle	dial	0	0	0	0	0	0	0	0	2.6000	10.3203	3.0419	0.0000	-50.0000	100.0000

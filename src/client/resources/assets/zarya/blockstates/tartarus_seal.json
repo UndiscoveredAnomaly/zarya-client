@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "zarya:block/panel_particle" },
+    "facing=south": { "model": "zarya:block/panel_particle" },
+    "facing=east": { "model": "zarya:block/panel_particle" },
+    "facing=west": { "model": "zarya:block/panel_particle" }
+  }
+}

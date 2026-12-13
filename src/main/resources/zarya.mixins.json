@@ -3,6 +3,9 @@
   "minVersion": "0.8",
   "package": "dev.mirny.zarya.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "InventoryMenuMixin"
+  ],
   "client": [
     "client.ConnectScreenMixin",
     "client.DisconnectedScreenAccessor",
@@ -14,10 +17,16 @@
     "client.AbstractSelectionListMixin",
     "client.ScreenBackgroundMixin",
     "client.ServerPackPushMixin",
-    "client.KeyMappingAccessor"
+    "client.KeyMappingAccessor",
+    "client.InventoryScreenMixin",
+    "client.CreativeModeInventoryScreenMixin",
+    "client.TabListRawNameMixin"
   ],
   "server": [
-    "server.ServerLoginMixin"
+    "server.ServerLoginMixin",
+    "server.CreativeIdSlotMixin",
+    "server.PlayerInfoUpdateMixin",
+    "server.PlayerInfoRemoveMixin"
   ],
   "injectors": {
     "defaultRequire": 1

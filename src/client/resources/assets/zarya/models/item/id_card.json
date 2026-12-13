@@ -1,0 +1,137 @@
+{
+  "parent": "zarya:item/id_card_base",
+  "overrides": [
+    {
+      "predicate": {
+        "zarya:trim": 1
+      },
+      "model": "zarya:item/id_card/site_director"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 2
+      },
+      "model": "zarya:item/id_card/executive_officer"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 3
+      },
+      "model": "zarya:item/id_card/head_reactor_operations"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 4
+      },
+      "model": "zarya:item/id_card/chief_engineer"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 5
+      },
+      "model": "zarya:item/id_card/head_security"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 6
+      },
+      "model": "zarya:item/id_card/research_director"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 7
+      },
+      "model": "zarya:item/id_card/chief_medical_officer"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 8
+      },
+      "model": "zarya:item/id_card/requisitions_lead"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 9
+      },
+      "model": "zarya:item/id_card/reactor_technician"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 10
+      },
+      "model": "zarya:item/id_card/reactor_operator"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 11
+      },
+      "model": "zarya:item/id_card/engineer"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 12
+      },
+      "model": "zarya:item/id_card/technical_assistant"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 13
+      },
+      "model": "zarya:item/id_card/scientist"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 14
+      },
+      "model": "zarya:item/id_card/intern"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 15
+      },
+      "model": "zarya:item/id_card/security_officer"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 16
+      },
+      "model": "zarya:item/id_card/security_cadet"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 17
+      },
+      "model": "zarya:item/id_card/medical_doctor"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 18
+      },
+      "model": "zarya:item/id_card/medical_resident"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 19
+      },
+      "model": "zarya:item/id_card/requisitions_technician"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 20
+      },
+      "model": "zarya:item/id_card/facility_technician"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 21
+      },
+      "model": "zarya:item/id_card/mess_technician"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 22
+      },
+      "model": "zarya:item/id_card/janitorial"
+    }
+  ]
+}

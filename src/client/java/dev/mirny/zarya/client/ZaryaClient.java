@@ -41,6 +41,7 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_MOUNT_BE.get(), CyclotronMountRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.TARTARUS_SEAL_BE.get(), TartarusSealRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_REPAIR_BE.get(), CyclotronRepairRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_WINDOW_BE.get(), CyclotronWindowRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
@@ -89,6 +90,8 @@ public class ZaryaClient {
                     EndingEffects::render);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "shift_hud"),
                     ShiftHud::render);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "inspect"),
+                    InspectHud::render);
         }
 
         @SubscribeEvent
@@ -127,6 +130,7 @@ public class ZaryaClient {
             AdminState.reset();
             CyclotronState.reset();
             SynthState.reset();
+            SealState.reset();
             SynthSounds.reset();
             CyclotronEffects.reset();
         }

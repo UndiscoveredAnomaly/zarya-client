@@ -95,6 +95,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         for (Dial d : def.dials()) {
             int part = model.part(d.id());
             double value = CyclotronLive.owns(d.id()) ? CyclotronLive.dial(d.id(), CyclotronState.get(), seconds)
+                    : dev.mirny.zarya.common.SealSequence.owns(d.id()) ? SealState.get().dial(d.id())
                     : dev.mirny.zarya.panel.SynthLive.owns(d.id()) ? dev.mirny.zarya.panel.SynthLive.dial(d.id(), SynthState.get(), seconds)
                     : PanelLive.dial(d.id(), snapshot, elapsed, seconds);
             if (part < 0 || Double.isNaN(value)) continue;
@@ -104,6 +105,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         for (Lamp l : def.lamps()) {
             int part = model.part(l.id());
             boolean on = CyclotronLive.owns(l.id()) ? CyclotronLive.lamp(l.id(), CyclotronState.get(), seconds)
+                    : dev.mirny.zarya.common.SealSequence.owns(l.id()) ? SealState.get().lamp(l.id())
                     : dev.mirny.zarya.panel.SynthLive.owns(l.id()) ? dev.mirny.zarya.panel.SynthLive.lamp(l.id(), SynthState.get(), seconds)
                     : PanelLive.lamp(l.id(), snapshot, elapsed, seconds);
             if (part >= 0 && on) lit[part] = new float[]{l.du(), l.dv()};

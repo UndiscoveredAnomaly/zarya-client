@@ -1,0 +1,68 @@
+package dev.mirny.zarya.access;
+
+import static dev.mirny.zarya.access.AccessFlag.*;
+
+import java.util.EnumSet;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+
+public enum IdJob {
+    SITE_DIRECTOR("Site Director", Department.COMMAND, EnumSet.allOf(AccessFlag.class)),
+    EXECUTIVE_OFFICER("Executive Officer", Department.COMMAND, EnumSet.complementOf(EnumSet.of(ARMOURY))),
+    HEAD_REACTOR_OPERATIONS("Head of Reactor Operations", Department.REACTOR_OPERATIONS,
+            EnumSet.of(MAINTENANCE, ENGINEERING, REACTOR_CONTROL, REACTOR_HALL, CYCLOTRON, SERVER_ROOM, COMMAND, CODES, REACTOR_HEAD)),
+    CHIEF_ENGINEER("Chief Engineer", Department.ENGINEERING,
+            EnumSet.of(MAINTENANCE, SERVICE, ENGINEERING, REACTOR_CONTROL, REACTOR_HALL, CYCLOTRON, RESEARCH, SERVER_ROOM, REQUISITIONS, SURFACE, COMMAND, CODES, ENGINEERING_HEAD)),
+    HEAD_SECURITY("Head of Security", Department.SECURITY,
+            EnumSet.of(MAINTENANCE, SERVICE, ENGINEERING, RESEARCH, REQUISITIONS, MEDICAL, SECURITY, ARMOURY, SURFACE, COMMAND, SECURITY_HEAD)),
+    RESEARCH_DIRECTOR("Research Director", Department.RESEARCH,
+            EnumSet.of(MAINTENANCE, RESEARCH, CYCLOTRON, SERVER_ROOM, COMMAND, RESEARCH_HEAD)),
+    CHIEF_MEDICAL_OFFICER("Chief Medical Officer", Department.MEDICAL, EnumSet.of(MAINTENANCE, MEDICAL, COMMAND, MEDICAL_HEAD)),
+    REQUISITIONS_LEAD("Requisitions Lead", Department.REQUISITIONS, EnumSet.of(MAINTENANCE, REQUISITIONS, COMMAND, REQUISITIONS_HEAD)),
+    REACTOR_TECHNICIAN("Reactor Technician", Department.REACTOR_OPERATIONS, EnumSet.of(MAINTENANCE, REACTOR_CONTROL, REACTOR_HALL)),
+    REACTOR_OPERATOR("Reactor Operator", Department.REACTOR_OPERATIONS, EnumSet.of(REACTOR_CONTROL, REACTOR_HALL)),
+    ENGINEER("Engineer", Department.ENGINEERING, EnumSet.of(MAINTENANCE, ENGINEERING, REACTOR_HALL, RESEARCH, SERVER_ROOM)),
+    TECHNICAL_ASSISTANT("Technical Assistant", Department.ENGINEERING, EnumSet.of(MAINTENANCE, ENGINEERING)),
+    SCIENTIST("Scientist", Department.RESEARCH, EnumSet.of(RESEARCH, CYCLOTRON)),
+    INTERN("Intern", Department.RESEARCH, EnumSet.of(RESEARCH)),
+    SECURITY_OFFICER("Security Officer", Department.SECURITY, EnumSet.of(MAINTENANCE, SECURITY)),
+    SECURITY_CADET("Security Cadet", Department.SECURITY, EnumSet.of(SECURITY)),
+    MEDICAL_DOCTOR("Medical Doctor", Department.MEDICAL, EnumSet.of(MAINTENANCE, MEDICAL)),
+    MEDICAL_RESIDENT("Medical Resident", Department.MEDICAL, EnumSet.of(MEDICAL)),
+    REQUISITIONS_TECHNICIAN("Requisitions Technician", Department.REQUISITIONS, EnumSet.of(MAINTENANCE, REQUISITIONS)),
+    FACILITY_TECHNICIAN("Facility Technician", Department.SERVICE, EnumSet.of(MAINTENANCE, SERVICE)),
+    MESS_TECHNICIAN("Mess Technician", Department.SERVICE, EnumSet.of(SERVICE)),
+    JANITORIAL("Janitorial", Department.SERVICE, EnumSet.of(MAINTENANCE, SERVICE));
+
+    private final String displayName;
+    private final Department department;
+    private final Set<AccessFlag> defaultFlags;
+
+    IdJob(String displayName, Department department, Set<AccessFlag> defaultFlags) {
+        this.displayName = displayName;
+        this.department = department;
+        this.defaultFlags = defaultFlags;
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    public Department department() {
+        return department;
+    }
+
+    public Set<AccessFlag> defaultFlags() {
+        return EnumSet.copyOf(defaultFlags);
+    }
+
+    public String key() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public static Optional<IdJob> byKey(String key) {
+        for (IdJob job : values()) if (job.key().equals(key)) return Optional.of(job);
+        return Optional.empty();
+    }
+}

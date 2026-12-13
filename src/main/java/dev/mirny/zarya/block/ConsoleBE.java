@@ -27,6 +27,18 @@ public class ConsoleBE extends BlockEntity implements DeckState {
         Arrays.fill(pressed, Long.MIN_VALUE / 2);
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && def() == dev.mirny.zarya.panel.PanelDefs.SEAL) SealLinks.panelLoaded(level, worldPosition);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null && def() == dev.mirny.zarya.panel.PanelDefs.SEAL) SealLinks.panelRemoved(level, worldPosition);
+    }
+
     public PanelDef def() {
         return ((ConsoleBlock) getBlockState().getBlock()).def();
     }

@@ -6,6 +6,8 @@ license = "All Rights Reserved, see LICENSE.txt"
 modId = "zarya"
 version = "${mod_version}"
 displayName = "Project ZARYA"
+credits = '''The Tartarus seal door (model, animation, texture, icon and sounds) is from HBM's Nuclear Tech Mod by HbmMods and the NTM team, taken from NTM - Continuum. LGPL-3.0, licence in assets/zarya_ntm.
+The ID card textures are adapted from Space Station 13 sprites by the tgstation and NovaSector contributors. CC BY-SA 3.0, licence in assets/zarya_ss13.'''
 description = '''
 The Mirny Nuclear Research Facility reactor game. A single-reactor control room simulation.
 '''

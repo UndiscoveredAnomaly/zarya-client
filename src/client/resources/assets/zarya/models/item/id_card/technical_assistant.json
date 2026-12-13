@@ -1,0 +1,7 @@
+{
+  "parent": "zarya:item/id_card_base",
+  "textures": {
+    "card": "zarya_ss13:item/id_card/technical_assistant",
+    "particle": "zarya_ss13:item/id_card/technical_assistant"
+  }
+}

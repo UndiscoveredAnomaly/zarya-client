@@ -48,6 +48,11 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void seal(byte[] state) {
+        SealState.set(state);
+    }
+
+    @Override
     public void synth(dev.mirny.zarya.common.SynthView view) {
         SynthState.set(view);
     }
@@ -120,5 +125,15 @@ public final class ClientLogicImpl implements ClientLogic {
     @Override
     public void authResult(AuthResultPayload payload, IPayloadContext context) {
         AuthClient.onResult(payload, context);
+    }
+
+    @Override
+    public void readerConfig(dev.mirny.zarya.access.ReaderConfigData data) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new ReaderConfigScreen(data));
+    }
+
+    @Override
+    public void inspectReply(dev.mirny.zarya.access.InspectData data) {
+        InspectHud.show(data);
     }
 }

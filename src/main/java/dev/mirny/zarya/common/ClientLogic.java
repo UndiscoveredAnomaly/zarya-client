@@ -62,6 +62,9 @@ public interface ClientLogic {
     default void cyclotron(CyclotronView view) {
     }
 
+    default void seal(byte[] state) {
+    }
+
     default void synth(SynthView view) {
     }
 
@@ -105,5 +108,11 @@ public interface ClientLogic {
     }
 
     default void authResult(AuthResultPayload payload, IPayloadContext context) {
+    }
+
+    default void readerConfig(dev.mirny.zarya.access.ReaderConfigData data) {
+    }
+
+    default void inspectReply(dev.mirny.zarya.access.InspectData data) {
     }
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "zarya:block/seal_fully_open_output_off"
+    },
+    "powered=true": {
+      "model": "zarya:block/seal_fully_open_output_on"
+    }
+  }
+}

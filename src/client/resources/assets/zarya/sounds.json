@@ -154,6 +154,19 @@
       "zarya:breaker_completed"
     ]
   },
+  "sfx.tartarus_seal_move": {
+    "sounds": [
+      {
+        "name": "zarya_ntm:tartarus_seal_move",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "sfx.tartarus_seal_alarm": {
+    "sounds": [
+      "zarya_ntm:tartarus_seal_alarm"
+    ]
+  },
   "sfx.hydraulic_lift": {
     "sounds": [
       {
@@ -347,5 +360,23 @@
     "sounds": [
       "zarya:synth_door_close"
     ]
+  },
+  "sfx.reader_click": {
+    "sounds": [
+      "zarya:reader_click"
+    ],
+    "subtitle": "subtitles.zarya.reader_click"
+  },
+  "sfx.reader_granted": {
+    "sounds": [
+      "zarya:reader_granted"
+    ],
+    "subtitle": "subtitles.zarya.reader_granted"
+  },
+  "sfx.reader_denied": {
+    "sounds": [
+      "zarya:reader_denied"
+    ],
+    "subtitle": "subtitles.zarya.reader_denied"
   }
 }
