@@ -195,6 +195,9 @@ public interface ServerLogic {
     default void readerConfigSave(IPayloadContext context, dev.mirny.zarya.access.ReaderConfigData data) {
     }
 
+    default void commsServerToggle(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, dev.mirny.zarya.common.chat.RadioChannel channel) {
+    }
+
     default void inspectRequest(IPayloadContext context, int targetId, boolean full) {
     }
 }

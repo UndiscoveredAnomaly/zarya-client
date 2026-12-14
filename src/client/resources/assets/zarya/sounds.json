@@ -378,5 +378,10 @@
       "zarya:reader_denied"
     ],
     "subtitle": "subtitles.zarya.reader_denied"
+  },
+  "sfx.radio_walkie": {
+    "sounds": [
+      "zarya:radio/walkie_talkie"
+    ]
   }
 }

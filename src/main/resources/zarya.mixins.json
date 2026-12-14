@@ -20,7 +20,9 @@
     "client.KeyMappingAccessor",
     "client.InventoryScreenMixin",
     "client.CreativeModeInventoryScreenMixin",
-    "client.TabListRawNameMixin"
+    "client.TabListRawNameMixin",
+    "client.PlayerNameplateMixin",
+    "client.ChatScreenAccessor"
   ],
   "server": [
     "server.ServerLoginMixin",

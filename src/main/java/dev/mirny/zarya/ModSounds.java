@@ -23,6 +23,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MRSA_INSTABILITY_1 = sound("music.mrsa_instability_1");
     public static final DeferredHolder<SoundEvent, SoundEvent> MRSA_INSTABILITY_2 = sound("music.mrsa_instability_2");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_WALKIE = sound("sfx.radio_walkie");
     public static final DeferredHolder<SoundEvent, SoundEvent> READER_CLICK = sound("sfx.reader_click");
     public static final DeferredHolder<SoundEvent, SoundEvent> READER_GRANTED = sound("sfx.reader_granted");
     public static final DeferredHolder<SoundEvent, SoundEvent> READER_DENIED = sound("sfx.reader_denied");

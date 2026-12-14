@@ -59,6 +59,12 @@ public interface ClientLogic {
     default void admin(AdminView view) {
     }
 
+    default void chatLine(int category, int channel, String speaker, String tag, String text, boolean loud) {
+    }
+
+    default void intercomSpeak() {
+    }
+
     default void cyclotron(CyclotronView view) {
     }
 

@@ -1,6 +1,8 @@
 package dev.mirny.zarya.mixin;
 
+import dev.mirny.zarya.access.HeadsetSlot;
 import dev.mirny.zarya.access.IdCardSlot;
+import dev.mirny.zarya.item.HeadsetItem;
 import dev.mirny.zarya.item.IdCardItem;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -22,20 +24,25 @@ public abstract class InventoryMenuMixin extends AbstractContainerMenu {
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void zarya$addIdSlot(Inventory inventory, boolean active, Player owner, CallbackInfo ci) {
+    private void zarya$addExtraSlots(Inventory inventory, boolean active, Player owner, CallbackInfo ci) {
         addSlot(new IdCardSlot(owner));
+        addSlot(new HeadsetSlot(owner));
     }
 
     @Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)
-    private void zarya$quickMoveCard(Player player, int index, CallbackInfoReturnable<ItemStack> cir) {
+    private void zarya$quickMoveExtra(Player player, int index, CallbackInfoReturnable<ItemStack> cir) {
         if (index < 9 || index >= 45) return;
         Slot from = slots.get(index);
-        Slot idSlot = slots.get(slots.size() - 1);
-        if (!(idSlot instanceof IdCardSlot) || idSlot.hasItem() || !from.hasItem()) return;
+        if (!from.hasItem()) return;
         ItemStack stack = from.getItem();
-        if (!(stack.getItem() instanceof IdCardItem)) return;
+        Slot target = null;
+        for (Slot slot : slots) {
+            if (stack.getItem() instanceof IdCardItem && slot instanceof IdCardSlot) target = slot;
+            if (stack.getItem() instanceof HeadsetItem && slot instanceof HeadsetSlot) target = slot;
+        }
+        if (target == null || target.hasItem()) return;
         ItemStack moved = stack.copy();
-        if (moveItemStackTo(stack, idSlot.index, idSlot.index + 1, false)) {
+        if (moveItemStackTo(stack, target.index, target.index + 1, false)) {
             if (stack.isEmpty()) from.setByPlayer(ItemStack.EMPTY, moved);
             else from.setChanged();
             cir.setReturnValue(ItemStack.EMPTY);

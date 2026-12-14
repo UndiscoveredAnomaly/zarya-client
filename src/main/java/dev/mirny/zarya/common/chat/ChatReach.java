@@ -1,0 +1,32 @@
+package dev.mirny.zarya.common.chat;
+
+public final class ChatReach {
+    public static final double SAY = 10.0;
+    public static final double WHISPER = 2.0;
+    public static final double WHISPER_GARBLED = 3.0;
+
+    public enum Hearing {
+        FULL,
+        GARBLED,
+        NONE
+    }
+
+    private ChatReach() {
+    }
+
+    public static Hearing hearing(ChatCategory category, double distance) {
+        switch (category) {
+            case OOC:
+            case DATUM:
+            case SYSTEM:
+            case STAFF:
+                return Hearing.FULL;
+            case WHISPER:
+            case RADIO:
+                if (distance <= WHISPER) return Hearing.FULL;
+                return distance <= WHISPER_GARBLED ? Hearing.GARBLED : Hearing.NONE;
+            default:
+                return distance <= SAY ? Hearing.FULL : Hearing.NONE;
+        }
+    }
+}

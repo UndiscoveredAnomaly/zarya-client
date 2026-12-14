@@ -83,6 +83,11 @@ public class ZaryaClient {
         }
 
         @SubscribeEvent
+        public static void registerMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+            event.register(ZaryaMod.HEADSET_MENU.get(), HeadsetScreen::new);
+        }
+
+        @SubscribeEvent
         public static void registerGuiLayers(RegisterGuiLayersEvent event) {
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "failure_flash"),
                     FailureEffects::render);
@@ -92,6 +97,8 @@ public class ZaryaClient {
                     ShiftHud::render);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "inspect"),
                     InspectHud::render);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "chat_feed"),
+                    dev.mirny.zarya.client.chat.ChatFeed::render);
         }
 
         @SubscribeEvent

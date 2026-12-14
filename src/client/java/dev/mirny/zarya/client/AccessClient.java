@@ -22,6 +22,7 @@ public final class AccessClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ZaryaMod.KEYCARD_READER_BE.get(), KeycardReaderRenderer::new);
+        event.registerBlockEntityRenderer(ZaryaMod.INTERCOM_BE.get(), IntercomRenderer::new);
     }
 
     @SubscribeEvent

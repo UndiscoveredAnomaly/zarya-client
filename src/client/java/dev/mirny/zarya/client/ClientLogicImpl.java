@@ -136,4 +136,15 @@ public final class ClientLogicImpl implements ClientLogic {
     public void inspectReply(dev.mirny.zarya.access.InspectData data) {
         InspectHud.show(data);
     }
+
+    @Override
+    public void chatLine(int category, int channel, String speaker, String tag, String text, boolean loud) {
+        dev.mirny.zarya.client.chat.ChatLines.receive(category, channel, speaker, tag, text, loud);
+    }
+
+    @Override
+    public void intercomSpeak() {
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
+                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(dev.mirny.zarya.ModSounds.RADIO_WALKIE.get(), 1.0F));
+    }
 }
