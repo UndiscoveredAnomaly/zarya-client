@@ -1,12 +1,48 @@
 package dev.mirny.zarya.client.model;
 
+import com.mojang.brigadier.CommandDispatcher;
+import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.common.FiguraMixinPlugin;
 import dev.mirny.zarya.common.ModelKind;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
+@EventBusSubscriber(modid = ZaryaMod.ID, value = Dist.CLIENT)
 public final class ModelClientCommands {
+    private static ModelKind lastKind = ModelKind.NONE;
+
     private ModelClientCommands() {
+    }
+
+    @SubscribeEvent
+    public static void onRegister(RegisterClientCommandsEvent event) {
+        register(event.getDispatcher());
+    }
+
+    static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("model")
+                .then(Commands.literal("reload").executes(ctx -> reload())));
+    }
+
+    private static int reload() {
+        if (lastKind == ModelKind.NONE) {
+            ModelClient.say("Nothing to reload yet. Pick a model on the Character screen first.");
+            return 0;
+        }
+        if (lastKind == ModelKind.FIGURA) {
+            if (figuraProblem() || FiguraBridge.lastName() == null) return 0;
+            FiguraBridge.use(FiguraBridge.lastName());
+        } else {
+            if (CpmBridge.lastName() == null) return 0;
+            CpmBridge.use(CpmBridge.lastName());
+        }
+        return 1;
     }
 
     private static List<String> figuraNames() {
@@ -67,6 +103,7 @@ public final class ModelClientCommands {
         } else {
             CpmBridge.use(name);
         }
+        lastKind = kind;
         return 1;
     }
 }

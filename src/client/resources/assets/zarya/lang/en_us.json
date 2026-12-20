@@ -453,6 +453,7 @@
   "block.zarya.comms_console_trim": "ID Trim Machine",
   "block.zarya.comms_console_requisitions": "Requisitions Console",
   "block.zarya.intermediate_teleporter": "Intermediate Teleporter",
+  "block.zarya.lobby_menu": "Lobby Menu Block",
   "block.zarya.job_spawn_site_director": "Job Spawn: Site Director",
   "block.zarya.job_spawn_executive_officer": "Job Spawn: Executive Officer",
   "block.zarya.job_spawn_head_reactor_operations": "Job Spawn: Head of Reactor Operations",

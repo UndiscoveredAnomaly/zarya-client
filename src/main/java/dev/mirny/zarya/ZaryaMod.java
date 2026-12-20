@@ -498,6 +498,11 @@ public class ZaryaMod {
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().isValidSpawn((s, g, p, t) -> false));
     public static final DeferredItem<BlockItem> INTERMEDIATE_TELEPORTER_ITEM = ITEMS.registerSimpleBlockItem(INTERMEDIATE_TELEPORTER);
 
+    public static final DeferredBlock<dev.mirny.zarya.block.LobbyMenuBlock> LOBBY_MENU =
+            BLOCKS.registerBlock("lobby_menu", dev.mirny.zarya.block.LobbyMenuBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().isValidSpawn((s, g, p, t) -> false));
+    public static final DeferredItem<BlockItem> LOBBY_MENU_ITEM = ITEMS.registerSimpleBlockItem(LOBBY_MENU);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SignalBE>> SIGNAL_BE =
             BLOCK_ENTITIES.register("signal", () -> BlockEntityType.Builder.of(SignalBE::new,
                     SIGNALS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -876,6 +881,7 @@ public class ZaryaMod {
                     .icon(() -> JOB_SPAWN_ITEMS.get(0).get().getDefaultInstance())
                     .displayItems((params, output) -> {
                         output.accept(INTERMEDIATE_TELEPORTER_ITEM.get());
+                        output.accept(LOBBY_MENU_ITEM.get());
                         JOB_SPAWN_ITEMS.forEach(item -> output.accept(item.get()));
                     })
                     .build());

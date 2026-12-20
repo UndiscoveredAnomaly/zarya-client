@@ -215,6 +215,9 @@ public interface ServerLogic {
     default void teleporterRemoved(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
     }
 
+    default void lobbyMenu(Player player) {
+    }
+
     default void jobSpawnRemoved(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
     }
 
