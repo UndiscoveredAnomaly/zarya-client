@@ -81,6 +81,7 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         buf.writeVarInt(s.qpuBits());
         buf.writeVarInt(s.qpuSeed());
         buf.writeDouble(s.qpuGlitchAge());
+        buf.writeDouble(s.evacDepartAt());
     }
 
     private static SnapshotPayload read(FriendlyByteBuf buf) {
@@ -158,12 +159,13 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         int qpuBits = buf.readVarInt();
         int qpuSeed = buf.readVarInt();
         double qpuGlitchAge = buf.readDouble();
+        double evacDepartAt = buf.readDouble();
         return new SnapshotPayload(new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity,
                 fuel, coolant, reservoir, overclock, overclockRamp, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen,
                 codeYellow, ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed,
                 massBits, massLevel, massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge, shutdownResult,
-                alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed, qpuGlitchAge));
+                alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed, qpuGlitchAge, evacDepartAt));
     }
 
     @Override

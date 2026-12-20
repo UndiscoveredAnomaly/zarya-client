@@ -28,7 +28,10 @@ public enum AccessFlag {
     SECURITY_HEAD("Security Head"),
     RESEARCH_HEAD("Research Director"),
     MEDICAL_HEAD("Chief Medical"),
-    REQUISITIONS_HEAD("Requisitions Lead");
+    REQUISITIONS_HEAD("Requisitions Lead"),
+    COMMUNICATIONS("Communications"),
+    SUPPLY_CONSOLE("Supply Console"),
+    CENTRAL_COMMAND("Central Command");
 
     private final String displayName;
 

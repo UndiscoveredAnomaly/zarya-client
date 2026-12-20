@@ -34,10 +34,11 @@ public final class FiguraBridge {
     private static final long REQUEST_RETRY_MS = 8000;
     private static final int REQUEST_TRIES = 4;
 
-    private record Wanted(String hash, long sentAt, int tries) {
+    private record Wanted(String hash, long sentAt, int tries, boolean sleeper) {
     }
 
     private static final Map<UUID, Wanted> WANTED = new HashMap<>();
+    private static final Map<UUID, String> SLEEPERS = new HashMap<>();
     private static String lastName;
     private static String pendingName;
     private static long pendingDeadline;
@@ -166,8 +167,30 @@ public final class FiguraBridge {
                 }
             }
         }
-        WANTED.put(id, new Wanted(entry.hash(), System.currentTimeMillis(), 1));
+        WANTED.put(id, new Wanted(entry.hash(), System.currentTimeMillis(), 1, false));
         ModelClient.request(id, entry.hash());
+    }
+
+    public static boolean sleeperReady(UUID owner, String hash) {
+        if (!ModelLimits.validHash(hash)) return false;
+        if (hash.equals(SLEEPERS.get(owner))) return true;
+        if (WANTED.containsKey(owner) || !ModelClient.connected()) return false;
+        Path cached = CacheAvatarLoader.getAvatarCacheDirectory().resolve(hash + ".nbt");
+        if (Files.isRegularFile(cached)) {
+            try {
+                AvatarManager.setAvatar(owner, NbtIo.readCompressed(cached, NbtAccounter.create(ModelLimits.MAX_NBT_BYTES)));
+                SLEEPERS.put(owner, hash);
+                return true;
+            } catch (IOException | RuntimeException e) {
+                try {
+                    Files.deleteIfExists(cached);
+                } catch (IOException ignored) {
+                }
+            }
+        }
+        WANTED.put(owner, new Wanted(hash, System.currentTimeMillis(), 1, true));
+        ModelClient.request(owner, hash);
+        return false;
     }
 
     public static void hide(UUID id) {
@@ -183,14 +206,17 @@ public final class FiguraBridge {
     public static void receive(UUID owner, String hash, byte[] data) {
         Wanted wanted = WANTED.get(owner);
         if (wanted == null || !wanted.hash().equals(hash)) return;
-        ModelEntry entry = ModelClient.entryOf(owner);
-        if (entry == null || !entry.hash().equals(hash)) return;
+        if (!wanted.sleeper()) {
+            ModelEntry entry = ModelClient.entryOf(owner);
+            if (entry == null || !entry.hash().equals(hash)) return;
+        }
         if (!ModelHash.sha256(data).equals(hash)) return;
         WANTED.remove(owner);
         try {
             CompoundTag nbt = NbtIo.readCompressed(new ByteArrayInputStream(data), NbtAccounter.create(ModelLimits.MAX_NBT_BYTES));
             CacheAvatarLoader.save(hash, nbt);
             AvatarManager.setAvatar(owner, nbt);
+            if (wanted.sleeper()) SLEEPERS.put(owner, hash);
         } catch (IOException | RuntimeException e) {
             ModelClient.say("A player's avatar could not be read.");
         }
@@ -206,7 +232,7 @@ public final class FiguraBridge {
                 WANTED.remove(e.getKey());
                 continue;
             }
-            WANTED.put(e.getKey(), new Wanted(w.hash(), now, w.tries() + 1));
+            WANTED.put(e.getKey(), new Wanted(w.hash(), now, w.tries() + 1, w.sleeper()));
             ModelClient.request(e.getKey(), w.hash());
         }
     }
@@ -223,6 +249,7 @@ public final class FiguraBridge {
 
     public static void reset() {
         WANTED.clear();
+        SLEEPERS.clear();
         pendingName = null;
         uploadedHash = null;
     }

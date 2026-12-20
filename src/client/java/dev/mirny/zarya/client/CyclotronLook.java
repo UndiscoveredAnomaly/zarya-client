@@ -31,7 +31,7 @@ public final class CyclotronLook {
 
     public static AlertCode beacon(AlertCode code, CyclotronView view) {
         if (code != AlertCode.GREEN) return code;
-        if (view.warning()) return AlertCode.YELLOW;
+        if (view.warning()) return AlertCode.AMBER;
         if (view.faulting() || view.broken()) return AlertCode.RED;
         return AlertCode.GREEN;
     }

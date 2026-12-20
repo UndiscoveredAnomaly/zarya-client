@@ -65,7 +65,6 @@ import dev.mirny.zarya.panel.PanelDefs;
 import dev.mirny.zarya.net.SnapshotPayload;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -81,7 +80,6 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -103,6 +101,11 @@ public class ZaryaMod {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, ID);
+    public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<dev.mirny.zarya.entity.SleeperEntity>> SLEEPER =
+            ENTITY_TYPES.register("sleeper", () -> net.minecraft.world.entity.EntityType.Builder.<dev.mirny.zarya.entity.SleeperEntity>of(
+                    dev.mirny.zarya.entity.SleeperEntity::new, net.minecraft.world.entity.MobCategory.MISC).sized(0.9F, 0.4F).clientTrackingRange(10).build("sleeper"));
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
 
@@ -121,6 +124,22 @@ public class ZaryaMod {
             CONSOLE_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
         }
     }
+
+    public static final List<DeferredBlock<dev.mirny.zarya.block.CommsConsoleBlock>> COMMS_CONSOLES = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> COMMS_CONSOLE_ITEMS = new ArrayList<>();
+
+    static {
+        for (dev.mirny.zarya.comms.CommsConsoleKind kind : dev.mirny.zarya.comms.CommsConsoleKind.values()) {
+            DeferredBlock<dev.mirny.zarya.block.CommsConsoleBlock> block = BLOCKS.registerBlock(kind.blockId(),
+                    props -> new dev.mirny.zarya.block.CommsConsoleBlock(props, kind), plate());
+            COMMS_CONSOLES.add(block);
+            COMMS_CONSOLE_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.CommsConsoleBE>> COMMS_CONSOLE_BE =
+            BLOCK_ENTITIES.register("comms_console", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.CommsConsoleBE::new,
+                    COMMS_CONSOLES.stream().map(DeferredBlock::get).toArray(dev.mirny.zarya.block.CommsConsoleBlock[]::new)).build(null));
 
     public static final List<DeferredBlock<RackBlock>> RACKS = new ArrayList<>();
     public static final List<DeferredItem<BlockItem>> RACK_ITEMS = new ArrayList<>();
@@ -246,6 +265,36 @@ public class ZaryaMod {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<QpuMountBE>> QPU_MOUNT_BE =
             BLOCK_ENTITIES.register("qpu_mount", () -> BlockEntityType.Builder.of(QpuMountBE::new,
                     QPU_MOUNTS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+
+    public static final DeferredBlock<dev.mirny.zarya.block.CrateBlock> CRATE = BLOCKS.registerBlock("crate", dev.mirny.zarya.block.CrateBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).noLootTable());
+    public static final DeferredItem<dev.mirny.zarya.item.StampItem> STAMP_GRANTED = ITEMS.registerItem("stamp_granted",
+            props -> new dev.mirny.zarya.item.StampItem(props, dev.mirny.zarya.common.CrateStamp.GRANTED), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.StampItem> STAMP_DENIED = ITEMS.registerItem("stamp_denied",
+            props -> new dev.mirny.zarya.item.StampItem(props, dev.mirny.zarya.common.CrateStamp.DENIED), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> CRATE_ITEM = ITEMS.registerSimpleBlockItem(CRATE);
+    public static final DeferredBlock<dev.mirny.zarya.block.CrateSpawnBlock> CRATE_SPAWN = BLOCKS.registerBlock("crate_spawn", dev.mirny.zarya.block.CrateSpawnBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable());
+    public static final DeferredItem<BlockItem> CRATE_SPAWN_ITEM = ITEMS.registerSimpleBlockItem(CRATE_SPAWN);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.CrateBE>> CRATE_BE =
+            BLOCK_ENTITIES.register("crate", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.CrateBE::new, CRATE.get()).build(null));
+
+    public static final java.util.List<DeferredBlock<dev.mirny.zarya.block.LockerBlock>> LOCKERS = new java.util.ArrayList<>();
+    public static final java.util.List<DeferredItem<BlockItem>> LOCKER_ITEMS = new java.util.ArrayList<>();
+
+    static {
+        for (dev.mirny.zarya.block.LockerSkin skin : dev.mirny.zarya.block.LockerSkin.values()) {
+            DeferredBlock<dev.mirny.zarya.block.LockerBlock> block = BLOCKS.registerBlock(skin.id(),
+                    props -> new dev.mirny.zarya.block.LockerBlock(props, skin),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(net.minecraft.world.level.block.SoundType.METAL).noOcclusion());
+            LOCKERS.add(block);
+            LOCKER_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.LockerBE>> LOCKER_BE =
+            BLOCK_ENTITIES.register("locker", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.LockerBE::new,
+                    LOCKERS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
 
     public static final DeferredItem<Item> QPU = ITEMS.registerSimpleItem("qpu", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> QCC = ITEMS.registerSimpleItem("qcc", new Item.Properties().stacksTo(1));
@@ -432,6 +481,23 @@ public class ZaryaMod {
         }
     }
 
+    public static final List<DeferredBlock<dev.mirny.zarya.block.JobSpawnBlock>> JOB_SPAWNS = new ArrayList<>();
+    public static final List<DeferredItem<BlockItem>> JOB_SPAWN_ITEMS = new ArrayList<>();
+
+    static {
+        for (dev.mirny.zarya.access.IdJob job : dev.mirny.zarya.access.IdJob.values()) {
+            DeferredBlock<dev.mirny.zarya.block.JobSpawnBlock> block = BLOCKS.registerBlock("job_spawn_" + job.key(), props -> new dev.mirny.zarya.block.JobSpawnBlock(props, job),
+                    BlockBehaviour.Properties.of().noCollission().noOcclusion().noLootTable().strength(-1.0F, 3600000.0F).isValidSpawn((s, g, p, t) -> false));
+            JOB_SPAWNS.add(block);
+            JOB_SPAWN_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredBlock<dev.mirny.zarya.block.IntermediateTeleporterBlock> INTERMEDIATE_TELEPORTER =
+            BLOCKS.registerBlock("intermediate_teleporter", dev.mirny.zarya.block.IntermediateTeleporterBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().isValidSpawn((s, g, p, t) -> false));
+    public static final DeferredItem<BlockItem> INTERMEDIATE_TELEPORTER_ITEM = ITEMS.registerSimpleBlockItem(INTERMEDIATE_TELEPORTER);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SignalBE>> SIGNAL_BE =
             BLOCK_ENTITIES.register("signal", () -> BlockEntityType.Builder.of(SignalBE::new,
                     SIGNALS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -461,6 +527,10 @@ public class ZaryaMod {
             DATA_COMPONENTS.registerComponentType("id_card", b -> b.persistent(dev.mirny.zarya.access.IdCardData.CODEC)
                     .networkSynchronized(dev.mirny.zarya.access.IdCardData.STREAM_CODEC));
 
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<dev.mirny.zarya.access.RemoteMode>> REMOTE_MODE =
+            DATA_COMPONENTS.registerComponentType("remote_mode", b -> b.persistent(dev.mirny.zarya.access.RemoteMode.CODEC)
+                    .networkSynchronized(dev.mirny.zarya.access.RemoteMode.STREAM_CODEC));
+
     public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<net.minecraft.world.item.ItemStack>> ID_SLOT =
             ATTACHMENT_TYPES.register("id_slot", () -> net.neoforged.neoforge.attachment.AttachmentType
                     .builder(() -> net.minecraft.world.item.ItemStack.EMPTY)
@@ -476,6 +546,9 @@ public class ZaryaMod {
     public static final java.util.function.Supplier<net.minecraft.world.inventory.MenuType<dev.mirny.zarya.access.HeadsetMenu>> HEADSET_MENU =
             MENUS.register("headset", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
                     (id, inventory, buf) -> new dev.mirny.zarya.access.HeadsetMenu(id, inventory, buf.readVarInt())));
+    public static final java.util.function.Supplier<net.minecraft.world.inventory.MenuType<dev.mirny.zarya.access.WeaponBeaconMenu>> WEAPON_BEACON_MENU =
+            MENUS.register("weapon_beacon", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
+                    (id, inventory, buf) -> new dev.mirny.zarya.access.WeaponBeaconMenu(id, inventory, buf.readVarInt())));
 
     public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<dev.mirny.zarya.access.CharacterData>> CHARACTER =
             ATTACHMENT_TYPES.register("character", () -> net.neoforged.neoforge.attachment.AttachmentType
@@ -483,18 +556,36 @@ public class ZaryaMod {
                     .serialize(dev.mirny.zarya.access.CharacterData.CODEC).copyOnDeath().build());
 
     public static final DeferredItem<dev.mirny.zarya.item.IdCardItem> ID_CARD = ITEMS.register("id_card",
-            () -> new dev.mirny.zarya.item.IdCardItem(new Item.Properties().stacksTo(1)));
-    public static final DeferredItem<dev.mirny.zarya.item.ReaderToolItem> READER_TOOL = ITEMS.register("reader_tool",
-            () -> new dev.mirny.zarya.item.ReaderToolItem(new Item.Properties().stacksTo(1)));
+            () -> new dev.mirny.zarya.item.IdCardItem(new Item.Properties().stacksTo(1), dev.mirny.zarya.access.IdTier.NORMAL));
+    public static final DeferredItem<dev.mirny.zarya.item.IdCardItem> ID_CARD_SILVER = ITEMS.register("id_card_silver",
+            () -> new dev.mirny.zarya.item.IdCardItem(new Item.Properties().stacksTo(1), dev.mirny.zarya.access.IdTier.SILVER));
+    public static final DeferredItem<dev.mirny.zarya.item.IdCardItem> ID_CARD_GOLD = ITEMS.register("id_card_gold",
+            () -> new dev.mirny.zarya.item.IdCardItem(new Item.Properties().stacksTo(1), dev.mirny.zarya.access.IdTier.GOLD));
 
-    public static final DeferredItem<dev.mirny.zarya.item.HeadsetItem> HEADSET = ITEMS.register("headset",
-            () -> new dev.mirny.zarya.item.HeadsetItem(new Item.Properties().stacksTo(1), false));
-    public static final DeferredItem<dev.mirny.zarya.item.HeadsetItem> HEADSET_TWO_WAY = ITEMS.register("headset_two_way",
-            () -> new dev.mirny.zarya.item.HeadsetItem(new Item.Properties().stacksTo(1), true));
+    public static final DeferredItem<dev.mirny.zarya.item.IdCardItem> ID_CARD_CENTCOM = ITEMS.register("id_card_centcom",
+            () -> new dev.mirny.zarya.item.IdCardItem(new Item.Properties().stacksTo(1), dev.mirny.zarya.access.IdTier.CENTCOM));
+
+    public static dev.mirny.zarya.item.IdCardItem idCard(dev.mirny.zarya.access.IdTier tier) {
+        return switch (tier) {
+            case SILVER -> ID_CARD_SILVER.get();
+            case GOLD -> ID_CARD_GOLD.get();
+            case CENTCOM -> ID_CARD_CENTCOM.get();
+            default -> ID_CARD.get();
+        };
+    }
+    public static final DeferredItem<dev.mirny.zarya.item.DebugScrewdriverItem> DEBUG_SCREWDRIVER = ITEMS.register("debug_screwdriver",
+            () -> new dev.mirny.zarya.item.DebugScrewdriverItem(new Item.Properties().stacksTo(1)));
+
+    public static final java.util.Map<dev.mirny.zarya.common.chat.HeadsetKind, DeferredItem<dev.mirny.zarya.item.HeadsetItem>> HEADSETS =
+            new java.util.EnumMap<>(dev.mirny.zarya.common.chat.HeadsetKind.class);
     public static final java.util.Map<dev.mirny.zarya.common.chat.RadioKeyType, DeferredItem<dev.mirny.zarya.item.RadioKeyItem>> RADIO_KEYS =
             new java.util.EnumMap<>(dev.mirny.zarya.common.chat.RadioKeyType.class);
 
     static {
+        for (dev.mirny.zarya.common.chat.HeadsetKind kind : dev.mirny.zarya.common.chat.HeadsetKind.values()) {
+            HEADSETS.put(kind, ITEMS.register(kind.itemId(),
+                    () -> new dev.mirny.zarya.item.HeadsetItem(new Item.Properties().stacksTo(1), kind)));
+        }
         for (dev.mirny.zarya.common.chat.RadioKeyType type : dev.mirny.zarya.common.chat.RadioKeyType.values()) {
             RADIO_KEYS.put(type, ITEMS.register("radio_key_" + type.id(),
                     () -> new dev.mirny.zarya.item.RadioKeyItem(new Item.Properties().stacksTo(1), type)));
@@ -524,6 +615,14 @@ public class ZaryaMod {
             BLOCK_ENTITIES.register("intercom", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.IntercomBE::new,
                     INTERCOM.get()).build(null));
 
+    public static final DeferredBlock<dev.mirny.zarya.block.KeycardAuthBlock> KEYCARD_AUTH =
+            BLOCKS.registerBlock("keycard_auth", dev.mirny.zarya.block.KeycardAuthBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL));
+    public static final DeferredItem<BlockItem> KEYCARD_AUTH_ITEM = ITEMS.registerSimpleBlockItem(KEYCARD_AUTH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.KeycardAuthBE>> KEYCARD_AUTH_BE =
+            BLOCK_ENTITIES.register("keycard_auth", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.KeycardAuthBE::new,
+                    KEYCARD_AUTH.get()).build(null));
+
     public static final DeferredBlock<dev.mirny.zarya.block.KeycardReaderBlock> KEYCARD_READER =
             BLOCKS.registerBlock("keycard_reader", dev.mirny.zarya.block.KeycardReaderBlock::new,
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).noOcclusion().noCollission()
@@ -534,6 +633,23 @@ public class ZaryaMod {
                     KEYCARD_READER.get()).build(null));
 
     public static final DeferredItem<Item> DIESEL_CAN = ITEMS.registerSimpleItem("diesel_can", new Item.Properties().stacksTo(16));
+    public static final DeferredItem<dev.mirny.zarya.item.TabletItem> TABLET_DIRECTOR = ITEMS.registerItem("tablet_director", props -> new dev.mirny.zarya.item.TabletItem(props, dev.mirny.zarya.tablet.TabletKind.DIRECTOR), new Item.Properties().stacksTo(1));
+    public static final java.util.Map<dev.mirny.zarya.access.Department, DeferredItem<dev.mirny.zarya.item.DoorRemoteItem>> DOOR_REMOTES = new java.util.EnumMap<>(dev.mirny.zarya.access.Department.class);
+    public static final DeferredItem<dev.mirny.zarya.item.DoorRemoteItem> OMNI_DOOR_REMOTE = ITEMS.registerItem("omni_door_remote",
+            props -> new dev.mirny.zarya.item.DoorRemoteItem(props, null), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.WeaponBeaconItem> WEAPON_BEACON = ITEMS.registerItem("weapon_beacon",
+            dev.mirny.zarya.item.WeaponBeaconItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> MEGAPHONE = ITEMS.registerSimpleItem("megaphone", new Item.Properties().stacksTo(1));
+
+    static {
+        for (dev.mirny.zarya.access.Department department : dev.mirny.zarya.access.Department.values()) {
+            if (department == dev.mirny.zarya.access.Department.NONE) continue;
+            DOOR_REMOTES.put(department, ITEMS.registerItem(department.getSerializedName() + "_door_remote",
+                    props -> new dev.mirny.zarya.item.DoorRemoteItem(props, department), new Item.Properties().stacksTo(1)));
+        }
+    }
+
+    public static final DeferredItem<dev.mirny.zarya.item.TabletItem> TABLET_RO = ITEMS.registerItem("tablet_ro", props -> new dev.mirny.zarya.item.TabletItem(props, dev.mirny.zarya.tablet.TabletKind.REACTOR), new Item.Properties().stacksTo(1));
 
     public static final List<DeferredBlock<GeneratorBlock>> GENERATOR_BLOCKS = new ArrayList<>();
     public static final List<DeferredItem<BlockItem>> GENERATOR_ITEMS = new ArrayList<>();
@@ -649,12 +765,17 @@ public class ZaryaMod {
                     .displayItems((params, output) -> {
                         MONITOR_ITEMS.forEach(item -> output.accept(item.get()));
                         CONSOLE_ITEMS.forEach(item -> output.accept(item.get()));
+                        COMMS_CONSOLE_ITEMS.forEach(item -> output.accept(item.get()));
                         RACK_ITEMS.forEach(item -> output.accept(item.get()));
                         VALVE_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(REACTOR_CORE_ITEM.get());
                         MRSA_ITEMS.forEach(item -> output.accept(item.get()));
                         QPU_MOUNT_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(QPU.get());
+                        output.accept(CRATE_ITEM.get());
+                        output.accept(STAMP_GRANTED.get());
+                        output.accept(STAMP_DENIED.get());
+                        output.accept(CRATE_SPAWN_ITEM.get());
                         output.accept(SPENT_QPU.get());
                         output.accept(QCC.get());
                         output.accept(QPU_SYNTHESIZER_ITEM.get());
@@ -677,13 +798,19 @@ public class ZaryaMod {
                         GENERATOR_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(DIESEL_CAN.get());
                         output.accept(KEYCARD_READER_ITEM.get());
-                        output.accept(READER_TOOL.get());
+                        output.accept(DEBUG_SCREWDRIVER.get());
                         output.accept(ID_CARD.get());
+                        output.accept(ID_CARD_SILVER.get());
+                        output.accept(ID_CARD_GOLD.get());
+                        output.accept(TABLET_DIRECTOR.get());
+                        output.accept(TABLET_RO.get());
+                        DOOR_REMOTES.values().forEach(item -> output.accept(item.get()));
+                        output.accept(OMNI_DOOR_REMOTE.get());
+                        output.accept(MEGAPHONE.get());
+                        output.accept(WEAPON_BEACON.get());
                         output.accept(INTERCOM_ITEM.get());
+                        output.accept(KEYCARD_AUTH_ITEM.get());
                         COMMS_SERVER_ITEMS.forEach(item -> output.accept(item.get()));
-                        output.accept(HEADSET.get());
-                        output.accept(HEADSET_TWO_WAY.get());
-                        RADIO_KEYS.values().forEach(item -> output.accept(item.get()));
                         output.accept(TRANSFORMER_ITEM.get());
                         output.accept(SHOP_TERMINAL_ITEM.get());
                         output.accept(TRANSFORMER_PART.get());
@@ -723,10 +850,42 @@ public class ZaryaMod {
                     })
                     .build());
 
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> RADIOS_TAB = TABS.register("zarya_radios", () ->
+            CreativeModeTab.builder()
+                    .title(Component.literal("Zarya Radios"))
+                    .icon(() -> HEADSETS.get(dev.mirny.zarya.common.chat.HeadsetKind.COMMAND_ALT).get().getDefaultInstance())
+                    .displayItems((params, output) -> {
+                        for (DeferredItem<dev.mirny.zarya.item.HeadsetItem> item : HEADSETS.values()) output.accept(item.get());
+                        for (dev.mirny.zarya.common.chat.RadioLoadouts.Loadout preset : dev.mirny.zarya.common.chat.RadioLoadouts.presets()) {
+                            output.accept(dev.mirny.zarya.item.HeadsetItem.create(preset.kind(), preset.keys()));
+                        }
+                        RADIO_KEYS.values().forEach(item -> output.accept(item.get()));
+                    })
+                    .build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> LOCKERS_TAB = TABS.register("zarya_lockers", () ->
+            CreativeModeTab.builder()
+                    .title(Component.literal("Zarya Lockers"))
+                    .icon(() -> LOCKER_ITEMS.get(1).get().getDefaultInstance())
+                    .displayItems((params, output) -> LOCKER_ITEMS.forEach(item -> output.accept(item.get())))
+                    .build());
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> JOB_SPAWNS_TAB = TABS.register("zarya_job_spawns", () ->
+            CreativeModeTab.builder()
+                    .title(Component.literal("Job Spawns"))
+                    .icon(() -> JOB_SPAWN_ITEMS.get(0).get().getDefaultInstance())
+                    .displayItems((params, output) -> {
+                        output.accept(INTERMEDIATE_TELEPORTER_ITEM.get());
+                        JOB_SPAWN_ITEMS.forEach(item -> output.accept(item.get()));
+                    })
+                    .build());
+
     public ZaryaMod(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        ENTITY_TYPES.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(SLEEPER.get(), dev.mirny.zarya.entity.SleeperEntity.attributes().build()));
         TABS.register(modBus);
         DATA_COMPONENTS.register(modBus);
         ATTACHMENT_TYPES.register(modBus);
@@ -738,12 +897,25 @@ public class ZaryaMod {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(version());
+        registrar.playToClient(dev.mirny.zarya.net.CommsViewPayload.TYPE, dev.mirny.zarya.net.CommsViewPayload.CODEC, dev.mirny.zarya.net.CommsViewPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.CommsActionPayload.TYPE, dev.mirny.zarya.net.CommsActionPayload.CODEC, dev.mirny.zarya.net.CommsActionPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.TabletActionPayload.TYPE, dev.mirny.zarya.net.TabletActionPayload.CODEC, dev.mirny.zarya.net.TabletActionPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.TabletViewPayload.TYPE, dev.mirny.zarya.net.TabletViewPayload.CODEC, dev.mirny.zarya.net.TabletViewPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.RequisitionViewPayload.TYPE, dev.mirny.zarya.net.RequisitionViewPayload.CODEC, dev.mirny.zarya.net.RequisitionViewPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.CommsBannerPayload.TYPE, dev.mirny.zarya.net.CommsBannerPayload.CODEC, dev.mirny.zarya.net.CommsBannerPayload::handle);
         registrar.playToClient(SnapshotPayload.TYPE, SnapshotPayload.CODEC, SnapshotPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShiftPayload.TYPE, dev.mirny.zarya.net.ShiftPayload.CODEC, dev.mirny.zarya.net.ShiftPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShiftEndPayload.TYPE, dev.mirny.zarya.net.ShiftEndPayload.CODEC, dev.mirny.zarya.net.ShiftEndPayload::handle);
         registrar.playToServer(dev.mirny.zarya.net.ShiftContinuePayload.TYPE, dev.mirny.zarya.net.ShiftContinuePayload.CODEC, dev.mirny.zarya.net.ShiftContinuePayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.JobListPayload.TYPE, dev.mirny.zarya.net.JobListPayload.CODEC, dev.mirny.zarya.net.JobListPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.IntermissionPayload.TYPE, dev.mirny.zarya.net.IntermissionPayload.CODEC, dev.mirny.zarya.net.IntermissionPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.IntermissionActionPayload.TYPE, dev.mirny.zarya.net.IntermissionActionPayload.CODEC, dev.mirny.zarya.net.IntermissionActionPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.CharacterPayload.TYPE, dev.mirny.zarya.net.CharacterPayload.CODEC, dev.mirny.zarya.net.CharacterPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.CharacterActionPayload.TYPE, dev.mirny.zarya.net.CharacterActionPayload.CODEC, dev.mirny.zarya.net.CharacterActionPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.JobSelectPayload.TYPE, dev.mirny.zarya.net.JobSelectPayload.CODEC, dev.mirny.zarya.net.JobSelectPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.AdminPayload.TYPE, dev.mirny.zarya.net.AdminPayload.CODEC, dev.mirny.zarya.net.AdminPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronPayload.TYPE, dev.mirny.zarya.net.CyclotronPayload.CODEC, dev.mirny.zarya.net.CyclotronPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.BuildRightsPayload.TYPE, dev.mirny.zarya.net.BuildRightsPayload.CODEC, dev.mirny.zarya.net.BuildRightsPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.SealPayload.TYPE, dev.mirny.zarya.net.SealPayload.CODEC, dev.mirny.zarya.net.SealPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.SynthPayload.TYPE, dev.mirny.zarya.net.SynthPayload.CODEC, dev.mirny.zarya.net.SynthPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronDosePayload.TYPE, dev.mirny.zarya.net.CyclotronDosePayload.CODEC, dev.mirny.zarya.net.CyclotronDosePayload::handle);
@@ -756,6 +928,7 @@ public class ZaryaMod {
         registrar.playToClient(dev.mirny.zarya.net.ZonesPayload.TYPE, dev.mirny.zarya.net.ZonesPayload.CODEC, dev.mirny.zarya.net.ZonesPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ZoneSelectionPayload.TYPE, dev.mirny.zarya.net.ZoneSelectionPayload.CODEC, dev.mirny.zarya.net.ZoneSelectionPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ZoneBordersPayload.TYPE, dev.mirny.zarya.net.ZoneBordersPayload.CODEC, dev.mirny.zarya.net.ZoneBordersPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.AlarmPayload.TYPE, dev.mirny.zarya.net.AlarmPayload.CODEC, dev.mirny.zarya.net.AlarmPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.IntercomSpeakPayload.TYPE, dev.mirny.zarya.net.IntercomSpeakPayload.CODEC, dev.mirny.zarya.net.IntercomSpeakPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ChatLinePayload.TYPE, dev.mirny.zarya.net.ChatLinePayload.CODEC, dev.mirny.zarya.net.ChatLinePayload::handle);
         registrar.configurationToClient(dev.mirny.zarya.net.AuthHelloPayload.TYPE, dev.mirny.zarya.net.AuthHelloPayload.CODEC, dev.mirny.zarya.net.AuthHelloPayload::handle);

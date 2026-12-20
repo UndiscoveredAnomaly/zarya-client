@@ -18,7 +18,7 @@ public final class BeaconLook {
     public static Frame frame(AlertCode code, double time, double phaseDeg, double viewDeg) {
         double period = Math.max(code.period(), 0.001);
         switch (code.pattern()) {
-            case ROTATE -> {
+            case ROTATE, ROTATE_FLASH -> {
                 double angle = phaseDeg + 360 * time / period;
                 float sweep = (float) Math.max(flash(angle, viewDeg), flash(angle + 180, viewDeg));
                 return new Frame(1, OFF_LENS + (1 - OFF_LENS) * sweep, (float) angle, true);

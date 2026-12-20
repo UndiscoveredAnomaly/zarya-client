@@ -4946,7 +4946,7 @@
       }
     },
     {
-      "name": "department_strip",
+      "name": "status_light",
       "from": [
         6,
         10.5,
@@ -5006,12 +5006,11 @@
         "north": {
           "uv": [
             6,
-            3,
+            2,
             10,
-            3.75
+            2.75
           ],
-          "texture": "#tex",
-          "tintindex": 0
+          "texture": "#tex"
         }
       }
     },

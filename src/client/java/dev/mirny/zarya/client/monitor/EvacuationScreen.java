@@ -15,7 +15,7 @@ final class EvacuationScreen {
     }
 
     static void draw(Canvas c, MiniMonitorSize size, int w, int h, Snapshot s) {
-        ScreenLogic.EvacStage stage = ScreenLogic.evacStage(s.evacAge());
+        ScreenLogic.EvacStage stage = ScreenLogic.evacStage(s.evacAge(), s.evacDepartAt());
         if (stage == ScreenLogic.EvacStage.CLOSED) sign(c, size, w, h, s);
         else active(c, size, w, h, s, stage);
     }
@@ -62,7 +62,7 @@ final class EvacuationScreen {
         String head = ScreenLogic.evacHeadline(stage);
         String detail = ScreenLogic.evacDetail(stage);
         boolean counting = stage != ScreenLogic.EvacStage.DEPARTED;
-        String count = DressingScreens.countdown(ScreenLogic.evacSecondsToNext(s.evacAge()));
+        String count = DressingScreens.countdown(ScreenLogic.evacSecondsToNext(s.evacAge(), s.evacDepartAt()));
         float edge = DressingScreens.edge(size);
 
         switch (size) {

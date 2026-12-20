@@ -8,6 +8,7 @@ public enum ZoneKind {
     PUMPING_STATION("pumping_station", "Pumping Station", 0x2EC4B6),
     ENGINEERING("engineering", "Engineering", 0xFFA62B),
     REACTOR_CONTROL("reactor_control", "Reactor Control", 0xFF4D4D),
+    REACTOR_CONTROL_ROOM("reactor_control_room", "Reactor Control Room", 0xFF8A5C),
     REACTOR_CHAMBER("reactor_chamber", "Reactor Chamber", 0xFF2E93),
     SURFACE("surface", "Surface", 0x8BD450),
     RESIDENTIAL("residential", "Residential", 0xFFD23F),
@@ -27,7 +28,9 @@ public enum ZoneKind {
     CYCLOTRON("cyclotron", "Cyclotron", 0x7B61FF),
     CYCLOTRON_INNER("cyclotron_inner", "Cyclotron Inner", 0xFF3D81),
     QPU_SYNTHESIZER("qpu_synthesizer", "QPU Synthesizer", 0x39E07A),
-    TARTARUS_SEAL("tartarus_seal", "Tartarus Seal", 0xD1495B);
+    TARTARUS_SEAL("tartarus_seal", "Tartarus Seal", 0xD1495B),
+    DEPARTURES("departures", "Departures", 0x4FD1C5),
+    EVACUATED("evacuated", "Evacuated", 0x9AE66E);
 
     public final String id;
     public final String display;

@@ -1,0 +1,111 @@
+{
+  "parent": "zarya:item/id_card_base",
+  "textures": {
+    "card": "zarya_ss13:item/id_card_centcom/central_command",
+    "particle": "zarya_ss13:item/id_card_centcom/central_command"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "zarya:trim": 1
+      },
+      "model": "zarya:item/id_card_centcom/central_command"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 2
+      },
+      "model": "zarya:item/id_card_centcom/death_commando"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 3
+      },
+      "model": "zarya:item/id_card_centcom/ert_intern"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 4
+      },
+      "model": "zarya:item/id_card_centcom/ert_commander"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 5
+      },
+      "model": "zarya:item/id_card_centcom/ert_security"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 6
+      },
+      "model": "zarya:item/id_card_centcom/ert_engineering"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 7
+      },
+      "model": "zarya:item/id_card_centcom/ert_medical"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 8
+      },
+      "model": "zarya:item/id_card_centcom/ert_chaplain"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 9
+      },
+      "model": "zarya:item/id_card_centcom/ert_janitor"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 10
+      },
+      "model": "zarya:item/id_card_centcom/ert_clown"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 11
+      },
+      "model": "zarya:item/id_card_centcom/centcom_commander"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 12
+      },
+      "model": "zarya:item/id_card_centcom/centcom_official"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 13
+      },
+      "model": "zarya:item/id_card_centcom/admiral"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 14
+      },
+      "model": "zarya:item/id_card_centcom/special_ops_officer"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 15
+      },
+      "model": "zarya:item/id_card_centcom/centcom_intern"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 16
+      },
+      "model": "zarya:item/id_card_centcom/centcom_medical_officer"
+    },
+    {
+      "predicate": {
+        "zarya:trim": 17
+      },
+      "model": "zarya:item/id_card_centcom/centcom_research_officer"
+    }
+  ]
+}

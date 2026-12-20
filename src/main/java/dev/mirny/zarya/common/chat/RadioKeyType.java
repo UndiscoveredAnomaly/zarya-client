@@ -23,7 +23,7 @@ public enum RadioKeyType {
     CAPTAIN("Captain", EnumSet.of(RadioChannel.COMMAND, RadioChannel.ENGINEERING, RadioChannel.REACTOR_OPS,
             RadioChannel.REQUISITIONS, RadioChannel.MEDICAL, RadioChannel.SERVICE, RadioChannel.SCIENCE, RadioChannel.SECURITY),
             EnumSet.noneOf(RadioChannel.class)),
-    SYNDICATE("Syndicate", EnumSet.allOf(RadioChannel.class), EnumSet.of(RadioChannel.SYNDICATE)),
+    SYNDICATE("Syndicate", EnumSet.complementOf(EnumSet.of(RadioChannel.CENTRAL_COMMAND)), EnumSet.of(RadioChannel.SYNDICATE)),
     CENTRAL_COMMAND("Central Command", EnumSet.of(RadioChannel.CENTRAL_COMMAND), EnumSet.noneOf(RadioChannel.class));
 
     private final String label;

@@ -2,6 +2,7 @@ package dev.mirny.zarya.item;
 
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.HeadsetMenu;
+import dev.mirny.zarya.common.chat.HeadsetKind;
 import dev.mirny.zarya.common.chat.RadioAccess;
 import dev.mirny.zarya.common.chat.RadioKeyType;
 import java.util.ArrayList;
@@ -21,15 +22,19 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 public class HeadsetItem extends Item {
-    private final boolean twoWay;
+    private final HeadsetKind kind;
 
-    public HeadsetItem(Properties properties, boolean twoWay) {
+    public HeadsetItem(Properties properties, HeadsetKind kind) {
         super(properties);
-        this.twoWay = twoWay;
+        this.kind = kind;
+    }
+
+    public HeadsetKind kind() {
+        return kind;
     }
 
     public boolean twoWay() {
-        return twoWay;
+        return kind.twoWay();
     }
 
     public static List<ItemStack> keyStacks(ItemStack headset) {
@@ -46,8 +51,8 @@ public class HeadsetItem extends Item {
         return out;
     }
 
-    public static ItemStack create(boolean twoWay, List<RadioKeyType> keys) {
-        ItemStack stack = new ItemStack(twoWay ? ZaryaMod.HEADSET_TWO_WAY.get() : ZaryaMod.HEADSET.get());
+    public static ItemStack create(HeadsetKind kind, List<RadioKeyType> keys) {
+        ItemStack stack = new ItemStack(ZaryaMod.HEADSETS.get(kind).get());
         List<ItemStack> held = new ArrayList<>();
         for (RadioKeyType key : keys) held.add(new ItemStack(ZaryaMod.RADIO_KEYS.get(key).get()));
         stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(held));
@@ -67,7 +72,7 @@ public class HeadsetItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal(twoWay ? "Two-way" : "Receive only").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal(twoWay() ? "Two-way" : "Receive only").withStyle(ChatFormatting.GRAY));
         List<RadioKeyType> keys = keys(stack);
         if (keys.isEmpty()) {
             tooltip.add(Component.literal("Keys: none").withStyle(ChatFormatting.GRAY));

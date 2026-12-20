@@ -23,6 +23,7 @@ public final class ChatMode {
             case LOOC, OOC -> new Label(ChatLook.label(category), ChatLook.OUT_OF_CHARACTER);
             case STAFF -> new Label("STAFF", ChatLook.STAFF);
             case WHISPER -> new Label("WHISPER", ChatLook.WHISPER);
+            case EMOTE -> new Label("EMOTE", SPEECH_COLOUR);
             default -> new Label("SAY", SPEECH_COLOUR);
         };
     }

@@ -29,6 +29,46 @@
       "zarya:critical"
     ]
   },
+  "sfx.alert_green": {
+    "sounds": [
+      "zarya:alert_green"
+    ]
+  },
+  "sfx.alert_blue": {
+    "sounds": [
+      "zarya:alert_blue"
+    ]
+  },
+  "sfx.alert_amber": {
+    "sounds": [
+      "zarya:alert_amber"
+    ]
+  },
+  "sfx.alert_red": {
+    "sounds": [
+      "zarya:alert_red"
+    ]
+  },
+  "sfx.alert_delta": {
+    "sounds": [
+      "zarya:alert_delta"
+    ]
+  },
+  "sfx.alert_gamma": {
+    "sounds": [
+      "zarya:alert_gamma"
+    ]
+  },
+  "sfx.alert_epsilon": {
+    "sounds": [
+      "zarya:alert_epsilon"
+    ]
+  },
+  "sfx.alert_omega": {
+    "sounds": [
+      "zarya:alert_omega"
+    ]
+  },
   "sfx.click_error": {
     "sounds": [
       "zarya:click_error"
@@ -164,7 +204,7 @@
   },
   "sfx.tartarus_seal_alarm": {
     "sounds": [
-      "zarya_ntm:tartarus_seal_alarm"
+      "zarya:tartarus_loop"
     ]
   },
   "sfx.hydraulic_lift": {
@@ -360,6 +400,12 @@
     "sounds": [
       "zarya:synth_door_close"
     ]
+  },
+  "sfx.announcement": {
+    "sounds": [
+      "zarya:announcement"
+    ],
+    "subtitle": "subtitles.zarya.announcement"
   },
   "sfx.reader_click": {
     "sounds": [

@@ -34,13 +34,14 @@ public final class CpmBridge {
     private static final long REQUEST_RETRY_MS = 8000;
     private static final int REQUEST_TRIES = 4;
 
-    private record Wanted(String hash, long sentAt, int tries) {
+    private record Wanted(String hash, long sentAt, int tries, String sleeperName) {
     }
 
     private static final Map<String, CompletableFuture<byte[]>> RESOURCES = new ConcurrentHashMap<>();
     private static final Map<UUID, Wanted> WANTED = new HashMap<>();
     private static final Map<UUID, String> HAVE = new HashMap<>();
     private static final Map<UUID, String> LINKS = new HashMap<>();
+    private static final Map<UUID, String> SLEEPERS = new HashMap<>();
     private static String lastName;
 
     private CpmBridge() {
@@ -201,19 +202,26 @@ public final class CpmBridge {
         if (entry.hash().equals(HAVE.get(owner))) return;
         String old = LINKS.get(owner);
         if (old != null) expect(old);
-        WANTED.put(owner, new Wanted(entry.hash(), System.currentTimeMillis(), 1));
+        WANTED.put(owner, new Wanted(entry.hash(), System.currentTimeMillis(), 1, null));
         ModelClient.request(owner, entry.hash());
     }
 
     public static void receive(UUID owner, String hash, byte[] data) {
         Wanted wanted = WANTED.get(owner);
         if (wanted == null || !wanted.hash().equals(hash)) return;
-        ModelEntry entry = ModelClient.entryOf(owner);
-        if (entry == null || !entry.hash().equals(hash)) return;
+        if (wanted.sleeperName() == null) {
+            ModelEntry entry = ModelClient.entryOf(owner);
+            if (entry == null || !entry.hash().equals(hash)) return;
+        }
         if (!ModelHash.sha256(data).equals(hash)) return;
         WANTED.remove(owner);
         try {
             CpmBlob blob = CpmBlob.decode(data);
+            if (wanted.sleeperName() != null) {
+                if (blob.overflow().length > 0) offer(blob.link(), blob.overflow());
+                SLEEPERS.put(owner, give(owner, wanted.sleeperName(), blob.dataBlock()) ? hash : "!" + hash);
+                return;
+            }
             HAVE.put(owner, hash);
             if (blob.overflow().length > 0) {
                 LINKS.put(owner, blob.link());
@@ -221,6 +229,30 @@ public final class CpmBridge {
             }
         } catch (IOException e) {
             ModelClient.say("A player's model could not be read.");
+        }
+    }
+
+    public static boolean sleeperReady(UUID owner, String name, String hash) {
+        if (!ModelLimits.validHash(hash)) return false;
+        String state = SLEEPERS.get(owner);
+        if (hash.equals(state)) return true;
+        if (state != null && state.endsWith(hash)) return false;
+        if (WANTED.containsKey(owner) || !ModelClient.connected()) return false;
+        WANTED.put(owner, new Wanted(hash, System.currentTimeMillis(), 1, name));
+        ModelClient.request(owner, hash);
+        return false;
+    }
+
+    private static boolean give(UUID owner, String name, byte[] dataBlock) {
+        try {
+            Object access = Class.forName("com.tom.cpm.shared.MinecraftClientAccess").getMethod("get").invoke(null);
+            Object loader = access.getClass().getMethod("getDefinitionLoader").invoke(access);
+            Object profile = new com.mojang.authlib.GameProfile(owner, name);
+            Class.forName("com.tom.cpm.shared.definition.ModelDefinitionLoader").getMethod("setModel", Object.class, byte[].class, boolean.class).invoke(loader, profile, dataBlock, true);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOGGER.warn("Could not give CPM the model of the sleeping body of {}", name, e);
+            return false;
         }
     }
 
@@ -234,7 +266,7 @@ public final class CpmBridge {
                 WANTED.remove(e.getKey());
                 continue;
             }
-            WANTED.put(e.getKey(), new Wanted(w.hash(), now, w.tries() + 1));
+            WANTED.put(e.getKey(), new Wanted(w.hash(), now, w.tries() + 1, w.sleeperName()));
             ModelClient.request(e.getKey(), w.hash());
         }
     }
@@ -248,6 +280,7 @@ public final class CpmBridge {
         WANTED.clear();
         HAVE.clear();
         LINKS.clear();
+        SLEEPERS.clear();
         RESOURCES.clear();
     }
 }

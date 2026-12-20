@@ -212,7 +212,7 @@ public final class MonitorScreens {
         Op.field(c, 984, 620, 208, "SETTING  SC-203", Op.pct(s.overclock()), "%", 0);
     }
 
-    static String cblState(Snapshot s, int i) {
+    public static String cblState(Snapshot s, int i) {
         Mode mode = Mode.values()[s.mode()];
         if (s.tripped(i)) return "TRIPPED";
         if (mode == Mode.OFFLINE) return "OFFLINE";

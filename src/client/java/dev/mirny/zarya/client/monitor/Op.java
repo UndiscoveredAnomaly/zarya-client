@@ -258,12 +258,12 @@ final class Op {
     }
 
     static int codeInk(AlertCode code) {
-        return code == AlertCode.BLACK ? WHITE : 0xFF111111;
+        return code == AlertCode.EPSILON ? WHITE : 0xFF111111;
     }
 
     static void codeChip(Canvas c, float x, float y, float w, float h, AlertCode code, boolean full, float px) {
         c.rect(x, y, w, h, 0xFF000000 | code.rgb());
-        if (code == AlertCode.BLACK) frame(c, x, y, w, h, 0xFF555555, 1.5F);
+        if (code == AlertCode.EPSILON) frame(c, x, y, w, h, 0xFF555555, 1.5F);
         String txt = full ? "CODE " + code.word() + "   " + code.strip() : "CODE " + code.word();
         float size = fit(c, txt, px, w - 16);
         tc(c, txt, x + w / 2, y + h / 2 + size * 0.35F, size, codeInk(code));

@@ -2,6 +2,7 @@ package dev.mirny.zarya.block;
 
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.AccessFlag;
+import dev.mirny.zarya.access.ReaderOverride;
 import dev.mirny.zarya.common.ServerLogic;
 import java.util.EnumSet;
 import java.util.Set;
@@ -37,6 +38,7 @@ public class KeycardReaderBE extends BlockEntity {
     public boolean granted;
     public long animStart = Long.MIN_VALUE / 2;
     public String animTrim = "";
+    public ReaderOverride override = ReaderOverride.NONE;
 
     public KeycardReaderBE(BlockPos pos, BlockState state) {
         super(ZaryaMod.KEYCARD_READER_BE.get(), pos, state);
@@ -50,6 +52,13 @@ public class KeycardReaderBE extends BlockEntity {
         if (level == null) return;
         animStart = level.getGameTime();
         animTrim = trim;
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    public void setOverride(ReaderOverride next) {
+        override = next;
+        if (level == null) return;
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
@@ -68,12 +77,14 @@ public class KeycardReaderBE extends BlockEntity {
         tag.putString("phase", phase.name());
         tag.putInt("timer", timer);
         tag.putBoolean("granted", granted);
+        tag.putString("override", override.key());
         if (target != null) tag.put("target", NbtUtils.writeBlockPos(target));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        override = ReaderOverride.byKey(tag.getString("override"));
         if (tag.contains("anim_start")) {
             animStart = tag.getLong("anim_start");
             animTrim = tag.getString("anim_trim");
@@ -97,6 +108,7 @@ public class KeycardReaderBE extends BlockEntity {
         CompoundTag tag = new CompoundTag();
         tag.putLong("anim_start", animStart);
         tag.putString("anim_trim", animTrim);
+        tag.putString("override", override.key());
         return tag;
     }
 

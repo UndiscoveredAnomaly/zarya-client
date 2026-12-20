@@ -25,6 +25,7 @@ public final class ReaderConfigScreen extends Screen {
     private boolean remote;
     private boolean toggle;
     private Department department;
+    private final boolean locker;
     private Button modeButton;
     private Button outputButton;
     private Button accessButton;
@@ -39,8 +40,9 @@ public final class ReaderConfigScreen extends Screen {
     private int panelWidth;
 
     public ReaderConfigScreen(ReaderConfigData data) {
-        super(Component.literal("Keycard Reader"));
+        super(Component.literal(data.locker() ? "Secure Locker" : "Keycard Reader"));
         this.data = data;
+        locker = data.locker();
         flags.addAll(data.required());
         requireAll = data.requireAll();
         remote = data.remote();
@@ -54,6 +56,10 @@ public final class ReaderConfigScreen extends Screen {
         left = (width - panelWidth) / 2;
         top = Math.max(8, (height - 214 - 2 * ROW) / 2) + 26;
         int half = (panelWidth - GAP) / 2;
+        if (locker) {
+            initLocker(half);
+            return;
+        }
         int y = top;
 
         modeButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
@@ -101,10 +107,37 @@ public final class ReaderConfigScreen extends Screen {
         }
         y += (all.length + columns - 1) / columns * ROW + 4;
 
-        saveButton = addRenderableWidget(Button.builder(Component.literal("Save"), b -> save())
+        saveButton = addRenderableWidget(Button.builder(Component.literal("Save"), b -> save(false))
                 .bounds(left, y, half, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
                 .bounds(left + half + GAP, y, half, 20).build());
+        refresh();
+    }
+
+    private void initLocker(int half) {
+        top = Math.max(8, (height - 150) / 2) + 26;
+        int y = top;
+        accessButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            requireAll = !requireAll;
+            refresh();
+        }).bounds(left, y, half, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Clear access"), b -> flags.clear())
+                .bounds(left + half + GAP, y, half, 20).build());
+        y += ROW + 2;
+        int columns = 4;
+        int flagWidth = (panelWidth - (columns - 1) * GAP) / columns;
+        AccessFlag[] all = AccessFlag.values();
+        for (int i = 0; i < all.length; i++) {
+            addRenderableWidget(new FlagButton(left + (i % columns) * (flagWidth + GAP), y + (i / columns) * ROW, flagWidth, 20, all[i]));
+        }
+        y += (all.length + columns - 1) / columns * ROW + 4;
+        int third = (panelWidth - 2 * GAP) / 3;
+        addRenderableWidget(Button.builder(Component.literal("Sync"), b -> save(true))
+                .bounds(left, y, third, 20).build());
+        saveButton = addRenderableWidget(Button.builder(Component.literal("Save"), b -> save(false))
+                .bounds(left + third + GAP, y, third, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
+                .bounds(left + 2 * (third + GAP), y, third, 20).build());
         refresh();
     }
 
@@ -139,16 +172,21 @@ public final class ReaderConfigScreen extends Screen {
     }
 
     private boolean valid() {
+        if (locker) return true;
         if (remote && target() == null) return false;
         return toggle || (pulse() >= ReaderConfigData.MIN_PULSE && pulse() <= ReaderConfigData.MAX_PULSE);
     }
 
     private void refresh() {
         if (saveButton == null) return;
+        if (locker) {
+            accessButton.setMessage(Component.literal("Needs: " + (requireAll ? "All selected" : "Any selected")));
+            return;
+        }
         modeButton.setMessage(Component.literal("Output: " + (remote ? "Remote redstone block" : "Normal")));
         outputButton.setMessage(Component.literal("Type: " + (toggle ? "Toggle" : "Push")));
         accessButton.setMessage(Component.literal("Needs: " + (requireAll ? "All selected" : "Any selected")));
-        departmentButton.setMessage(Component.literal("Strip: " + department.displayName()));
+        departmentButton.setMessage(Component.literal("Department: " + department.displayName()));
         for (EditBox box : new EditBox[] {xBox, yBox, zBox}) {
             box.setEditable(remote);
             box.active = remote;
@@ -158,11 +196,17 @@ public final class ReaderConfigScreen extends Screen {
         saveButton.active = valid();
     }
 
-    private void save() {
+    private void save(boolean sync) {
         if (!valid()) return;
+        if (locker) {
+            PacketDistributor.sendToServer(new ReaderConfigSavePayload(new ReaderConfigData(data.pos(), flags, requireAll, false,
+                    false, null, data.pulseSeconds(), Department.NONE, true, sync)));
+            onClose();
+            return;
+        }
         BlockPos target = target();
         PacketDistributor.sendToServer(new ReaderConfigSavePayload(new ReaderConfigData(data.pos(), flags, requireAll, remote,
-                toggle, target, toggle ? data.pulseSeconds() : pulse(), department)));
+                toggle, target, toggle ? data.pulseSeconds() : pulse(), department, false, false)));
         onClose();
     }
 
@@ -175,13 +219,14 @@ public final class ReaderConfigScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         BlockPos pos = data.pos();
-        graphics.drawCenteredString(font, "Keycard Reader", width / 2, top - 24, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, locker ? "Secure Locker" : "Keycard Reader", width / 2, top - 24, 0xFFFFFFFF);
         if (valid()) {
             graphics.drawCenteredString(font, "at " + pos.getX() + " " + pos.getY() + " " + pos.getZ(), width / 2, top - 13, 0xFF9A958B);
         } else {
             String problem = remote && target() == null ? "Enter all three target coordinates." : "Pulse must be 1 to 60 seconds.";
             graphics.drawCenteredString(font, problem, width / 2, top - 13, 0xFFFF6A5A);
         }
+        if (locker) return;
         int labelColor = remote ? 0xFFD9D4CB : 0xFF6B675F;
         graphics.drawString(font, "Target", left, top + ROW + 6, labelColor);
         graphics.drawString(font, "Pulse (s)", left, top + 2 * ROW + 6, toggle ? 0xFF6B675F : 0xFFD9D4CB);

@@ -57,9 +57,9 @@ public class AlertBeaconRenderer implements BlockEntityRenderer<AlertBeaconBE> {
         Quaternionf turn = rotation(facing);
         BeaconLook.Frame frame = BeaconLook.frame(code, time, phase, viewAngle(be, turn));
         int light = LightTexture.pack(Math.max(LightTexture.block(packedLight), MIN_BLOCK_LIGHT), LightTexture.sky(packedLight));
-        int rgb = code.beaconRgb();
+        int rgb = code.beaconRgb(time);
         double outset = be.getBlockState().getBlock() instanceof AlertBeaconBlock block ? block.outset() : 0;
-        BeaconLights.submit(be.getBlockPos(), turn, outset, frame, code);
+        BeaconLights.submit(be.getBlockPos(), turn, outset, frame, rgb);
         float seen = seenFromCamera(be, turn, outset);
 
         int statics = model.part("static");

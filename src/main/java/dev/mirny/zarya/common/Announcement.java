@@ -28,7 +28,7 @@ public record Announcement(Source source, String speaker, Level level, String me
     }
 
     public enum Cue {
-        NONE, STARTUP, IMPORTANT
+        NONE, SILENT, STARTUP, IMPORTANT
     }
 
     public enum Scope {

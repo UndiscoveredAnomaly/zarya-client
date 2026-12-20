@@ -1,0 +1,17 @@
+{
+  "parent": "zarya:item/door_remote/service_open",
+  "overrides": [
+    {
+      "predicate": {
+        "zarya:mode": 0.5
+      },
+      "model": "zarya:item/door_remote/service_bolt"
+    },
+    {
+      "predicate": {
+        "zarya:mode": 1.0
+      },
+      "model": "zarya:item/door_remote/service_emergency"
+    }
+  ]
+}

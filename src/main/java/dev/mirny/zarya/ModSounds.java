@@ -24,9 +24,23 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MRSA_INSTABILITY_2 = sound("music.mrsa_instability_2");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_WALKIE = sound("sfx.radio_walkie");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANNOUNCEMENT = sound("sfx.announcement");
     public static final DeferredHolder<SoundEvent, SoundEvent> READER_CLICK = sound("sfx.reader_click");
     public static final DeferredHolder<SoundEvent, SoundEvent> READER_GRANTED = sound("sfx.reader_granted");
     public static final DeferredHolder<SoundEvent, SoundEvent> READER_DENIED = sound("sfx.reader_denied");
+
+    public static final java.util.Map<dev.mirny.zarya.common.AlertCode, DeferredHolder<SoundEvent, SoundEvent>> ALERTS =
+            new java.util.EnumMap<>(dev.mirny.zarya.common.AlertCode.class);
+
+    static {
+        for (dev.mirny.zarya.common.AlertCode code : dev.mirny.zarya.common.AlertCode.values()) {
+            ALERTS.put(code, sound("sfx.alert_" + code.id()));
+        }
+    }
+
+    public static DeferredHolder<SoundEvent, SoundEvent> alert(dev.mirny.zarya.common.AlertCode code) {
+        return ALERTS.get(code);
+    }
 
     public static final DeferredHolder<SoundEvent, SoundEvent> TARTARUS_SEAL_MOVE = sound("sfx.tartarus_seal_move");
     public static final DeferredHolder<SoundEvent, SoundEvent> TARTARUS_SEAL_ALARM = sound("sfx.tartarus_seal_alarm");
@@ -84,6 +98,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_SHUTDOWN = sound("sfx.cyclotron_shutdown");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_UNSTABLE = sound("sfx.cyclotron_unstable");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_ALARM = sound("sfx.cyclotron_alarm");
+    public static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> ALARM_FILES = alarmFiles();
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_INNER = sound("sfx.cyclotron_blast_inner");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_RD = sound("sfx.cyclotron_blast_rd");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_BLAST_FAR = sound("sfx.cyclotron_blast_far");
@@ -115,6 +130,22 @@ public final class ModSounds {
 
     public static DeferredHolder<SoundEvent, SoundEvent> shiftGrade(dev.mirny.zarya.common.Grade grade) {
         return GRADE.get(grade);
+    }
+
+    private static java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> alarmFiles() {
+        java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> files = new java.util.LinkedHashMap<>();
+        files.put("alarm_startup", ALARM_STARTUP);
+        files.put("alarm_container", ALARM_CONTAINER);
+        files.put("alarm_reactor", ALARM_REACTOR);
+        files.put("alarm_ams", ALARM_AMS);
+        files.put("alarm_bass", ALARM_BASS);
+        files.put("alarm_md", ALARM_MD);
+        files.put("alarm_roblox", ALARM_ROBLOX);
+        files.put("alarm_damaged", ALARM_DAMAGED);
+        files.put("powersurge_alarm", POWERSURGE_ALARM);
+        files.put("meltdown_alarm", MELTDOWN_ALARM);
+        files.put("cyclotron_alarm", CYCLOTRON_ALARM);
+        return java.util.Collections.unmodifiableMap(files);
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {

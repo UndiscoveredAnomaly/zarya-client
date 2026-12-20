@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class TabListRawNameMixin {
     @Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true)
     private void zarya$rawName(PlayerInfo info, CallbackInfoReturnable<Component> cir) {
-        cir.setReturnValue(Component.literal(info.getProfile().getName()));
+        Component tagged = info.getTabListDisplayName();
+        cir.setReturnValue(tagged != null ? tagged : Component.literal(info.getProfile().getName()));
     }
 }

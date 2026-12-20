@@ -65,6 +65,12 @@ public interface ServerLogic {
     default void coreTick(Level level, BlockPos pos) {
     }
 
+    default void tabletAction(IPayloadContext context, dev.mirny.zarya.net.TabletActionPayload payload) {
+    }
+
+    default void commsAction(IPayloadContext context, dev.mirny.zarya.net.CommsActionPayload payload) {
+    }
+
     default void breakerCoreTick(Level level, BlockPos pos, BlockState state) {
     }
 
@@ -82,6 +88,24 @@ public interface ServerLogic {
 
     default InteractionResult synthUse(dev.mirny.zarya.block.SynthBE be, Level level, BlockPos anchor, Player player, ItemStack stack,
                                        double x, double y, double z) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default int lockerSlots() {
+        return LockerSlots.DEFAULT;
+    }
+
+    default InteractionResult lockerUse(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.LockerBE be, Player player) {
+        return InteractionResult.SUCCESS;
+    }
+
+    default void lockerTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.LockerBE be) {
+    }
+
+    default void crateTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.CrateBE be) {
+    }
+
+    default InteractionResult crateUse(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.CrateBE be, Player player) {
         return InteractionResult.SUCCESS;
     }
 
@@ -176,6 +200,33 @@ public interface ServerLogic {
     default void shiftContinue(IPayloadContext context) {
     }
 
+    default void jobSpawnPlaced(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, dev.mirny.zarya.access.IdJob job, float yaw) {
+    }
+
+    default void crateSpawnPlaced(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+    }
+
+    default void crateSpawnRemoved(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+    }
+
+    default void teleporterPlaced(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+    }
+
+    default void teleporterRemoved(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+    }
+
+    default void jobSpawnRemoved(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+    }
+
+    default void characterAction(dev.mirny.zarya.net.CharacterActionPayload payload, IPayloadContext context) {
+    }
+
+    default void intermissionAction(dev.mirny.zarya.net.IntermissionActionPayload payload, IPayloadContext context) {
+    }
+
+    default void jobSelect(dev.mirny.zarya.net.JobSelectPayload payload, IPayloadContext context) {
+    }
+
     default void modelPayload(IPayloadContext context, net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
     }
 
@@ -188,11 +239,28 @@ public interface ServerLogic {
     default void readerRemoved(Level level, BlockPos pos, BlockState state) {
     }
 
-    default InteractionResult readerToolUse(net.minecraft.world.item.context.UseOnContext context) {
+    default void doorRemote(Level level, Player player, dev.mirny.zarya.access.Department department,
+                            dev.mirny.zarya.access.RemoteMode mode, BlockPos clicked) {
+    }
+
+    default InteractionResult screwdriverUse(net.minecraft.world.item.context.UseOnContext context) {
         return InteractionResult.PASS;
     }
 
     default void readerConfigSave(IPayloadContext context, dev.mirny.zarya.access.ReaderConfigData data) {
+    }
+
+    default InteractionResult keycardAuthPress(dev.mirny.zarya.block.KeycardAuthBE be, Level level, BlockPos pos, Player player, dev.mirny.zarya.common.AlertCode code) {
+        return InteractionResult.PASS;
+    }
+
+    default void keycardAuthTick(Level level, BlockPos pos, dev.mirny.zarya.block.KeycardAuthBE be) {
+    }
+
+    default void keycardAuthCardRemoved(Level level, BlockPos pos) {
+    }
+
+    default void keycardAuthRemoved(Level level, BlockPos pos) {
     }
 
     default void commsServerToggle(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, dev.mirny.zarya.common.chat.RadioChannel channel) {

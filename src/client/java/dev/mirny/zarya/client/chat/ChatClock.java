@@ -12,7 +12,7 @@ public final class ChatClock {
     }
 
     public static String label() {
-        if (ShiftHud.number() > 0) return shortClock(ShiftHud.left());
+        if (ShiftHud.number() > 0) return shortClock(ShiftHud.elapsed());
         return LocalTime.now().format(WALL);
     }
 

@@ -52,7 +52,7 @@ public final class BeaconLights {
     private BeaconLights() {
     }
 
-    public static void submit(BlockPos pos, Quaternionf turn, double outset, BeaconLook.Frame frame, AlertCode code) {
+    public static void submit(BlockPos pos, Quaternionf turn, double outset, BeaconLook.Frame frame, int rgb) {
         if (broken || !BeaconLightSettings.enabled() || frame.level() < 0.01F) return;
         Vector3f u = turn.transform(new Vector3f(1, 0, 0));
         Vector3f v = turn.transform(new Vector3f(0, 0, 1));
@@ -61,7 +61,7 @@ public final class BeaconLights {
         double y = pos.getY() + 0.5 + axis.y * (LAMP_OFFSET + outset);
         double z = pos.getZ() + 0.5 + axis.z * (LAMP_OFFSET + outset);
         ENTRIES.put(pos.asLong(), new Entry(pos.immutable(), x, y, z, new double[]{u.x, u.y, u.z}, new double[]{v.x, v.y, v.z},
-                new double[]{axis.x, axis.y, axis.z}, Math.toRadians(frame.angle()), frame.level(), !frame.sweeping(), code.beaconRgb()));
+                new double[]{axis.x, axis.y, axis.z}, Math.toRadians(frame.angle()), frame.level(), !frame.sweeping(), rgb));
     }
 
     static void beginFrame() {
@@ -125,6 +125,7 @@ public final class BeaconLights {
         int count = Math.min(near.size(), BeaconLightMath.MAX_BEACONS);
 
         ensureAtlas();
+        BeaconOcclusion.beginPass(count);
         BeaconOcclusion.Grid[] grids = new BeaconOcclusion.Grid[count];
         int[] slotOf = new int[count];
         boolean[] taken = new boolean[BeaconLightMath.MAX_BEACONS];

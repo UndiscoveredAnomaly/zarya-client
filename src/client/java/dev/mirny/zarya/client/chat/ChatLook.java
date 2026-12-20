@@ -28,7 +28,7 @@ public final class ChatLook {
             case REACTOR_OPS -> 0x7FA6EE;
             case REQUISITIONS -> 0xD4B17F;
             case MEDICAL -> 0x6FD2DC;
-            case CENTRAL_COMMAND -> 0x7FD4A0;
+            case CENTRAL_COMMAND -> 0x2681A5;
             case SYNDICATE -> 0xC23A35;
             case SERVICE -> 0x9BD67A;
             case SCIENCE -> 0xC39BE6;
@@ -44,7 +44,7 @@ public final class ChatLook {
             case DATUM -> WHITE;
             case SYSTEM -> SYSTEM;
             case STAFF -> STAFF;
-            case SAY -> CREAM;
+            case SAY, EMOTE -> CREAM;
         };
     }
 

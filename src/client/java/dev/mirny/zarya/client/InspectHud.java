@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class InspectHud {
-    public static final KeyMapping MODIFIER = new KeyMapping("key.zarya.inspect_modifier", org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT, "key.categories.zarya");
+    public static final KeyMapping MODIFIER = new KeyMapping("key.zarya.inspect_modifier", org.lwjgl.glfw.GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.zarya");
 
     private static final ResourceLocation UNKNOWN = ResourceLocation.fromNamespaceAndPath("zarya_ss13", "textures/gui/inspect_unknown.png");
     private static final long SHOW_MILLIS = 8000;
@@ -72,7 +72,7 @@ public final class InspectHud {
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         InspectData d = active();
-        if (d == null || mc.options.hideGui || mc.player == null) return;
+        if (d == null || mc.options.hideGui || RecordMode.on() || mc.player == null) return;
         Font font = mc.font;
         boolean card = d.hasId() && !d.trim().isEmpty();
         int textX = PAD + 39;
@@ -91,7 +91,7 @@ public final class InspectHud {
         g.renderOutline(x, y, WIDTH, height, LINE);
 
         if (card) {
-            ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("zarya_ss13", "textures/item/id_card/" + d.trim() + ".png");
+            ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("zarya_ss13", "textures/item/" + (dev.mirny.zarya.access.CentcomJob.byKey(d.trim()).isPresent() ? "id_card_centcom/" : "id_card/") + d.trim() + ".png");
             g.blit(tex, x + PAD, y + PAD, 32, 32, 24, 12, 36, 36, 256, 256);
         } else {
             g.blit(UNKNOWN, x + PAD, y + PAD, 32, 32, 0, 0, 9, 9, 9, 9);

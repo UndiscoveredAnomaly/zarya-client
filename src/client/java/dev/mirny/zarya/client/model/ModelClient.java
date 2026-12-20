@@ -38,8 +38,10 @@ public final class ModelClient {
             apply(entry);
         } else if (payload instanceof ModelDataPayload data) {
             ModelEntry owner = ROSTER.get(data.owner());
-            if (owner == null) return;
-            if (owner.kind() == ModelKind.CPM) CpmBridge.receive(data.owner(), data.hash(), data.data());
+            if (owner == null) {
+                CpmBridge.receive(data.owner(), data.hash(), data.data());
+                if (FiguraSupport.present()) FiguraBridge.receive(data.owner(), data.hash(), data.data());
+            } else if (owner.kind() == ModelKind.CPM) CpmBridge.receive(data.owner(), data.hash(), data.data());
             else if (owner.kind() == ModelKind.FIGURA && FiguraSupport.present()) FiguraBridge.receive(data.owner(), data.hash(), data.data());
         } else if (payload instanceof ModelPingPayload ping) {
             if (FiguraSupport.present()) FiguraBridge.receivePing(ping.owner(), ping.id(), ping.data());

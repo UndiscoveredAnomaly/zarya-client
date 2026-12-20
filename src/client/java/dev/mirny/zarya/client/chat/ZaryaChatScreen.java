@@ -7,6 +7,7 @@ import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
@@ -111,6 +112,8 @@ public final class ZaryaChatScreen extends ChatScreen {
         drawTab(g);
         drawLog(g);
         drawInputRow(g, mouseX, mouseY, partialTick);
+        Style hover = styleAt(mouseX, mouseY);
+        if (hover != null && hover.getHoverEvent() != null) g.renderComponentHoverEffect(font, hover, mouseX, mouseY);
     }
 
     private void drawTab(GuiGraphics g) {
@@ -179,6 +182,32 @@ public final class ZaryaChatScreen extends ChatScreen {
         input.setWidth(Math.max(40, hintX - labelRight - 8));
         input.render(g, mouseX, mouseY, partialTick);
         ((ChatScreenAccessor) (Object) this).zarya$suggestions().render(g, mouseX, mouseY);
+    }
+
+    private Style styleAt(double mouseX, double mouseY) {
+        int top = logTop();
+        int bottom = logBottom();
+        if (mouseX < px || mouseX > px + pw || mouseY < top || mouseY > bottom) return null;
+        int y = bottom - contentHeight + scroll;
+        for (Line line : lines) {
+            if (mouseY >= y && mouseY < y + line.height()) {
+                if (line.text() == FormattedCharSequence.EMPTY) return null;
+                int x = (int) Math.floor((mouseX - (px + PAD)) / line.scale());
+                if (x < 0) return null;
+                return font.getSplitter().componentStyleAtWidth(line.text(), x);
+            }
+            y += line.height();
+        }
+        return null;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            Style style = styleAt(mouseX, mouseY);
+            if (style != null && style.getClickEvent() != null && handleComponentClicked(style)) return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

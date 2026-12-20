@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.mirny.zarya.mixin.malisis",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.mirny.zarya.common.MalisisMixinPlugin",
+  "mixins": [
+    "HbmFireDoorCollisionMixin",
+    "HbmVehicleDoorCollisionMixin",
+    "HbmRoundAirlockDoorCollisionMixin",
+    "HbmQeContainmentDoorCollisionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

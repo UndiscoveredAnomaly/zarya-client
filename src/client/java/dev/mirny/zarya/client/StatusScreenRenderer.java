@@ -168,7 +168,7 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
             int t = (int) Math.ceil(s.stageTimer());
             banner = String.format("MELTDOWN %s   %d:%02d%s", meltdown, t / 60, t % 60, s.evacOpen() ? "   EVACUATE" : "");
         } else if (s.codeYellow()) {
-            banner = "CODE YELLOW   MRSA DEGRADING";
+            banner = "MRSA DEGRADING";
             bannerColor = AMBER;
         }
         if (banner != null) {

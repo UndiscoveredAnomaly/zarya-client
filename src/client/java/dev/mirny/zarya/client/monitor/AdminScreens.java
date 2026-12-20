@@ -34,7 +34,7 @@ public final class AdminScreens {
     private AdminScreens() {
     }
 
-    public static void draw(Canvas raw, MonitorKind kind, Snapshot s, AdminView v, double timeLeft, float time) {
+    public static void draw(Canvas raw, MonitorKind kind, Snapshot s, AdminView v, double shiftTime, float time) {
         if (!s.powerOn()) {
             raw.layer(0);
             raw.rect(0, 0, W, H, OFF);
@@ -46,7 +46,7 @@ public final class AdminScreens {
         c.layer(0);
         c.rect(0, 0, w, h, Op.BG);
         switch (kind) {
-            case SHIFT_STATUS -> shift(c, w, h, s, v, timeLeft);
+            case SHIFT_STATUS -> shift(c, w, h, s, v, shiftTime);
             case UPGRADE_SHOP -> shop(c, w, h, v);
             case FACILITY_STATUS -> facility(c, w, h, s, v);
             default -> {
@@ -74,13 +74,13 @@ public final class AdminScreens {
         return value > 0 ? String.valueOf(value) : "----";
     }
 
-    private static void shift(Canvas c, float w, float h, Snapshot s, AdminView v, double timeLeft) {
+    private static void shift(Canvas c, float w, float h, Snapshot s, AdminView v, double shiftTime) {
         header(c, w, "SHIFT STATUS");
         Op.tr(c, "SHIFT " + AdminView.number(v.shift()), w - 20, 34, 30, Op.TX);
 
         Op.blk(c, 24, 62, 590, 312, "SHIFT CLOCK");
-        Op.t(c, "TIME LEFT", 44, 142, 16, Op.DIM2);
-        Op.tr(c, AdminView.clock(timeLeft), 594, 148, 72, Op.FV);
+        Op.t(c, "SHIFT TIME", 44, 142, 16, Op.DIM2);
+        Op.tr(c, AdminView.clock(shiftTime), 594, 148, 72, Op.FV);
         Op.rowF(c, 44, 206, 550, "QUOTA", mwh(v.quota()), Op.TX, 22);
         Op.rowF(c, 44, 250, 550, "DELIVERED", mwh(v.delivered()), Op.WATER, 22);
         Op.lbar(c, 44, 272, 550, 22, v.quota() > 0 ? v.delivered() / v.quota() : 0, Op.WATER, -1, 44);
@@ -214,13 +214,13 @@ public final class AdminScreens {
         Op.tr(c, "ADMINISTRATION", w - 20, 32, 16, Op.DIM2);
         AlertCode alert = s.alertCode();
         c.rect(24, 62, 500, 110, 0xFF000000 | alert.rgb());
-        if (alert == AlertCode.BLACK) Op.frame(c, 24, 62, 500, 110, 0xFF555555, 2);
-        int ink = alert == AlertCode.BLACK ? Op.WHITE : 0xFF102414;
+        if (alert == AlertCode.EPSILON) Op.frame(c, 24, 62, 500, 110, 0xFF555555, 2);
+        int ink = alert == AlertCode.EPSILON ? Op.WHITE : 0xFF102414;
         String word = "CODE " + alert.word();
         Op.tc(c, word, 274, 120, Op.fit(c, word, 58, 470), ink);
         Op.tc(c, alert.strip(), 274, 154, Op.fit(c, alert.strip(), 18, 470), ink);
         boolean lockdown = ScreenLogic.lockdown(s, dev.mirny.zarya.ClientState.p4Clock());
-        ScreenLogic.EvacStage evac = ScreenLogic.evacStage(s.evacAge());
+        ScreenLogic.EvacStage evac = ScreenLogic.evacStage(s.evacAge(), s.evacDepartAt());
         Meltdown meltdown = Meltdown.values()[s.meltdown()];
         boolean evacClosed = evac == ScreenLogic.EvacStage.CLOSED;
         String[][] top = {{"LOCKDOWN", lockdown ? "ACTIVE" : "NONE"}, {"EVACUATION", evacClosed ? "CLOSED" : "OPEN"},
@@ -255,7 +255,6 @@ public final class AdminScreens {
                 new int[]{s.powerOn() ? Op.OK : Op.AL, s.gridUp(Grid.EXTERNAL) ? Op.OK : Op.AL, gens ? Op.WARN : Op.DIM2,
                         v.transformerBroken() ? Op.AL : Op.OK, v.capacitors() == 4 ? Op.OK : Op.WARN, Op.TX});
         ScreenLogic.ChamberState chamber = ScreenLogic.chamberState(s);
-        boolean coolantFault = alert == AlertCode.CYAN;
         boolean monitors = s.monitorState() == Snapshot.MONITORS_ON;
         card(c, 24 + 2 * (cw + 14), y1, cw, h1, "SAFETY", new String[][]{
                 {"CHAMBER", switch (chamber) {
@@ -263,11 +262,11 @@ public final class AdminScreens {
                     case SUIT_REQUIRED -> "SUIT REQUIRED";
                     case DO_NOT_ENTER -> "DO NOT ENTER";
                 }},
-                {"COOLANT", coolantFault ? "FAULT" : "NOMINAL"},
+                {"COOLANT", "NOMINAL"},
                 {"RESERVOIR", Op.pct(s.reservoir()) + " %"},
                 {"MONITORS", monitors ? "ONLINE" : "OFFLINE"}},
                 new int[]{chamber == ScreenLogic.ChamberState.SAFE_TO_ENTER ? Op.OK : chamber == ScreenLogic.ChamberState.SUIT_REQUIRED ? Op.WARN : Op.AL,
-                        coolantFault ? Op.WARN : Op.OK, Op.TX, monitors ? Op.OK : Op.DIM2});
+                        Op.OK, Op.TX, monitors ? Op.OK : Op.DIM2});
         String[][] qpu = new String[QpuHealth.UNITS + 2][];
         int[] qc = new int[QpuHealth.UNITS + 2];
         for (int i = 0; i < QpuHealth.UNITS; i++) {

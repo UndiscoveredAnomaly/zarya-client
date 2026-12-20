@@ -37,21 +37,21 @@ public final class ScreenLogic {
         return ChamberState.SUIT_REQUIRED;
     }
 
-    public static EvacStage evacStage(double evacAge) {
+    public static EvacStage evacStage(double evacAge, double departAt) {
         if (evacAge < 0) return EvacStage.CLOSED;
         if (evacAge < EvacScript.ARRIVE_AT) return EvacStage.INBOUND;
         if (evacAge < EvacScript.DOORS_OPEN_AT) return EvacStage.ARRIVING;
-        if (evacAge < EvacScript.DOORS_CLOSE_AT) return EvacStage.BOARDING;
-        if (evacAge < EvacScript.DEPART_AT) return EvacStage.DOORS_CLOSING;
+        if (evacAge < EvacScript.doorsClose(departAt)) return EvacStage.BOARDING;
+        if (evacAge < departAt) return EvacStage.DOORS_CLOSING;
         return EvacStage.DEPARTED;
     }
 
-    public static double evacSecondsToNext(double evacAge) {
-        return switch (evacStage(evacAge)) {
+    public static double evacSecondsToNext(double evacAge, double departAt) {
+        return switch (evacStage(evacAge, departAt)) {
             case INBOUND -> EvacScript.ARRIVE_AT - evacAge;
             case ARRIVING -> EvacScript.DOORS_OPEN_AT - evacAge;
-            case BOARDING -> EvacScript.DOORS_CLOSE_AT - evacAge;
-            case DOORS_CLOSING -> EvacScript.DEPART_AT - evacAge;
+            case BOARDING -> EvacScript.doorsClose(departAt) - evacAge;
+            case DOORS_CLOSING -> departAt - evacAge;
             case CLOSED, DEPARTED -> 0;
         };
     }

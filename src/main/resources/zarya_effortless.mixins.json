@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.mirny.zarya.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.mirny.zarya.common.EffortlessMixinPlugin",
+  "client": [
+    "client.effortless.EffortlessEventsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

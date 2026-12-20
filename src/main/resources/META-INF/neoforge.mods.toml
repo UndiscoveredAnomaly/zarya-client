@@ -40,6 +40,13 @@ versionRange = "[0.1.6,0.2)"
 ordering = "NONE"
 side = "CLIENT"
 
+[[dependencies.zarya]]
+modId = "malisisdoorsreborn"
+type = "optional"
+versionRange = "[1.0.20]"
+ordering = "AFTER"
+side = "BOTH"
+
 [[mixins]]
 config = "zarya.mixins.json"
 
@@ -48,3 +55,12 @@ config = "zarya_figura.mixins.json"
 
 [[mixins]]
 config = "zarya_cpm.mixins.json"
+
+[[mixins]]
+config = "zarya_malisis.mixins.json"
+
+[[mixins]]
+config = "zarya_effortless.mixins.json"
+
+[[mixins]]
+config = "zarya_create.mixins.json"

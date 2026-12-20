@@ -1,0 +1,38 @@
+package dev.mirny.zarya.common;
+
+public enum RequisitionItem {
+    QCC("Quantum Computing Chip", "QCC", 3, 1000),
+    EMPTY_FUEL_CELLS("Empty Fuel Cell", "EMPTY CELL", 6, 800),
+    STABLE_FUEL_CELLS("Stable Fuel Cell", "STABLE CELL", 3, 3600),
+    DIESEL("Diesel Can", "DIESEL", 4, 600),
+    BLANK_ID_CARDS("Blank ID Card", "BLANK ID", 5, 1500),
+    CAPACITORS("Capacitor", "CAPACITOR", 4, 1200),
+    FUEL_LINE_SECTIONS("Fuel Line Section", "FUEL LINE", 2, 600),
+    TRANSFORMER_PART("Transformer Part", "XFMR PART", 1, 1500),
+    CYCLOTRON_REPAIR_KIT("Cyclotron Repair Kit", "CYC REPAIR KIT", 1, 2000);
+
+    public final String name;
+    public final String shortName;
+    public final int count;
+    public final int price;
+
+    RequisitionItem(String name, String shortName, int count, int price) {
+        this.name = name;
+        this.shortName = shortName;
+        this.count = count;
+        this.price = price;
+    }
+
+    public String consoleLabel() {
+        return shortName + " X" + count;
+    }
+
+    public String crateLabel() {
+        return name.toUpperCase(java.util.Locale.ROOT) + " X" + count;
+    }
+
+    public static RequisitionItem at(int index) {
+        RequisitionItem[] all = values();
+        return index >= 0 && index < all.length ? all[index] : null;
+    }
+}

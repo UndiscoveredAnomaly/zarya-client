@@ -26,6 +26,6 @@ public final class ChatBridge {
         if (event instanceof ClientChatReceivedEvent.System system && system.isOverlay()) return;
         ComponentContents contents = event.getMessage().getContents();
         if (contents instanceof TranslatableContents translatable && ChatClassifier.joinOrLeave(translatable.getKey())) return;
-        ChatLog.add(ChatClassifier.system(event.getMessage().getString(), time, now));
+        ChatLog.add(ChatClassifier.systemMessage(event.getMessage(), time, now));
     }
 }

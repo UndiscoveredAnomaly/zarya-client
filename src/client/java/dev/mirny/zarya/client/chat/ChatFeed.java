@@ -57,7 +57,7 @@ public final class ChatFeed {
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.screen instanceof ChatScreen) return;
+        if (dev.mirny.zarya.client.RecordMode.hidden(mc) || mc.screen instanceof ChatScreen) return;
         List<ChatEntry> all = ChatLog.snapshot();
         if (all.isEmpty()) return;
         long now = System.currentTimeMillis();

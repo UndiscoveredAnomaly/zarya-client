@@ -24,6 +24,7 @@ public class ZaryaClient {
     public static class ModEvents {
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(ZaryaMod.SLEEPER.get(), SleeperRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CONSOLE_BE.get(), PanelRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.RACK_BE.get(), RackRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.VALVE_BE.get(), ValveRenderer::new);
@@ -36,6 +37,8 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.COOLANT_RESERVOIR_BE.get(), CoolantReservoirRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.MRSA_BE.get(), MrsaRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.QPU_MOUNT_BE.get(), QpuMountRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CRATE_BE.get(), CrateRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.LOCKER_BE.get(), LockerRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CBL_EMITTER_BE.get(), CblEmitterRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CBL_FUEL_CELL_BE.get(), CblFuelCellRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_MOUNT_BE.get(), CyclotronMountRenderer::new);
@@ -60,6 +63,26 @@ public class ZaryaClient {
                 }
             };
             event.registerItem(qpu, ZaryaMod.QPU.get(), ZaryaMod.SPENT_QPU.get());
+            IClientItemExtensions requisition = new IClientItemExtensions() {
+                private RequisitionItemRenderer renderer;
+
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (renderer == null) renderer = new RequisitionItemRenderer();
+                    return renderer;
+                }
+            };
+            event.registerItem(requisition, ZaryaMod.CRATE_ITEM.get(), ZaryaMod.STAMP_GRANTED.get(), ZaryaMod.STAMP_DENIED.get());
+            IClientItemExtensions lockers = new IClientItemExtensions() {
+                private LockerItemRenderer renderer;
+
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (renderer == null) renderer = new LockerItemRenderer();
+                    return renderer;
+                }
+            };
+            event.registerItem(lockers, ZaryaMod.LOCKER_ITEMS.stream().map(item -> (net.minecraft.world.item.Item) item.get()).toArray(net.minecraft.world.item.Item[]::new));
             IClientItemExtensions qcc = new IClientItemExtensions() {
                 private QccItemRenderer renderer;
 
@@ -85,6 +108,7 @@ public class ZaryaClient {
         @SubscribeEvent
         public static void registerMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
             event.register(ZaryaMod.HEADSET_MENU.get(), HeadsetScreen::new);
+            event.register(ZaryaMod.WEAPON_BEACON_MENU.get(), WeaponBeaconScreen::new);
         }
 
         @SubscribeEvent
@@ -121,6 +145,7 @@ public class ZaryaClient {
         @SubscribeEvent
         public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientState.reset();
+            BuildRights.reset();
             MusicManager.reset();
             AlarmManager.reset();
             ReactorHum.reset();

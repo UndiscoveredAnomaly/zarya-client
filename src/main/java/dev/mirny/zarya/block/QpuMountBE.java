@@ -17,6 +17,7 @@ public class QpuMountBE extends BlockEntity {
 
     private final QpuSwap swap = new QpuSwap();
     private long moveStart = SETTLED;
+    private int seenShift;
 
     public QpuMountBE(BlockPos pos, BlockState blockState) {
         super(ZaryaMod.QPU_MOUNT_BE.get(), pos, blockState);
@@ -24,6 +25,14 @@ public class QpuMountBE extends BlockEntity {
 
     public QpuSwap swap() {
         return swap;
+    }
+
+    public int seenShift() {
+        return seenShift;
+    }
+
+    public void seenShift(int value) {
+        seenShift = value;
     }
 
     public long moveStart() {

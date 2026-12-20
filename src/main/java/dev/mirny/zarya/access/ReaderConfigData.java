@@ -9,7 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 public record ReaderConfigData(BlockPos pos, Set<AccessFlag> required, boolean requireAll, boolean remote, boolean toggle,
-                               BlockPos target, int pulseSeconds, Department department) {
+                               BlockPos target, int pulseSeconds, Department department, boolean locker, boolean sync) {
     public static final int MIN_PULSE = 1;
     public static final int MAX_PULSE = 60;
 
@@ -25,6 +25,8 @@ public record ReaderConfigData(BlockPos pos, Set<AccessFlag> required, boolean r
                 if (d.target != null) buf.writeBlockPos(d.target);
                 buf.writeVarInt(d.pulseSeconds);
                 buf.writeEnum(d.department);
+                buf.writeBoolean(d.locker);
+                buf.writeBoolean(d.sync);
             },
             buf -> {
                 BlockPos pos = buf.readBlockPos();
@@ -37,7 +39,9 @@ public record ReaderConfigData(BlockPos pos, Set<AccessFlag> required, boolean r
                 BlockPos target = buf.readBoolean() ? buf.readBlockPos() : null;
                 int pulse = buf.readVarInt();
                 Department department = buf.readEnum(Department.class);
-                return new ReaderConfigData(pos, flags, requireAll, remote, toggle, target, pulse, department);
+                boolean locker = buf.readBoolean();
+                boolean sync = buf.readBoolean();
+                return new ReaderConfigData(pos, flags, requireAll, remote, toggle, target, pulse, department, locker, sync);
             });
 
     public ReaderConfigData {
@@ -46,6 +50,11 @@ public record ReaderConfigData(BlockPos pos, Set<AccessFlag> required, boolean r
 
     public static ReaderConfigData of(KeycardReaderBE be) {
         return new ReaderConfigData(be.getBlockPos(), be.required, be.requireAll, be.remote, be.toggle, be.target,
-                be.pulseTicks / 20, be.getBlockState().getValue(KeycardReaderBlock.DEPARTMENT));
+                be.pulseTicks / 20, be.getBlockState().getValue(KeycardReaderBlock.DEPARTMENT), false, false);
+    }
+
+    public static ReaderConfigData of(dev.mirny.zarya.block.LockerBE be) {
+        return new ReaderConfigData(be.getBlockPos(), be.required, be.requireAll, false, false, null, ReaderConfigData.MIN_PULSE,
+                Department.NONE, true, false);
     }
 }

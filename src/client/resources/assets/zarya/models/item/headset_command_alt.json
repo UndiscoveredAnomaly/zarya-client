@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/radio/headset_command_alt"
+  }
+}

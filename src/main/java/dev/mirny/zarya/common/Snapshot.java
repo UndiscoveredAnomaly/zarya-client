@@ -24,7 +24,7 @@ public record Snapshot(
         boolean prep, double startupAge, int[] ports, double evacAge, double shutdownAge, int shutdownResult,
         int alert, double standDown, double endAge,
         int grid, int gridBits, double demandMw, boolean meetingDemand, double[] genFuel,
-        int qpuBits, int qpuSeed, double qpuGlitchAge) {
+        int qpuBits, int qpuSeed, double qpuGlitchAge, double evacDepartAt) {
 
     public static final int MONITORS_OFF = 0;
     public static final int MONITORS_BLANK = 1;
@@ -45,7 +45,7 @@ public record Snapshot(
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
                 massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
-                qpuGlitchAge);
+                qpuGlitchAge, evacDepartAt);
     }
 
     public Snapshot withMonitorError(int code) {
@@ -55,7 +55,7 @@ public record Snapshot(
                 code, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
                 massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
-                qpuGlitchAge);
+                qpuGlitchAge, evacDepartAt);
     }
 
     public Snapshot withQpu(int bits, int seed, double glitch) {
@@ -65,7 +65,7 @@ public record Snapshot(
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
                 massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, bits, seed,
-                glitch);
+                glitch, evacDepartAt);
     }
 
     public Snapshot withMonitorState(int state) {
@@ -75,7 +75,7 @@ public record Snapshot(
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massBits, massLevel,
                 massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
-                qpuGlitchAge);
+                qpuGlitchAge, evacDepartAt);
     }
 
     public QpuHealth qpuHealth(int unit) {
@@ -263,7 +263,7 @@ public record Snapshot(
                 filled(ReactorConstants.VENTS, 1), 0b11, filled(ReactorConstants.MASS_RAILS, ReactorConstants.MASS_START_LEVEL),
                 new double[ReactorConstants.MASS_RAILS], new double[ReactorConstants.MASS_RAILS], 0, new double[ReactorConstants.CBLS],
                 false, -1, idlePorts(), -1, -1, 0, AlertCode.GREEN.ordinal(), -1, -1,
-                Grid.EXTERNAL.ordinal(), 1 << Grid.EXTERNAL.ordinal(), 0, false, filled(ReactorConstants.GENERATORS, 1), 0, 0, -1);
+                Grid.EXTERNAL.ordinal(), 1 << Grid.EXTERNAL.ordinal(), 0, false, filled(ReactorConstants.GENERATORS, 1), 0, 0, -1, EvacScript.DEPART_AT);
     }
 
     private static int[] idlePorts() {

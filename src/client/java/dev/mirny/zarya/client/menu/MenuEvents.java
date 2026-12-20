@@ -59,6 +59,14 @@ public final class MenuEvents {
     }
 
     @SubscribeEvent
+    public static void onTerrain(ScreenEvent.Render.Pre event) {
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
+            event.setCanceled(true);
+            ZaryaTerrainScreen.draw(event.getGuiGraphics(), event.getScreen().width, event.getScreen().height);
+        }
+    }
+
+    @SubscribeEvent
     public static void onKey(ScreenEvent.KeyPressed.Pre event) {
         if (event.getKeyCode() != GLFW.GLFW_KEY_ESCAPE || !(event.getScreen() instanceof ConnectScreen) || !LoginFlow.active()) {
             return;
@@ -79,7 +87,9 @@ public final class MenuEvents {
 
     @SubscribeEvent
     public static void onSelectMusic(SelectMusicEvent event) {
-        if (Minecraft.getInstance().level == null) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean lobby = mc.screen instanceof IntermissionScreen || mc.screen instanceof JobPreferencesScreen || mc.screen instanceof JobSelectorScreen;
+        if (mc.level == null || lobby) {
             event.overrideMusic(new Music(ModSounds.MENU_MUSIC, 0, 0, true));
         }
     }

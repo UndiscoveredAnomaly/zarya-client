@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zarya:block/keycard_auth"
+    },
+    "facing=east": {
+      "model": "zarya:block/keycard_auth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zarya:block/keycard_auth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zarya:block/keycard_auth",
+      "y": 270
+    }
+  }
+}

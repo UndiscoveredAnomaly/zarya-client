@@ -18,6 +18,7 @@ public final class ChatSamples {
                 ChatEntry.speech(ChatCategory.WHISPER, "Dana Okoye", "Don't tell Command the quota is at 61 percent.", time, now),
                 ChatEntry.radio(RadioChannel.COMMAND, "Site Director Hale", "Hold the overclock until Engineering clears P-202.", false, time, now),
                 ChatEntry.speech(ChatCategory.SAY, "Mara Voss", "Copy that. I'll be in the coolant hall.", time, now),
+                ChatEntry.speech(ChatCategory.EMOTE, "Mara Voss", "nods and heads for the coolant hall.", time, now),
                 ChatEntry.speech(ChatCategory.LOOC, "Elias", "is the shift timer visible somewhere?", time, now),
                 ChatEntry.speech(ChatCategory.OOC, "Elias", "brb two minutes", time, now),
                 ChatEntry.speech(ChatCategory.STAFF, "Admin", "Elias is idle at the cargo door, leave him.", time, now),

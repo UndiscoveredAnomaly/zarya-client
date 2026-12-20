@@ -22,13 +22,20 @@
     "client.CreativeModeInventoryScreenMixin",
     "client.TabListRawNameMixin",
     "client.PlayerNameplateMixin",
-    "client.ChatScreenAccessor"
+    "client.ChatScreenAccessor",
+    "client.BuildRightsMixin"
   ],
   "server": [
     "server.ServerLoginMixin",
     "server.CreativeIdSlotMixin",
     "server.PlayerInfoUpdateMixin",
-    "server.PlayerInfoRemoveMixin"
+    "server.PlayerInfoRemoveMixin",
+    "server.ProfilePermissionsMixin",
+    "server.PlayerListStaffMixin",
+    "server.PlayerLimitBypassMixin",
+    "server.GameMasterBlocksMixin",
+    "server.GameModeAbilitiesMixin",
+    "server.RestrictedPayloadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

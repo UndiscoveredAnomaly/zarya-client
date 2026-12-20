@@ -4,20 +4,21 @@ import dev.mirny.zarya.common.Announcement.Level;
 
 public enum AlertCode {
     GREEN("green", 0x5CE08A, Level.NOTICE, Tier.CALM, 0, "NORMAL OPERATIONS", Pattern.OFF, 0),
-    BLUE("blue", 0x4D9BFF, Level.NOTICE, Tier.CALM, 0, "REACTOR STARTUP", Pattern.ROTATE, 4),
-    YELLOW("yellow", 0xFFD400, Level.CAUTION, Tier.ALERT, 1, "MRSA DEGRADING", Pattern.ROTATE, 3),
-    ORANGE("orange", 0xFF7A1A, Level.WARNING, Tier.ALERT, 2, "MRSA BELOW 50%", Pattern.ROTATE, 2),
-    RED("red", 0xFF3B30, Level.CRITICAL, Tier.ALERT, 3, "PREPARE TO EVACUATE", Pattern.ROTATE, 1.2),
-    BLACK("black", 0x0A0A0A, Level.CRITICAL, Tier.ALERT, 4, "CONTAINMENT LOST", Pattern.PULSE, 2),
-    CYAN("cyan", 0x22D3EE, Level.CAUTION, Tier.ALERT, -1, "COOLANT FAULT", Pattern.STEADY, 0),
-    GRAY("gray", 0x9AA3AD, Level.WARNING, Tier.ALERT, -1, "POWER LOST", Pattern.FLICKER, 0.9),
-    VIOLET("violet", 0xB36BFF, Level.DANGER, Tier.ALERT, -1, "RADIOLOGICAL HAZARD", Pattern.PULSE, 3),
-    WHITE("white", 0xF2F6FA, Level.NOTICE, Tier.NOTICE, -1, "ALL CLEAR", Pattern.STEADY, 0),
-    GOLD("gold", 0xD9A21B, Level.NOTICE, Tier.NOTICE, -1, "INSPECTION IN PROGRESS", Pattern.STEADY, 0);
+    BLUE("blue", 0x4D9BFF, Level.NOTICE, Tier.CALM, 1, "HIGH ALERT / READINESS", Pattern.ROTATE, 4),
+    AMBER("amber", 0xFFB000, Level.CAUTION, Tier.ALERT, 2, "PREPARE TO SHELTER OR EVACUATE", Pattern.ROTATE, 2.0),
+    RED("red", 0xFF3B30, Level.WARNING, Tier.ALERT, 3, "SHELTER IN PLACE", Pattern.ROTATE, 1.2),
+    DELTA("delta", 0x8E1B1B, Level.DANGER, Tier.ALERT, 4, "CALL TO ARMS", Pattern.PULSE, 1.5),
+    GAMMA("gamma", 0xB36BFF, Level.DANGER, Tier.ALERT, 5, "EVACUATION ORDER", Pattern.ROTATE, 1.0),
+    EPSILON("epsilon", 0x141414, Level.CRITICAL, Tier.ALERT, 6, "SITE CONTROL LOST", Pattern.ROTATE_FLASH, 1.0),
+    OMEGA("omega", 0x2681A5, Level.CRITICAL, Tier.ALERT, 7, "CENTRAL COMMAND CONTROL", Pattern.ROTATE, 3.0);
 
     public enum Tier { CALM, NOTICE, ALERT }
 
-    public enum Pattern { OFF, ROTATE, PULSE, STEADY, FLICKER }
+    public enum Pattern { OFF, ROTATE, ROTATE_FLASH, PULSE, STEADY, FLICKER }
+
+    public static final double FLASH_SECONDS = 0.35;
+    public static final int FLASH_RED = 0xFF2020;
+    public static final int FLASH_AMBER = 0xFFB000;
 
     private final String id;
     private final int rgb;
@@ -67,8 +68,12 @@ public enum AlertCode {
         return tier == Tier.ALERT;
     }
 
+    public boolean locksAlert() {
+        return this == OMEGA;
+    }
+
     public boolean onLadder() {
-        return rank >= 0;
+        return true;
     }
 
     public int rank() {
@@ -76,7 +81,7 @@ public enum AlertCode {
     }
 
     public boolean atLeast(AlertCode other) {
-        return rank >= 0 && other.rank >= 0 && rank >= other.rank;
+        return rank >= other.rank;
     }
 
     public String strip() {
@@ -92,7 +97,12 @@ public enum AlertCode {
     }
 
     public int beaconRgb() {
-        return this == BLACK ? 0xFF2020 : rgb;
+        return this == EPSILON ? FLASH_RED : rgb;
+    }
+
+    public int beaconRgb(double time) {
+        if (pattern != Pattern.ROTATE_FLASH) return beaconRgb();
+        return (long) Math.floor(time / FLASH_SECONDS) % 2 == 0 ? FLASH_RED : FLASH_AMBER;
     }
 
     public static AlertCode byId(String id) {

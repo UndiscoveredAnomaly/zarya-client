@@ -3,6 +3,12 @@ package dev.mirny.zarya.client;
 import dev.mirny.zarya.ClientState;
 import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.common.Snapshot;
+import dev.mirny.zarya.zone.ZoneKind;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -14,16 +20,25 @@ import net.minecraft.util.RandomSource;
 
 public final class AlarmManager {
     private static final float ALARM_VOLUME = 0.8F;
-    private static final float MELTDOWN_ALARM_VOLUME = 0.6F;
 
     private static final Loop[] LOOPS = {
             new Loop(ModSounds.ALARM_STARTUP::get, SoundSource.MASTER, ALARM_VOLUME, Snapshot::startupAlarm),
-            new Loop(ModSounds.POWERSURGE_ALARM::get, SoundSource.MASTER, ALARM_VOLUME, Snapshot::powersurgeAlarm),
-            new Loop(ModSounds.ALARM_BASS::get, SoundSource.MASTER, ALARM_VOLUME, Snapshot::mrsaAlarm),
-            new Loop(ModSounds.MELTDOWN_ALARM::get, SoundSource.MASTER, MELTDOWN_ALARM_VOLUME, Snapshot::meltdownAlarm),
+            new Loop(ModSounds.ALARM_BASS::get, SoundSource.MASTER, ALARM_VOLUME,
+                    s -> mrsaWanted(s.mrsaAlarm(), ClientZones.in(ZoneKind.REACTOR_CONTROL_ROOM))),
     };
 
+    private static final Map<String, SoundInstance> COMMANDED = new HashMap<>();
+    private static Set<String> commanded = new LinkedHashSet<>();
+
     private AlarmManager() {
+    }
+
+    public static boolean mrsaWanted(boolean degrading, boolean inControlRoom) {
+        return degrading && inControlRoom;
+    }
+
+    public static void setCommanded(List<String> active) {
+        commanded = new LinkedHashSet<>(active);
     }
 
     private static final class Loop {
@@ -56,10 +71,30 @@ public final class AlarmManager {
                 loop.playing = null;
             }
         }
+        tickCommanded(sounds);
+    }
+
+    private static void tickCommanded(net.minecraft.client.sounds.SoundManager sounds) {
+        COMMANDED.entrySet().removeIf(e -> {
+            boolean keep = commanded.contains(e.getKey()) && sounds.isActive(e.getValue());
+            if (!commanded.contains(e.getKey())) sounds.stop(e.getValue());
+            return !keep;
+        });
+        for (String name : commanded) {
+            var holder = ModSounds.ALARM_FILES.get(name);
+            if (holder == null || COMMANDED.containsKey(name)) continue;
+            SoundInstance playing = new SimpleSoundInstance(holder.get().getLocation(), SoundSource.MASTER, ALARM_VOLUME, 1.0F,
+                    RandomSource.create(), true, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+            COMMANDED.put(name, playing);
+            sounds.play(playing);
+        }
     }
 
     public static void reset() {
         var sounds = Minecraft.getInstance().getSoundManager();
+        for (SoundInstance playing : COMMANDED.values()) sounds.stop(playing);
+        COMMANDED.clear();
+        commanded = new LinkedHashSet<>();
         for (Loop loop : LOOPS) {
             if (loop.playing != null) sounds.stop(loop.playing);
             loop.playing = null;

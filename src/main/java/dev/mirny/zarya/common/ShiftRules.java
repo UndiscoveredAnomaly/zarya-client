@@ -10,6 +10,7 @@ public final class ShiftRules {
     public static final double RATE_PER_MWH = 200;
     public static final double SURPLUS_CAP = 1.25;
     public static final double BUDGET_SHARE = 0.1;
+    public static final double START_BUDGET = 6000;
 
     public static final long GRADE_D = 150_000;
     public static final long GRADE_C = 500_000;

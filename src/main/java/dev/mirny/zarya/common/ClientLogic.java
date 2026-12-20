@@ -47,13 +47,44 @@ public interface ClientLogic {
     default void pull(double x, double y, double z, double limit) {
     }
 
+    default void commsView(net.minecraft.core.BlockPos pos, boolean open, dev.mirny.zarya.comms.CommsView view) {
+    }
+
+    default void commsClick(dev.mirny.zarya.block.CommsConsoleBE be) {
+    }
+
+    default void requisitionView(boolean open, dev.mirny.zarya.common.RequisitionView view) {
+    }
+
+    default void openTablet(dev.mirny.zarya.tablet.TabletKind kind) {
+    }
+
+    default void tabletView(dev.mirny.zarya.tablet.TabletKind kind, dev.mirny.zarya.tablet.TabletView view) {
+    }
+
+    default void commsBanner(dev.mirny.zarya.net.CommsBannerPayload banner) {
+    }
+
     default void shockwave() {
     }
 
     default void modelPayload(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
     }
 
-    default void shift(int number, double remaining, boolean running, boolean quotaMet) {
+    default boolean holdingJobSpawn() {
+        return false;
+    }
+
+    default void character(dev.mirny.zarya.net.CharacterPayload payload) {
+    }
+
+    default void intermission(dev.mirny.zarya.net.IntermissionPayload payload) {
+    }
+
+    default void jobList(dev.mirny.zarya.net.JobListPayload payload) {
+    }
+
+    default void shift(int number, double age, boolean running, boolean quotaMet) {
     }
 
     default void admin(AdminView view) {
@@ -63,6 +94,9 @@ public interface ClientLogic {
     }
 
     default void intercomSpeak() {
+    }
+
+    default void buildRights(boolean allowed) {
     }
 
     default void cyclotron(CyclotronView view) {
@@ -87,6 +121,9 @@ public interface ClientLogic {
     }
 
     default void zoneBorders(String filter) {
+    }
+
+    default void alarms(List<String> active) {
     }
 
     default void zoneSelection(String dimension, BlockPos a, BlockPos b) {

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zarya:block/job_spawn"
+    },
+    "facing=south": {
+      "model": "zarya:block/job_spawn"
+    },
+    "facing=east": {
+      "model": "zarya:block/job_spawn"
+    },
+    "facing=west": {
+      "model": "zarya:block/job_spawn"
+    }
+  }
+}

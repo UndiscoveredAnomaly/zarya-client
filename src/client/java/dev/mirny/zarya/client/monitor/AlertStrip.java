@@ -32,15 +32,15 @@ final class AlertStrip {
         int height = height(size);
         float scale = size == MiniMonitorSize.W3H2 ? 1F : 0.9F;
         int color = 0xFF000000 | code.rgb();
-        boolean black = code == AlertCode.BLACK;
+        boolean epsilon = code == AlertCode.EPSILON;
         boolean calm = code.tier() == AlertCode.Tier.CALM;
-        int bg = black ? BLACK_BG : calm ? mix(color, BG, CALM_MIX) : color;
-        int ink = black ? RED : calm ? color : INK;
+        int bg = epsilon ? BLACK_BG : calm ? mix(color, BG, CALM_MIX) : color;
+        int ink = epsilon ? RED : calm ? color : INK;
         float edge = DressingScreens.edge(size);
         float y = (height - 9 * scale) / 2;
         c.layer(1);
         c.rect(0, 0, w, height, bg);
-        if (black) c.rect(0, height - 1.5F, w, 1.5F, RED);
+        if (epsilon) c.rect(0, height - 1.5F, w, 1.5F, RED);
         c.layer(2);
         c.text(code.title(), edge, y, scale, ink);
         if (size == MiniMonitorSize.W3H2 || size == MiniMonitorSize.W3H1) {

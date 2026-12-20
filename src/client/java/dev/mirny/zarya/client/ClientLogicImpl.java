@@ -23,6 +23,41 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void commsView(net.minecraft.core.BlockPos pos, boolean open, dev.mirny.zarya.comms.CommsView view) {
+        if (open) CommsClientState.put(pos, view);
+        else CommsClientState.drop(pos);
+    }
+
+    @Override
+    public void requisitionView(boolean open, dev.mirny.zarya.common.RequisitionView view) {
+        dev.mirny.zarya.client.comms.RequisitionState.set(view);
+    }
+
+    @Override
+    public void openTablet(dev.mirny.zarya.tablet.TabletKind kind) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null) return;
+        var hand = mc.player.getMainHandItem().getItem() instanceof dev.mirny.zarya.item.TabletItem
+                ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+        mc.setScreen(new dev.mirny.zarya.client.tablet.TabletScreen(kind, hand));
+    }
+
+    @Override
+    public void tabletView(dev.mirny.zarya.tablet.TabletKind kind, dev.mirny.zarya.tablet.TabletView view) {
+        if (net.minecraft.client.Minecraft.getInstance().screen instanceof dev.mirny.zarya.client.tablet.TabletScreen screen) screen.receive(kind, view);
+    }
+
+    @Override
+    public void commsClick(dev.mirny.zarya.block.CommsConsoleBE be) {
+        CommsInteraction.click(be);
+    }
+
+    @Override
+    public void commsBanner(dev.mirny.zarya.net.CommsBannerPayload banner) {
+        dev.mirny.zarya.client.comms.CommsBanner.add(banner);
+    }
+
+    @Override
     public void pull(double x, double y, double z, double limit) {
         ClientPull.apply(x, y, z, limit);
     }
@@ -33,8 +68,8 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
-    public void shift(int number, double remaining, boolean running, boolean quotaMet) {
-        ShiftHud.set(number, remaining, running, quotaMet);
+    public void shift(int number, double age, boolean running, boolean quotaMet) {
+        ShiftHud.set(number, age, running, quotaMet);
     }
 
     @Override
@@ -73,6 +108,43 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public boolean holdingJobSpawn() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null || mc.gameMode == null || mc.gameMode.getPlayerMode() != net.minecraft.world.level.GameType.CREATIVE) return false;
+        return mc.player.getMainHandItem().getItem() instanceof net.minecraft.world.item.BlockItem item && item.getBlock() instanceof dev.mirny.zarya.block.JobSpawnBlock;
+    }
+
+    @Override
+    public void character(dev.mirny.zarya.net.CharacterPayload payload) {
+        dev.mirny.zarya.client.menu.CharacterState.set(payload);
+        if (net.minecraft.client.Minecraft.getInstance().screen instanceof dev.mirny.zarya.client.menu.CharacterScreen screen) screen.accept();
+    }
+
+    @Override
+    public void intermission(dev.mirny.zarya.net.IntermissionPayload payload) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        dev.mirny.zarya.client.menu.IntermissionState.set(payload);
+        boolean ours = mc.screen instanceof dev.mirny.zarya.client.menu.IntermissionScreen || mc.screen instanceof dev.mirny.zarya.client.menu.JobPreferencesScreen
+                || mc.screen instanceof dev.mirny.zarya.client.menu.CharacterScreen;
+        if (payload.open()) {
+            if (mc.screen == null || (!payload.running() && mc.screen instanceof dev.mirny.zarya.client.menu.JobSelectorScreen)) mc.setScreen(new dev.mirny.zarya.client.menu.IntermissionScreen());
+        } else if (ours) {
+            mc.setScreen(null);
+        }
+    }
+
+    @Override
+    public void jobList(dev.mirny.zarya.net.JobListPayload payload) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.screen instanceof dev.mirny.zarya.client.menu.JobSelectorScreen screen) {
+            if (payload.open()) screen.update(payload);
+            else mc.setScreen(null);
+        } else if (payload.open() && (mc.screen == null || dev.mirny.zarya.client.menu.IntermissionScreen.takeJoinRequest())) {
+            mc.setScreen(new dev.mirny.zarya.client.menu.JobSelectorScreen(payload));
+        }
+    }
+
+    @Override
     public void zones(List<ZoneMap.Entry> entries) {
         ClientZones.setZones(entries);
     }
@@ -80,6 +152,11 @@ public final class ClientLogicImpl implements ClientLogic {
     @Override
     public void zoneBorders(String filter) {
         ClientZones.setBorders(filter);
+    }
+
+    @Override
+    public void alarms(List<String> active) {
+        AlarmManager.setCommanded(active);
     }
 
     @Override
@@ -140,6 +217,11 @@ public final class ClientLogicImpl implements ClientLogic {
     @Override
     public void chatLine(int category, int channel, String speaker, String tag, String text, boolean loud) {
         dev.mirny.zarya.client.chat.ChatLines.receive(category, channel, speaker, tag, text, loud);
+    }
+
+    @Override
+    public void buildRights(boolean allowed) {
+        BuildRights.set(allowed);
     }
 
     @Override

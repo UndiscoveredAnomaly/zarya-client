@@ -8,13 +8,14 @@ public enum ChatCategory {
     RADIO,
     DATUM,
     SYSTEM,
-    STAFF;
+    STAFF,
+    EMOTE;
 
     public boolean publicRecord() {
         return this == SAY || this == OOC;
     }
 
     public boolean speakable() {
-        return ordinal() <= RADIO.ordinal() || this == STAFF;
+        return ordinal() <= RADIO.ordinal() || this == STAFF || this == EMOTE;
     }
 }
