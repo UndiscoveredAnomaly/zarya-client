@@ -5,6 +5,7 @@ import dev.mirny.zarya.common.CellType;
 import dev.mirny.zarya.common.FanState;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Phase;
 import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
@@ -52,10 +53,6 @@ public final class MonitorScreens {
 
     public static void draw(Canvas c, MonitorKind kind, Snapshot s, float time, float bootAge, double bsodAge,
                             double countdown, double purgeAge) {
-        if (dev.mirny.zarya.client.ShiftHud.quotaMet() && s.powerOn()) {
-            QuotaScreen.draw(c, W, H, time, dev.mirny.zarya.client.ShiftHud.number());
-            return;
-        }
         if (ShutdownOverlay.active(s)) {
             ShutdownOverlay.draw(c, W, H, s, time, ShutdownOverlay.ageOf(s),
                     under -> drawScreen(under, kind, s, time, bootAge, bsodAge, countdown, purgeAge));
@@ -153,7 +150,7 @@ public final class MonitorScreens {
     }
 
     static int tempState(double t) {
-        return Double.isNaN(t) ? 2 : t >= 9500 ? 2 : t >= 8000 ? 1 : 0;
+        return Double.isNaN(t) ? 2 : t >= ReactorTemps.CRITICAL_K ? 2 : t >= ReactorTemps.HIGH_K ? 1 : 0;
     }
 
     static int pressureState(double p) {
@@ -184,14 +181,15 @@ public final class MonitorScreens {
         Op.dashed(c, cx + 0.2F * u + 10, 930, cy, 2, Op.LINE);
         ReactorFan.draw(c, cx, cy, u, lasers(s, 0, 8), live(s), true);
 
-        Op.field(c, 40, cy - 15, 210, "CORE TEMPERATURE  TI-101", num(s.temp()), "K", tempState(s.temp()));
+        Op.fieldTemp(c, 40, cy - 15, 210, "CORE TEMPERATURE  TI-101", s.temp(), tempState(s.temp()));
         Op.t(c, "REACTOR STATE", 40, cy + 50, 12, Op.DIM2);
         Op.tr(c, phase.display, 250, cy + 52, Op.fit(c, phase.display, 20, 110), phaseOp(phase));
         Op.hline(c, 40, 250, cy + 60, 1, Op.DIM);
         double rate = TempRate.rate(s.temp(), time);
         Op.t(c, "DELTA", 40, cy + 88, 12, Op.DIM2);
-        Op.tr(c, String.format(Locale.ROOT, "%+.1f K/S", rate), 250, cy + 90, 20,
-                rate >= 1 ? Op.WARN : rate <= -1 ? Op.OK : Op.FV);
+        float deltaW = 250 - (40 + Op.width(c, "DELTA", 12) + 8);
+        Op.tr(c, Op.rate(c, rate, 20, deltaW).label(), 250, cy + 90, 20,
+                rate >= ReactorTemps.RATE_WARN_K ? Op.WARN : rate <= -ReactorTemps.RATE_WARN_K ? Op.OK : Op.FV);
         Op.field(c, 930, cy - 15, 278, "CHAMBER PRESSURE  PI-102", num(s.pressure()), "KPA", pressureState(s.pressure()));
 
         Op.blk24(c, 40, 92, 220, 94, "FUEL");
@@ -498,7 +496,8 @@ public final class MonitorScreens {
     }
 
     static int tempColor(double t) {
-        return t >= 9500 ? RED : t >= 8000 ? AMBER : t >= 4500 ? GREEN : t >= 3000 ? AMBER : 0xFF5A6A7A;
+        return t >= ReactorTemps.CRITICAL_K ? RED : t >= ReactorTemps.HIGH_K ? AMBER : t >= ReactorTemps.LOW_K ? GREEN
+                : t >= ReactorTemps.STALL_K ? AMBER : 0xFF5A6A7A;
     }
 
     static int pressureColor(double p) {

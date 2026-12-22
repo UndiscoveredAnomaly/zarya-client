@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "dev.mirny.zarya.common.MalisisMixinPlugin",
   "mixins": [
+    "HbmDoorRecheckMixin",
+    "HbmDoorPryMixin",
+    "HiTechDoorPryMixin",
     "HbmFireDoorCollisionMixin",
     "HbmVehicleDoorCollisionMixin",
     "HbmRoundAirlockDoorCollisionMixin",

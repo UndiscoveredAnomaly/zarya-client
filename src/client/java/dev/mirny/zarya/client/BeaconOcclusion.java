@@ -23,7 +23,6 @@ final class BeaconOcclusion {
     private static final long FORGET_TICKS = 400;
     private static final int CELLS_PER_PASS = 600;
     private static final int MIN_SHARE = 64;
-    private static final int INITIAL_BUILDS_PER_PASS = 1;
 
     private static final List<Block> FRAMED_GLASS = Stream.of("framed_slope_panel", "framed_compound_slope_panel")
             .map(name -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("framedblocks", name)))
@@ -43,15 +42,14 @@ final class BeaconOcclusion {
     private static final Map<Long, Grid> GRIDS = new HashMap<>();
     private static final Map<BlockState, Boolean> STATIC_STATES = new IdentityHashMap<>();
     private static Level owner;
+    private static long lastForget;
     private static int share = CELLS_PER_PASS;
-    private static int initialBuilds;
 
     private BeaconOcclusion() {
     }
 
     static void beginPass(int beacons) {
         share = Math.max(MIN_SHARE, CELLS_PER_PASS / Math.max(1, beacons));
-        initialBuilds = 0;
     }
 
     static Grid grid(Level level, BlockPos pos) {
@@ -59,17 +57,15 @@ final class BeaconOcclusion {
             GRIDS.clear();
             STATIC_STATES.clear();
             owner = level;
+            lastForget = Long.MIN_VALUE;
         }
         long now = level.getGameTime();
         Grid grid = GRIDS.computeIfAbsent(pos.asLong(), k -> new Grid());
         grid.seenAt = now;
         if (grid.cursor < 0 && (!grid.ready || now - grid.builtAt >= REBUILD_TICKS || now < grid.builtAt)) grid.cursor = 0;
-        if (grid.cursor >= 0) {
-            int limit = share;
-            if (!grid.ready) limit = initialBuilds++ < INITIAL_BUILDS_PER_PASS ? BeaconLightMath.CELLS : 0;
-            scan(level, pos, grid, limit, now);
-        }
-        if (GRIDS.size() > BeaconLightMath.MAX_BEACONS * 2) {
+        if (grid.cursor >= 0) scan(level, pos, grid, share, now);
+        if (GRIDS.size() > BeaconLightMath.MAX_BEACONS * 2 && (lastForget == Long.MIN_VALUE || now - lastForget >= REBUILD_TICKS || now < lastForget)) {
+            lastForget = now;
             Iterator<Grid> it = GRIDS.values().iterator();
             while (it.hasNext()) if (now - it.next().seenAt > FORGET_TICKS) it.remove();
         }

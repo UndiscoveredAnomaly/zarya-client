@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "zarya:block/comms_server_security"
+      "model": "zarya:block/machine_comms_server"
     }
   }
 }

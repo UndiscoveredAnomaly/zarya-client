@@ -6,6 +6,8 @@ import com.mojang.math.Axis;
 import dev.mirny.zarya.block.CyclotronRepairBE;
 import dev.mirny.zarya.block.CyclotronRepairBlock;
 import dev.mirny.zarya.block.CyclotronRepairPoints;
+import dev.mirny.zarya.block.RfSwap;
+import dev.mirny.zarya.common.CyclotronParts;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,6 +21,7 @@ import net.minecraft.world.phys.AABB;
 
 public class CyclotronRepairRenderer implements BlockEntityRenderer<CyclotronRepairBE> {
     private static final int MIN_BLOCK_LIGHT = 9;
+    private static final float SLIDE = 18;
 
     public CyclotronRepairRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -33,6 +36,16 @@ public class CyclotronRepairRenderer implements BlockEntityRenderer<CyclotronRep
         return LightTexture.pack(Math.max(LightTexture.block(packed), MIN_BLOCK_LIGHT), LightTexture.sky(packed));
     }
 
+    private static String[] parts(CyclotronRepairBE be) {
+        if (be.block().kind() != CyclotronParts.Kind.RF_DRIVE) return new String[]{"static", be.damaged ? "bad" : "ok"};
+        if (!be.damaged) return new String[]{"module"};
+        return switch (be.swap().phase()) {
+            case EMPTY -> new String[]{"scorch_marks"};
+            case SLIDING_IN -> new String[]{"module", "scorch_marks"};
+            default -> new String[]{"module_burnt", "scorch_marks"};
+        };
+    }
+
     @Override
     public void render(CyclotronRepairBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int unused, int overlay) {
         Level level = be.getLevel();
@@ -42,8 +55,9 @@ public class CyclotronRepairRenderer implements BlockEntityRenderer<CyclotronRep
         if (model == null) return;
         Direction facing = be.getBlockState().getValue(CyclotronRepairBlock.FACING);
         int light = light(level, be.getBlockPos());
-        int statics = model.part("static");
-        int shown = model.part(be.damaged ? "bad" : "ok");
+        String[] shown = parts(be);
+        RfSwap swap = be.swap();
+        float slide = swap.moving() ? -SLIDE * swap.out(AnimClock.ticks(level.getGameTime(), partialTick) - be.moveStart()) : 0;
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
@@ -53,8 +67,10 @@ public class CyclotronRepairRenderer implements BlockEntityRenderer<CyclotronRep
         for (int t = 0; t < model.textures.length; t++) {
             VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(model.textures[t]));
             int quadLight = model.emissive[t] ? LightTexture.FULL_BRIGHT : light;
-            if (statics >= 0) PanelRenderer.write(vc, pose.last(), model.parts[statics][t], 0, 0, 0, null, 0, 0, quadLight);
-            if (shown >= 0) PanelRenderer.write(vc, pose.last(), model.parts[shown][t], 0, 0, 0, null, 0, 0, quadLight);
+            for (String name : shown) {
+                int part = model.part(name);
+                if (part >= 0) PanelRenderer.write(vc, pose.last(), model.parts[part][t], 0, 0, name.startsWith("module") ? slide : 0, null, 0, 0, quadLight);
+            }
         }
         pose.popPose();
     }

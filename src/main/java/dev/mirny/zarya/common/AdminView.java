@@ -1,16 +1,16 @@
 package dev.mirny.zarya.common;
 
 public record AdminView(
-        int shift, double elapsed, double quota, double delivered, double demandMw, double demandLeft,
-        int period, int periods, long budget, int upgrades, int cursor, boolean armed, boolean closed,
+        int shift, double quota, double delivered, double demandMw, double demandLeft,
+        int period, long budget, int upgrades, int cursor, boolean armed, boolean closed,
         int startupCode, int maintenanceCode, int shutdownCode,
         int purges, int codeSaves, double sinceIncident, boolean transformerBroken, int capacitors, int crew) {
 
-    public static final AdminView EMPTY = new AdminView(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, 0, 0, 0, 0, 0, 0,
+    public static final AdminView EMPTY = new AdminView(0, 0, 0, 0, 0, 0, 0, 0, 0, false, false, 0, 0, 0, 0, 0, 0,
             false, 4, 0);
 
     public AdminView withCrew(int crew) {
-        return new AdminView(shift, elapsed, quota, delivered, demandMw, demandLeft, period, periods, budget, upgrades,
+        return new AdminView(shift, quota, delivered, demandMw, demandLeft, period, budget, upgrades,
                 cursor, armed, closed, startupCode, maintenanceCode, shutdownCode, purges, codeSaves, sinceIncident,
                 transformerBroken, capacitors, crew);
     }

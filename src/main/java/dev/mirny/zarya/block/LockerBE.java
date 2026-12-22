@@ -4,6 +4,7 @@ import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.AccessFlag;
 import dev.mirny.zarya.common.LockerSlots;
 import dev.mirny.zarya.common.ServerLogic;
+import dev.mirny.zarya.common.ShiftStamped;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -31,8 +32,7 @@ import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class LockerBE extends RandomizableContainerBlockEntity {
-    public static final int NO_SHIFT = Integer.MIN_VALUE;
+public class LockerBE extends RandomizableContainerBlockEntity implements ShiftStamped {
     public static final int READ_TICKS = KeycardReaderBE.READ_TICKS;
     public static final int SLIDE_TICKS = KeycardReaderBE.SLIDE_TICKS;
 
@@ -41,14 +41,14 @@ public class LockerBE extends RandomizableContainerBlockEntity {
     public final Set<AccessFlag> required = EnumSet.noneOf(AccessFlag.class);
     public boolean requireAll;
     public float anim;
-    public float animTime = -1;
+    public double animTime = -1;
     public long cardStart = Long.MIN_VALUE / 2;
     public String cardTrim = "";
 
     private NonNullList<ItemStack> items;
     private NonNullList<ItemStack> stock;
     private boolean synced;
-    private int stockShift = NO_SHIFT;
+    private int stockShift = UNSTAMPED;
     private Pending pending = Pending.NONE;
     private boolean pendingGranted;
     private long pendingDue;
@@ -109,25 +109,33 @@ public class LockerBE extends RandomizableContainerBlockEntity {
         if (!remove && !player.isSpectator() && level != null) openers.decrementOpeners(player, level, worldPosition, getBlockState());
     }
 
-    public boolean synced() {
-        return synced;
+    @Override
+    public int shiftStamp() {
+        return stockShift;
     }
 
-    public int stockShift() {
-        return stockShift;
+    @Override
+    public void setShiftStamp(int shift) {
+        stockShift = shift;
+        setChanged();
+    }
+
+    @Override
+    public boolean expire() {
+        if (level == null || viewed()) return false;
+        if (!synced) return true;
+        for (int i = 0; i < items.size(); i++) items.set(i, i < stock.size() ? stock.get(i).copy() : ItemStack.EMPTY);
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof LockerBlock block && block.skin().secure() && !state.getValue(LockerBlock.LOCKED)) {
+            level.setBlock(worldPosition, state.setValue(LockerBlock.LOCKED, true), 3);
+        }
+        return true;
     }
 
     public void sync(int shift) {
         stock = NonNullList.withSize(items.size(), ItemStack.EMPTY);
         for (int i = 0; i < items.size(); i++) stock.set(i, items.get(i).copy());
         synced = true;
-        stockShift = shift;
-        setChanged();
-    }
-
-    public void restore(int shift) {
-        if (!synced) return;
-        for (int i = 0; i < items.size(); i++) items.set(i, i < stock.size() ? stock.get(i).copy() : ItemStack.EMPTY);
         stockShift = shift;
         setChanged();
     }
@@ -236,7 +244,7 @@ public class LockerBE extends RandomizableContainerBlockEntity {
         for (Tag t : tag.getList("required", Tag.TAG_STRING)) AccessFlag.byKey(t.getAsString()).ifPresent(required::add);
         requireAll = tag.getBoolean("require_all");
         synced = tag.getBoolean("synced");
-        stockShift = tag.contains("stock_shift") ? tag.getInt("stock_shift") : NO_SHIFT;
+        stockShift = tag.contains("stock_shift") ? tag.getInt("stock_shift") : UNSTAMPED;
         if (synced) {
             stock = NonNullList.withSize(size, ItemStack.EMPTY);
             ContainerHelper.loadAllItems(tag.getCompound("stock"), stock, registries);

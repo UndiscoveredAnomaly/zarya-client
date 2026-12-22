@@ -109,7 +109,7 @@ public class SynthRenderer implements BlockEntityRenderer<SynthBE> {
         if (model == null) return;
         bind(model);
         SynthView v = SynthState.get();
-        float time = (level.getGameTime() + partialTick) / 20F;
+        float time = AnimClock.screenSeconds(level.getGameTime(), partialTick);
         int packed = LevelRenderer.getLightColor(level, be.getBlockPos().above(2));
         int light = LightTexture.pack(Math.max(LightTexture.block(packed), MIN_BLOCK_LIGHT), LightTexture.sky(packed));
 

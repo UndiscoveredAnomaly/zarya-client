@@ -4,6 +4,7 @@ import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.common.CrateLabel;
 import dev.mirny.zarya.common.CrateStamp;
 import dev.mirny.zarya.common.ServerLogic;
+import dev.mirny.zarya.common.ShiftStamped;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -17,13 +18,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class CrateBE extends BlockEntity {
+public class CrateBE extends BlockEntity implements ShiftStamped {
     public static final int SLOTS = 9;
-    public static final int UNSTAMPED = -1;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     public float anim;
-    public float animTime = -1;
+    public double animTime = -1;
     private int shift = UNSTAMPED;
     private CrateLabel label = CrateLabel.BLANK;
     private CrateStamp stamp = CrateStamp.NONE;
@@ -36,13 +36,22 @@ public class CrateBE extends BlockEntity {
         return items;
     }
 
-    public int shift() {
+    @Override
+    public int shiftStamp() {
         return shift;
     }
 
-    public void stampShift(int value) {
+    @Override
+    public void setShiftStamp(int value) {
         shift = value;
         setChanged();
+    }
+
+    @Override
+    public boolean expire() {
+        if (level == null) return false;
+        level.removeBlock(worldPosition, false);
+        return true;
     }
 
     private static CompoundTag saveLabel(CrateLabel label) {

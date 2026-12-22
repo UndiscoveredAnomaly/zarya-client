@@ -1,0 +1,103 @@
+size 6 3 3
+cell 0 0 0 0 0 0 16 16 16
+cell 0 0 1 0 0 0 16 16 16
+cell 0 0 2 0 0 0 16 16 16
+cell 0 1 0 0 0 0 16 16 16
+cell 0 1 1 0 0 0 16 16 16
+cell 0 1 2 0 0 0 16 16 16
+cell 0 2 0 0 0 0 16 16 16
+cell 0 2 1 0 0 0 16 16 16
+cell 0 2 2 0 0 0 16 16 16
+cell 1 0 0 0 0 0 16 16 16
+cell 1 0 1 0 0 0 16 16 16
+cell 1 0 2 0 0 0 16 16 16
+cell 1 1 0 0 0 0 15 16 16
+cell 1 1 1 0 0 0 15 16 16
+cell 1 1 2 0 0 0 16 16 16
+cell 1 2 0 0 0 0 16 16 16
+cell 1 2 1 0 0 0 15 16 16
+cell 1 2 2 0 0 0 16 16 16
+cell 2 0 0 0 0 0 16 16 16
+cell 2 0 1 0 0 0 16 7 16
+cell 2 0 2 0 0 0 16 16 16
+cell 2 1 0 0 0 0 16 16 9
+cell 2 1 2 0 0 14 16 16 16
+cell 2 2 0 0 0 0 16 15 16
+cell 2 2 1 0 12 0 16 16 16
+cell 2 2 2 0 0 0 16 15 16
+cell 3 0 0 0 0 0 16 16 16
+cell 3 0 1 0 0 0 16 7 16
+cell 3 0 2 0 0 0 16 16 16
+cell 3 1 0 0 0 0 16 16 9
+cell 3 1 2 0 0 14 16 16 16
+cell 3 2 0 0 0 0 16 15 16
+cell 3 2 1 0 14 0 16 15 16
+cell 3 2 2 0 0 0 16 15 16
+cell 4 0 0 0 0 0 16 16 16
+cell 4 0 1 0 0 0 16 7 16
+cell 4 0 2 0 0 0 16 16 16
+cell 4 1 0 0 0 0 16 16 9
+cell 4 1 2 0 0 14 16 16 16
+cell 4 2 0 0 0 0 16 16 16
+cell 4 2 1 0 14 0 16 16 16
+cell 4 2 2 0 0 0 16 16 16
+cell 5 0 0 0 0 0 16 16 16
+cell 5 0 1 0 0 0 16 16 16
+cell 5 0 2 0 0 0 16 16 16
+cell 5 1 0 0 0 0 16 16 16
+cell 5 1 1 14 3 0 16 16 16
+cell 5 1 2 0 0 0 16 16 16
+cell 5 2 0 0 0 0 16 16 16
+cell 5 2 1 0 0 0 16 15 16
+cell 5 2 2 0 0 0 16 16 16
+part air_filter 19.700 30.340 5.340 28.650 36.600 11.060
+part air_filter_bolt_1 26.480 36.430 6.860 27.120 37.070 8.000
+part air_filter_bolt_2 26.480 37.630 6.860 27.120 38.270 8.000
+part air_filter_bolt_3 22.180 36.430 6.860 22.820 37.070 8.000
+part air_filter_bolt_4 22.180 37.630 6.860 22.820 38.270 8.000
+part air_filter_straps 22.200 30.353 5.280 27.100 38.600 11.120
+part control_bay 44.400 9.309 2.200 65.100 39.800 9.000
+part door_controls 44.560 9.560 0.160 65.692 39.640 2.010
+part door_engine 8.960 9.560 0.160 30.792 39.640 2.010
+part engine_bay 6.600 9.158 2.400 30.422 39.800 34.000
+part exhaust_clamp 11.000 30.838 11.000 11.550 33.762 14.500
+part fuel_cap 36.980 14.680 1.200 39.620 17.320 2.600
+part intake_clamp_1 19.600 31.796 6.350 20.100 34.604 9.640
+part intake_clamp_2 17.100 30.896 11.150 17.600 33.704 14.440
+part intake_hose 16.836 30.979 6.821 20.352 34.509 14.380
+part oil_filter_1 14.750 11.550 5.795 17.150 16.930 8.200
+part oil_filter_2 12.100 11.550 5.795 14.500 16.930 8.200
+part start_button 48.575 27.175 4.210 50.425 29.025 4.550
+part starter_bolt_1 25.760 12.930 7.180 27.100 13.570 7.820
+part starter_bolt_2 25.760 16.130 6.480 27.100 16.770 7.120
+part starter_motor 20.650 12.950 6.030 26.580 17.470 8.970
+part stop_button 45.975 27.175 4.210 47.825 29.025 4.550
+part turbo_bolt_1 13.680 28.750 11.130 14.320 29.740 11.770
+part turbo_bolt_2 11.480 28.750 11.130 12.120 29.740 11.770
+part turbo_bolt_3 13.680 28.750 14.230 14.320 29.740 14.870
+part turbo_bolt_4 11.480 28.750 14.230 12.120 29.740 14.870
+part turbocharger 11.250 29.100 10.000 17.600 35.269 16.600
+pivot air_filter 24.600 33.200 8.200
+pivot air_filter_bolt_1 26.800 36.750 7.100
+pivot air_filter_bolt_2 26.800 37.950 7.100
+pivot air_filter_bolt_3 22.500 36.750 7.100
+pivot air_filter_bolt_4 22.500 37.950 7.100
+pivot air_filter_straps 48.000 0.000 24.000
+pivot door_controls 65.350 24.600 0.900
+pivot door_engine 30.450 24.600 0.900
+pivot exhaust_clamp 11.300 32.300 13.000
+pivot intake_clamp_1 20.050 33.200 8.200
+pivot intake_clamp_2 17.550 32.300 13.000
+pivot intake_hose 19.000 33.000 9.000
+pivot oil_filter_1 15.950 16.900 7.000
+pivot oil_filter_2 13.300 16.900 7.000
+pivot start_button 49.500 28.100 4.550
+pivot starter_bolt_1 26.000 13.250 7.500
+pivot starter_bolt_2 26.000 16.450 6.800
+pivot starter_motor 26.600 14.700 7.500
+pivot stop_button 46.900 28.100 4.550
+pivot turbo_bolt_1 14.000 29.500 11.450
+pivot turbo_bolt_2 11.800 29.500 11.450
+pivot turbo_bolt_3 14.000 29.500 14.550
+pivot turbo_bolt_4 11.800 29.500 14.550
+pivot turbocharger 12.900 29.100 13.000

@@ -12,15 +12,13 @@ public final class ShiftHud {
     private static volatile int number;
     private static volatile double age;
     private static volatile boolean running;
-    private static volatile boolean quotaMet;
     private static volatile long receivedNanos;
 
     private ShiftHud() {
     }
 
-    public static void set(int shift, double shiftAge, boolean clockRunning, boolean met) {
+    public static void set(int shift, double shiftAge, boolean clockRunning) {
         number = shift;
-        quotaMet = met;
         age = shiftAge;
         running = clockRunning;
         receivedNanos = System.nanoTime();
@@ -28,11 +26,6 @@ public final class ShiftHud {
 
     public static void reset() {
         number = 0;
-        quotaMet = false;
-    }
-
-    public static boolean quotaMet() {
-        return quotaMet;
     }
 
     public static int number() {
@@ -54,7 +47,7 @@ public final class ShiftHud {
         if (number <= 0) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || RecordMode.on() || mc.getDebugOverlay().showDebugScreen()) return;
-        String text = quotaMet ? "SHIFT " + number + "  QUOTA MET" : "SHIFT " + number + "  " + clock(elapsed());
+        String text = "SHIFT " + number + "  " + clock(elapsed());
         graphics.drawString(mc.font, text, MARGIN, MARGIN, COLOUR, true);
     }
 }

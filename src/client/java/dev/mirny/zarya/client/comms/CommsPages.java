@@ -183,9 +183,11 @@ public final class CommsPages {
 
     private static void evacButton(Canvas c, CommsUi ui, CommsView v, float x, float y, float w, float h) {
         boolean available = v.evacState() == CommsView.EVAC_AVAILABLE || v.evacState() == CommsView.EVAC_CALLED;
+        String train = dev.mirny.zarya.ClientState.get().evacTransfer() ? "CREW TRANSFER" : "EVACUATION";
         String label = switch (v.evacState()) {
-            case CommsView.EVAC_CALLED -> "RECALL EVACUATION";
-            case CommsView.EVAC_DEPARTED -> "EVACUATION DEPARTED";
+            case CommsView.EVAC_CALLED -> "RECALL " + train;
+            case CommsView.EVAC_LOCKED -> "RECALL CLOSED";
+            case CommsView.EVAC_DEPARTED -> train + " DEPARTED";
             case CommsView.EVAC_DISABLED -> "EVACUATION DISABLED";
             default -> "CALL EVACUATION  (" + v.evacMinutes() + " MIN)";
         };

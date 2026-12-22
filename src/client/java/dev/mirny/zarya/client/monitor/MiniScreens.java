@@ -28,6 +28,7 @@ import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.ReactorConstants;
 import dev.mirny.zarya.common.Phase;
 import dev.mirny.zarya.common.Snapshot;
+import dev.mirny.zarya.common.ReactorTemps;
 
 public final class MiniScreens {
     private MiniScreens() {
@@ -46,10 +47,6 @@ public final class MiniScreens {
                             double countdown, double purgeAge, long pos) {
         int w = variant.faceWidth();
         int h = variant.faceHeight();
-        if (!variant.content().mainframe() && !variant.content().ownScreen() && dev.mirny.zarya.client.ShiftHud.quotaMet() && s.powerOn()) {
-            QuotaScreen.draw(c, w, h, time, dev.mirny.zarya.client.ShiftHud.number());
-            return;
-        }
         if (!variant.content().mainframe() && !variant.content().dressing() && !variant.content().ownScreen()
                 && ShutdownOverlay.active(s)) {
             ShutdownOverlay.draw(c, w, h, s, time, ShutdownOverlay.ageOf(s),
@@ -131,7 +128,7 @@ public final class MiniScreens {
         double peak = 0;
         for (double pressure : s.cbl()) peak = Math.max(peak, pressure);
         return new Op.F[]{
-                new Op.F("CORE TEMPERATURE  TI-101", MonitorScreens.num(s.temp()), "K", MonitorScreens.tempState(s.temp())),
+                Op.F.temp("CORE TEMPERATURE  TI-101", s.temp(), MonitorScreens.tempState(s.temp())),
                 new Op.F("CHAMBER PRESSURE  PI-102", MonitorScreens.num(s.pressure()), "KPA", MonitorScreens.pressureState(s.pressure())),
                 new Op.F("MRSA STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), "%", s.stressErr() ? 2 : MonitorScreens.stressState(s.stress())),
                 new Op.F("FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0),
@@ -172,12 +169,12 @@ public final class MiniScreens {
                         new Op.F("STATE", phase.display, "", 0, pc),
                         new Op.F("MRSA INTEGRITY", s.auxiliaryShielding() ? MonitorScreens.AUXILIARY : Op.pct(s.integrity()) + " %", "", 0,
                                 s.auxiliaryShielding() ? Op.AUX_YELLOW : ic == RED ? Op.AL : ic == AMBER ? Op.WARN : Op.OK),
-                        new Op.F("DELTA", String.format(java.util.Locale.ROOT, "%+.1f K/S", rate), "", 0,
-                                rate >= 1 ? Op.WARN : rate <= -1 ? Op.OK : Op.FV),
+                        Op.F.rate("DELTA", rate,
+                                rate >= ReactorTemps.RATE_WARN_K ? Op.WARN : rate <= -ReactorTemps.RATE_WARN_K ? Op.OK : Op.FV),
                         new Op.F("LASERS", lasers, "", 0, tripped > 0 ? Op.AL : live ? Op.OK : Op.DIM2)};
                 float cw = (w - 28 - 28 - 3 * 14) / 4;
                 for (int i = 0; i < 4; i++) {
-                    Op.bf(c, 28 + i * (cw + 14), y + gH + 44, cw, stH - 58, st[i].label(), st[i].val(), "", 0, st[i].col(), 30);
+                    Op.bf(c, 28 + i * (cw + 14), y + gH + 44, cw, stH - 58, st[i], 30);
                 }
             }
             case W3H1 -> Op.grid(c, 14, y, w - 28, y1 - y, f, 3, 12);

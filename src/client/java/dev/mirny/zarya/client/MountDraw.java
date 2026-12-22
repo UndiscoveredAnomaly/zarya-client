@@ -44,7 +44,7 @@ final class MountDraw {
         pose.popPose();
     }
 
-    static float step(float now, float last) {
-        return last < 0 ? 0 : Math.max(0, Math.min(5, now - last));
+    static float step(double now, double last) {
+        return last < 0 ? 0 : (float) Math.max(0, Math.min(5, now - last));
     }
 }

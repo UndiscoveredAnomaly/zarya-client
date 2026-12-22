@@ -68,8 +68,8 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
-    public void shift(int number, double age, boolean running, boolean quotaMet) {
-        ShiftHud.set(number, age, running, quotaMet);
+    public void shift(int number, double age, boolean running) {
+        ShiftHud.set(number, age, running);
     }
 
     @Override
@@ -205,6 +205,11 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void buttonConfig(dev.mirny.zarya.access.ButtonConfigData data) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new ButtonConfigScreen(data));
+    }
+
+    @Override
     public void readerConfig(dev.mirny.zarya.access.ReaderConfigData data) {
         net.minecraft.client.Minecraft.getInstance().setScreen(new ReaderConfigScreen(data));
     }
@@ -228,5 +233,20 @@ public final class ClientLogicImpl implements ClientLogic {
     public void intercomSpeak() {
         net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
                 net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(dev.mirny.zarya.ModSounds.RADIO_WALKIE.get(), 1.0F));
+    }
+
+    @Override
+    public void machineTick(dev.mirny.zarya.block.MachineBE machine) {
+        if (machine.kind() == dev.mirny.zarya.block.MachineKind.GENERATOR) {
+            GeneratorSounds.tick(machine);
+            return;
+        }
+        if (machine.kind() != dev.mirny.zarya.block.MachineKind.COOLANT_PIPE || machine.hidden("pipe_cracked") || !machine.running()) return;
+        net.minecraft.world.level.Level level = machine.getLevel();
+        if (level == null) return;
+        dev.mirny.zarya.block.MachineShape shape = machine.kind().shape();
+        int quarter = dev.mirny.zarya.block.MachineBlock.quarter(machine.getBlockState());
+        CoolantJet.spray(level, machine.getBlockPos(), shape, quarter);
+        CoolantSpraySound.keep(machine);
     }
 }

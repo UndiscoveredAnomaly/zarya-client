@@ -1,0 +1,16 @@
+size 1 1 1
+cell 0 0 0 0 0 0 16 16 16
+part terminal_cover 2.200 2.600 0.440 13.800 14.000 0.880
+part terminal_screw_1 13.220 2.780 0.358 13.620 3.180 1.442
+part terminal_screw_2 2.380 2.780 0.358 2.780 3.180 1.442
+part terminal_screw_3 13.220 13.420 0.358 13.620 13.820 1.442
+part terminal_screw_4 2.380 13.420 0.358 2.780 13.820 1.442
+part wires 4.940 3.456 3.951 11.060 12.678 7.350
+part wires_burnt 4.292 3.455 3.911 11.870 13.183 7.490
+pivot terminal_cover 8.000 8.300 0.900
+pivot terminal_screw_1 13.420 2.980 0.450
+pivot terminal_screw_2 2.580 2.980 0.450
+pivot terminal_screw_3 13.420 13.620 0.450
+pivot terminal_screw_4 2.580 13.620 0.450
+pivot wires 8.000 0.000 8.000
+pivot wires_burnt 8.000 0.000 8.000

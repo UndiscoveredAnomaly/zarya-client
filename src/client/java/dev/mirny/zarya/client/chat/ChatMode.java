@@ -20,7 +20,8 @@ public final class ChatMode {
         ChatCategory category = parsed.category();
         return switch (category) {
             case RADIO -> new Label(parsed.channel().label().toUpperCase(Locale.ROOT), ChatLook.channelColour(parsed.channel()));
-            case LOOC, OOC -> new Label(ChatLook.label(category), ChatLook.OUT_OF_CHARACTER);
+            case LOOC -> new Label(ChatLook.label(category), ChatLook.LOOC_COLOUR);
+            case OOC -> new Label(ChatLook.label(category), ChatLook.OUT_OF_CHARACTER);
             case STAFF -> new Label("STAFF", ChatLook.STAFF);
             case WHISPER -> new Label("WHISPER", ChatLook.WHISPER);
             case EMOTE -> new Label("EMOTE", SPEECH_COLOUR);

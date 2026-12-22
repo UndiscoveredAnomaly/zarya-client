@@ -7,9 +7,11 @@ import dev.mirny.zarya.client.monitor.MonitorScreens;
 import dev.mirny.zarya.comms.BannerTiming;
 import dev.mirny.zarya.comms.CommsSection;
 import dev.mirny.zarya.common.AlertCode;
+import dev.mirny.zarya.common.EvacScript;
 import dev.mirny.zarya.common.EvacTiming;
 import dev.mirny.zarya.common.Phase;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Snapshot;
 import dev.mirny.zarya.item.TabletItem;
 import dev.mirny.zarya.net.TabletActionPayload;
@@ -363,29 +365,35 @@ public final class TabletScreen extends Screen {
     private void evacuation(TabletPaint p, int y) {
         Snapshot s = ClientState.get();
         int state = view.evacState();
-        String[] words = {"NOT CALLED", "CALLED", "DISABLED", "TRAM DEPARTED"};
+        boolean transfer = s.evacTransfer();
+        String[] words = {"NOT CALLED", transfer ? "CREW TRANSFER" : "EVACUATION", "DISABLED", "TRAIN DEPARTED"};
         int[] cols = {3, 2, 2, 1};
         p.field("STATE", 12, y + 20, 340, 58, words[state], "", state == 0 ? 0 : cols[state], 26);
         String right = state == 1 || state == 3 ? "" : state == 2 ? "DISABLED" : "ENABLED";
         if (state == 0 || state == 2) p.field("CALLING", 364, y + 20, 340, 58, right, "", state == 2 ? 2 : 3, 26);
         p.block("DEPARTURE", 12, y + 100, 692, 562);
         if (state == 1) {
-            double left = Math.max(0, s.evacDepartAt() - s.evacAge() - ClientState.sinceSnapshot());
-            p.text("TRAM DEPARTS IN", 25, y + 160, 13, DIM2);
+            double age = s.evacAge() + ClientState.sinceSnapshot();
+            double arrive = EvacScript.arriveAt(s.evacDepartAt());
+            boolean boarding = age >= arrive;
+            double left = Math.max(0, (boarding ? s.evacDepartAt() : arrive) - age);
+            double length = boarding ? EvacScript.BOARDING : arrive;
+            p.text(boarding ? "TRAIN DEPARTS IN" : "TRAIN ARRIVES IN", 25, y + 160, 13, DIM2);
             p.right(TabletPaint.clock((int) Math.ceil(left)), 690, y + 134, 76, AL);
-            p.bar(25, y + 230, 664, 1 - left / Math.max(1, s.evacDepartAt()), 40, AL, -1);
-            p.row("WINDOW", EvacTiming.minutes(AlertCode.values()[Math.min(view.alert(), AlertCode.values().length - 1)]) + ":00", TX, 25, y + 290, 664);
+            p.bar(25, y + 230, 664, 1 - left / Math.max(1, length), 40, AL, -1);
+            p.row("ARRIVAL WINDOW", TabletPaint.clock((int) arrive), TX, 25, y + 290, 664);
+            p.row("RECALL", !transfer && age < EvacScript.recallCloses(s.evacDepartAt()) ? "OPEN" : "CLOSED", TX, 25, y + 330, 664);
         } else if (state == 3) {
-            p.text("TRAM", 25, y + 160, 13, DIM2);
+            p.text("TRAIN", 25, y + 160, 13, DIM2);
             p.right("DEPARTED", 690, y + 144, 54, WARN);
         } else if (view.voteOpen()) {
-            p.text("VOTE OPEN", 25, y + 160, 13, DIM2);
+            p.text("CREW TRANSFER VOTE OPEN", 25, y + 160, 13, DIM2);
             p.row("FOR", String.valueOf(view.votesYes()), TX, 25, y + 190, 664);
             p.row("AGAINST", String.valueOf(view.votesNo()), TX, 25, y + 230, 664);
             p.row("TIME LEFT", TabletPaint.clock(view.voteLeft()), WARN, 25, y + 270, 664);
             p.row("ONLINE", String.valueOf(view.online()), TX, 25, y + 310, 664);
         } else {
-            p.text("VOTE SCHEDULE", 25, y + 130, 13, DIM2);
+            p.text("CREW TRANSFER VOTE SCHEDULE", 25, y + 130, 13, DIM2);
             for (int i = 0; i < SCHEDULE.length; i++) p.row(String.valueOf(i + 1) + "   VOTE", SCHEDULE[i], TX, 25, y + 160 + i * 44, 664);
             p.row("5   FORCED", "04:30:00", TX, 25, y + 160 + SCHEDULE.length * 44, 664);
         }
@@ -481,7 +489,9 @@ public final class TabletScreen extends Screen {
     private void reactor(TabletPaint p, Snapshot s, int y) {
         Phase phase = Phase.values()[s.phase()];
         int fw = 354;
-        p.field("CORE TEMPERATURE  TI-101", 12, y + 20, fw, 80, n0(s.temp()), "K", 0, 40);
+        ReactorTemps.Text temp = ReactorTemps.format(s.temp(), (v, u) ->
+                p.width(v, 40) + (u.isEmpty() ? 0 : p.width(u, 15) + 10) <= fw - 26);
+        p.field("CORE TEMPERATURE  TI-101", 12, y + 20, fw, 80, temp.value(), temp.unit(), 0, 40);
         p.field("CHAMBER PRESSURE  PI-102", 12 + fw + 12, y + 20, fw, 80, n0(s.pressure()), "KPA", s.pressure() > 6000 ? 1 : 0, 40);
         p.field("MRSA STRESS  SI-103", 12, y + 130, fw, 80, n0(s.stress()), "%", 0, 40);
         p.field("MRSA INTEGRITY  ZI-104", 12 + fw + 12, y + 130, fw, 80, n0(s.integrity()), "%", 0, 40);

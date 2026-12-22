@@ -7,6 +7,7 @@ public final class ChatLook {
     public static final int CREAM = 0xF1EDE6;
     public static final int WHITE = 0xFFFFFF;
     public static final int WHISPER = 0xBDB7AC;
+    public static final int LOOC_COLOUR = 0xEBC44B;
     public static final int OUT_OF_CHARACTER = 0xC8A22A;
     public static final int DATUM_TAG = 0x9FC4E8;
     public static final int SYSTEM = 0xCFCABF;
@@ -40,7 +41,8 @@ public final class ChatLook {
         return switch (entry.category()) {
             case RADIO -> channelColour(entry.channel());
             case WHISPER -> WHISPER;
-            case LOOC, OOC -> OUT_OF_CHARACTER;
+            case LOOC -> LOOC_COLOUR;
+            case OOC -> OUT_OF_CHARACTER;
             case DATUM -> WHITE;
             case SYSTEM -> SYSTEM;
             case STAFF -> STAFF;

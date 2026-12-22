@@ -1,5 +1,6 @@
 package dev.mirny.zarya.entity;
 
+import dev.mirny.zarya.common.ShiftStamped;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
@@ -16,11 +17,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public class SleeperEntity extends LivingEntity {
+public class SleeperEntity extends LivingEntity implements ShiftStamped {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(SleeperEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<String> OWNER_NAME = SynchedEntityData.defineId(SleeperEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> MODEL_KIND = SynchedEntityData.defineId(SleeperEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<String> MODEL_HASH = SynchedEntityData.defineId(SleeperEntity.class, EntityDataSerializers.STRING);
+
+    private int shiftStamp;
 
     public SleeperEntity(EntityType<? extends SleeperEntity> type, Level level) {
         super(type, level);
@@ -43,6 +46,22 @@ public class SleeperEntity extends LivingEntity {
 
     public String ownerName() {
         return entityData.get(OWNER_NAME);
+    }
+
+    @Override
+    public int shiftStamp() {
+        return shiftStamp;
+    }
+
+    @Override
+    public void setShiftStamp(int shift) {
+        shiftStamp = shift;
+    }
+
+    @Override
+    public boolean expire() {
+        discard();
+        return true;
     }
 
     public void setModel(byte kind, String hash) {
@@ -74,6 +93,7 @@ public class SleeperEntity extends LivingEntity {
         tag.putString("owner_name", ownerName());
         tag.putByte("model_kind", modelKind());
         tag.putString("model_hash", modelHash());
+        tag.putInt(KEY, shiftStamp);
     }
 
     @Override
@@ -83,6 +103,7 @@ public class SleeperEntity extends LivingEntity {
         entityData.set(OWNER_NAME, tag.getString("owner_name"));
         entityData.set(MODEL_KIND, tag.getByte("model_kind"));
         entityData.set(MODEL_HASH, tag.getString("model_hash"));
+        shiftStamp = tag.getInt(KEY);
     }
 
     @Override

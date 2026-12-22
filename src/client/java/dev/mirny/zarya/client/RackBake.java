@@ -77,7 +77,7 @@ final class RackBake {
         return out;
     }
 
-    private static boolean windingAgainst(float[] x, float[] y, float[] z, float nx, float ny, float nz) {
+    static boolean windingAgainst(float[] x, float[] y, float[] z, float nx, float ny, float nz) {
         float ax = x[2] - x[0], ay = y[2] - y[0], az = z[2] - z[0];
         float bx = x[3] - x[1], by = y[3] - y[1], bz = z[3] - z[1];
         float cx = ay * bz - az * by;
@@ -86,7 +86,7 @@ final class RackBake {
         return cx * nx + cy * ny + cz * nz < 0;
     }
 
-    private static int nearestFace(float nx, float ny, float nz) {
+    static int nearestFace(float nx, float ny, float nz) {
         float ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
         if (ay >= ax && ay >= az) return ny > 0 ? 1 : 0;
         if (az >= ax) return nz > 0 ? 3 : 2;

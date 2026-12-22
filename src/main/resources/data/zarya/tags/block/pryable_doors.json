@@ -1,0 +1,7 @@
+{
+  "values": [
+    { "id": "malisisdoorsreborn:hitech_door", "required": false },
+    { "id": "malisisdoorsreborn:hbm_sliding_seal_door", "required": false },
+    { "id": "malisisdoorsreborn:hbm_qe_sliding_door", "required": false }
+  ]
+}

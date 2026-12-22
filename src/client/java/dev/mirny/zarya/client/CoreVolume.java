@@ -226,7 +226,8 @@ public final class CoreVolume {
             Glow.set(shader, "DiskGain", CoreLightSettings.diskGain());
             Glow.set(shader, "AirShare", CoreLightSettings.airShare());
             Glow.set(shader, "Steps", CoreLightSettings.steps());
-            Glow.set(shader, "Time", (float) (minecraft.level.getGameTime() % 1000L));
+            float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+            Glow.set(shader, "Time", (float) (AnimClock.seconds(minecraft.level.getGameTime(), partialTick) % 1000.0));
             Glow.set(shader, "Debug", CoreLightSettings.debug());
             RenderSystem.setShader(() -> shader);
             Glow.fullscreen();

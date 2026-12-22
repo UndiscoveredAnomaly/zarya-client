@@ -24,9 +24,7 @@ public final class PanelDefs {
     private static final Pattern PUMP_OFF = Pattern.compile("pump_(\\d)_off_key");
     private static final Pattern MASS_LEVER = Pattern.compile("mass_rail_(\\d)_lever");
     private static final Pattern MASS_POWER = Pattern.compile("mass_rail_(\\d)_power_button");
-    private static final Pattern FUEL_PUMP = Pattern.compile("fuel_pump_([ab])_switch");
     private static final Pattern RESERVOIR_PUMP = Pattern.compile("reservoir_pump_(\\d)_switch");
-    private static final Pattern GEN_START = Pattern.compile("generator_([ab])_start_button");
     private static final Pattern SEAL_LOCK = Pattern.compile("lock_(\\d)_lever");
     private static final Pattern CODE_KEY = Pattern.compile("code_key_(\\d)");
 
@@ -39,7 +37,6 @@ public final class PanelDefs {
     public static final PanelDef COOLANT = add("coolant", "Coolant Control");
     public static final PanelDef REACTOR = add("reactor", "Reactor Room");
     public static final PanelDef AUXILIARY = add("auxiliary", "Auxiliary Power");
-    public static final PanelDef GENERATORS = add("generators", "Emergency Generators");
     public static final PanelDef MAINFRAME_PROCESSING = add("mainframe_processing", "Mainframe Processing");
     public static final PanelDef MAINFRAME_STORAGE = add("mainframe_storage", "Mainframe Storage");
     public static final PanelDef MAINFRAME_RCMS = add("mainframe_rcms", "Mainframe RCMS");
@@ -126,10 +123,7 @@ public final class PanelDefs {
         if ((m = PUMP_OFF.matcher(id)).matches()) return numbered(arg, m, Bind.PUMP_OFF);
         if ((m = MASS_LEVER.matcher(id)).matches()) return numbered(arg, m, Bind.MASS_LEVEL);
         if ((m = MASS_POWER.matcher(id)).matches()) return numbered(arg, m, Bind.MASS_POWER);
-        if ((m = FUEL_PUMP.matcher(id)).matches()) return lettered(arg, m, Bind.FUEL_PUMP);
         if ((m = RESERVOIR_PUMP.matcher(id)).matches()) return numbered(arg, m, Bind.RESERVOIR_PUMP);
-        if ((m = GEN_START.matcher(id)).matches()) return lettered(arg, m, Bind.GEN_START);
-        if (id.equals("grid_connection_lever")) return Bind.GRID_LINK;
         if (id.equals("rcms_link_lever")) return Bind.RCMS_LINK;
         if (id.equals("cyclotron_lock_button")) return Bind.CYCLOTRON_LOCK;
         if (id.equals("cyclotron_release_button")) return Bind.CYCLOTRON_RELEASE;
@@ -200,9 +194,7 @@ public final class PanelDefs {
             case MASS_LEVEL -> level(s.massLevel()[c.arg()], c.notches());
             case OVERCLOCK -> level(s.overclock(), c.notches());
             case VENT -> s.vent(c.arg()) ? c.notches() - 1 : 0;
-            case FUEL_PUMP -> s.fuelPump(c.arg()) ? c.notches() - 1 : 0;
             case RESERVOIR_PUMP -> s.reservoirPumpOn(c.arg()) ? c.notches() - 1 : 0;
-            case GRID_LINK -> s.gensOn() ? c.notches() - 1 : 0;
             case RCMS_LINK -> s.rcmsLinked() ? c.notches() - 1 : 0;
             case MASTER -> s.mode() == dev.mirny.zarya.common.Mode.OFFLINE.ordinal() ? (s.prep() ? 1 : 0) : 2;
             default -> -1;

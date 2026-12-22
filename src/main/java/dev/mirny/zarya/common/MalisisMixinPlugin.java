@@ -2,13 +2,17 @@ package dev.mirny.zarya.common;
 
 import java.util.List;
 import java.util.Set;
+import com.mojang.logging.LogUtils;
 import net.neoforged.fml.loading.LoadingModList;
+import org.slf4j.Logger;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public final class MalisisMixinPlugin implements IMixinConfigPlugin {
     public static final String SUPPORTED_VERSION = "1.0.20";
+
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     private boolean apply;
 
@@ -17,7 +21,13 @@ public final class MalisisMixinPlugin implements IMixinConfigPlugin {
         apply = false;
         LoadingModList list = LoadingModList.get();
         if (list == null) return;
-        apply = list.getMods().stream().anyMatch(mod -> mod.getModId().equals("malisisdoorsreborn") && mod.getVersion().toString().equals(SUPPORTED_VERSION));
+        for (var mod : list.getMods()) {
+            if (!mod.getModId().equals("malisisdoorsreborn")) continue;
+            apply = mod.getVersion().toString().equals(SUPPORTED_VERSION);
+            if (!apply) {
+                LOGGER.warn("Malisis Doors Reborn {} is not {}, the door fixes are off", mod.getVersion(), SUPPORTED_VERSION);
+            }
+        }
     }
 
     @Override

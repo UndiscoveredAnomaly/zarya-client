@@ -10,6 +10,7 @@ public record CommsView(int kind, boolean director, int alert, String alertBy, i
     public static final int EVAC_CALLED = 1;
     public static final int EVAC_DISABLED = 2;
     public static final int EVAC_DEPARTED = 3;
+    public static final int EVAC_LOCKED = 4;
 
     public static final CommsView EMPTY = new CommsView(0, false, 0, "", 0, 0, List.of(), false, EVAC_AVAILABLE, 0);
 

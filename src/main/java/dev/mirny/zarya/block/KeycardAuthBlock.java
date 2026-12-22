@@ -127,6 +127,7 @@ public class KeycardAuthBlock extends BaseEntityBlock {
         Direction facing = state.getValue(FACING);
         if (hit.getDirection() != facing) return false;
         if (!(level.getBlockEntity(pos) instanceof KeycardAuthBE be)) return false;
+        if (!level.isClientSide) ServerLogic.get().shiftRefresh(level, be);
         Vec3 at = hit.getLocation();
         double[] m = QpuFaceplate.toModel(pos.getX(), pos.getY(), pos.getZ(), facing.toYRot(), at.x, at.y, at.z);
         Zone zone = zoneAt(m[0], m[1]);

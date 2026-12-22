@@ -3,6 +3,7 @@ package dev.mirny.zarya.block;
 import com.mojang.serialization.MapCodec;
 import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.ZaryaMod;
+import dev.mirny.zarya.common.ServerLogic;
 import dev.mirny.zarya.access.IdSlotContainer;
 import dev.mirny.zarya.common.chat.IntercomInsert;
 import dev.mirny.zarya.item.IdCardItem;
@@ -98,6 +99,7 @@ public class IntercomBlock extends BaseEntityBlock {
 
     private static boolean use(Level level, BlockPos pos, Player player) {
         if (!(level.getBlockEntity(pos) instanceof IntercomBE be)) return false;
+        if (!level.isClientSide) ServerLogic.get().shiftRefresh(level, be);
         if (!be.card().isEmpty()) {
             if (!level.isClientSide) {
                 ItemStack card = be.card();

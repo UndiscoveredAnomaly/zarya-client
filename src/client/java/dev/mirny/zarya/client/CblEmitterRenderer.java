@@ -65,7 +65,7 @@ public class CblEmitterRenderer implements BlockEntityRenderer<CblEmitterBE> {
         Direction facing = state.getValue(CblEmitterBlock.FACING);
         GridFootprint fp = block.footprint();
         CblLook look = CblLook.now(block.index());
-        double time = (level.getGameTime() + partialTick) / 20.0;
+        double time = AnimClock.seconds(level.getGameTime(), partialTick);
         float flicker = look.flicker(time);
         float[] halo = look.halo();
         float bloom = CblSettings.bloom() * (float) StartupTimeline.bloom(ClientState.startupAge());

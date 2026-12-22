@@ -79,9 +79,9 @@ public class QpuMountRenderer implements BlockEntityRenderer<QpuMountBE> {
         }
     }
 
-    static float eased(QpuMountBE be, float time) {
+    static float eased(QpuMountBE be, double time) {
         boolean out = QpuMountBE.out(be.swap().phase());
-        float t = Math.max(0, Math.min(1, (time - be.moveStart()) / MOVE_TICKS));
+        float t = (float) Math.max(0, Math.min(1, (time - be.moveStart()) / MOVE_TICKS));
         t = t * t * (3 - 2 * t);
         return out ? t : 1 - t;
     }
@@ -100,7 +100,7 @@ public class QpuMountRenderer implements BlockEntityRenderer<QpuMountBE> {
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         boolean near = camera.distanceToSqr(Vec3.atCenterOf(be.getBlockPos())) < DETAIL_RANGE * DETAIL_RANGE;
         QpuSwap swap = be.swap();
-        float open = eased(be, level.getGameTime() + partialTick);
+        float open = eased(be, AnimClock.ticks(level.getGameTime(), partialTick));
         float qpuZ = -QPU_OUT * Math.max(0, Math.min(1, (open - 0.5F) * 2));
         float clamp = CLAMP_OPEN * Math.min(1, open * 2);
         boolean showQpu = swap.phase() != QpuSwap.Phase.EMPTY;

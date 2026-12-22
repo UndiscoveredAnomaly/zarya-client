@@ -77,7 +77,7 @@ public class RackRenderer implements BlockEntityRenderer<RackBE> {
         BlockPos blockPos = rack.getBlockPos();
         long pos = blockPos.asLong();
         Snapshot snapshot = ClientState.get();
-        double seconds = (level.getGameTime() + partialTick) / 20.0;
+        double seconds = AnimClock.seconds(level.getGameTime(), partialTick);
         boolean working = !kind.burning() || RackFire.lightsOn(pos, RackFire.sinceP3(snapshot, ClientState.p4Clock()), seconds);
         boolean lamps = working && withinRange(blockPos);
         boolean covers = !working && overlay.coverPart.length > 0;
@@ -121,7 +121,7 @@ public class RackRenderer implements BlockEntityRenderer<RackBE> {
                     0, 0, -UNIT, 0,
                     GLASS_LEFT, GLASS_TOP, GLASS_Z, 1);
             MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(plane), buffers, font);
-            RackScreen.draw(painter, snapshot, (float) seconds, ClientState.bootAge(), ClientState.bsodAge(), pos);
+            RackScreen.draw(painter, snapshot, AnimClock.screenSeconds(level.getGameTime(), partialTick), ClientState.bootAge(), ClientState.bsodAge(), pos);
             painter.flush();
         }
         pose.popPose();

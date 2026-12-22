@@ -13,7 +13,7 @@ public final class ScreenLogic {
     }
 
     public enum EvacStage {
-        CLOSED, INBOUND, ARRIVING, BOARDING, DOORS_CLOSING, DEPARTED
+        CLOSED, INBOUND, BOARDING, DOORS_CLOSING, DEPARTED, ARRIVED
     }
 
     public record Weather(double tempC, double windMs, int windDir, double visibilityKm, double dose) {
@@ -39,42 +39,45 @@ public final class ScreenLogic {
 
     public static EvacStage evacStage(double evacAge, double departAt) {
         if (evacAge < 0) return EvacStage.CLOSED;
-        if (evacAge < EvacScript.ARRIVE_AT) return EvacStage.INBOUND;
-        if (evacAge < EvacScript.DOORS_OPEN_AT) return EvacStage.ARRIVING;
+        if (evacAge < EvacScript.arriveAt(departAt)) return EvacStage.INBOUND;
         if (evacAge < EvacScript.doorsClose(departAt)) return EvacStage.BOARDING;
         if (evacAge < departAt) return EvacStage.DOORS_CLOSING;
-        return EvacStage.DEPARTED;
+        if (evacAge < EvacScript.stationAt(departAt)) return EvacStage.DEPARTED;
+        return EvacStage.ARRIVED;
     }
 
     public static double evacSecondsToNext(double evacAge, double departAt) {
         return switch (evacStage(evacAge, departAt)) {
-            case INBOUND -> EvacScript.ARRIVE_AT - evacAge;
-            case ARRIVING -> EvacScript.DOORS_OPEN_AT - evacAge;
+            case INBOUND -> EvacScript.arriveAt(departAt) - evacAge;
             case BOARDING -> EvacScript.doorsClose(departAt) - evacAge;
             case DOORS_CLOSING -> departAt - evacAge;
-            case CLOSED, DEPARTED -> 0;
+            case CLOSED, DEPARTED, ARRIVED -> 0;
         };
     }
 
-    public static String evacHeadline(EvacStage stage) {
+    public static String evacName(boolean transfer) {
+        return transfer ? "CREW TRANSFER" : "EVACUATION";
+    }
+
+    public static String evacHeadline(EvacStage stage, boolean transfer) {
         return switch (stage) {
-            case CLOSED -> "EVACUATION CLOSED";
-            case INBOUND -> "EVACUATION AUTHORIZED";
-            case ARRIVING -> "TRAIN ARRIVING";
+            case CLOSED -> evacName(transfer) + " CLOSED";
+            case INBOUND -> transfer ? "CREW TRANSFER CALLED" : "EVACUATION AUTHORIZED";
             case BOARDING -> "BOARD THE TRAIN NOW";
             case DOORS_CLOSING -> "DOORS CLOSING";
             case DEPARTED -> "TRAIN DEPARTED";
+            case ARRIVED -> "TRAIN AT DESTINATION";
         };
     }
 
-    public static String evacDetail(EvacStage stage) {
+    public static String evacDetail(EvacStage stage, boolean transfer) {
         return switch (stage) {
-            case CLOSED -> "NON-ESSENTIAL PERSONNEL REMAIN AT STATIONS";
+            case CLOSED -> "NO TRAIN CALLED";
             case INBOUND -> "PROCEED TO THE PLATFORM";
-            case ARRIVING -> "STAND CLEAR OF THE PLATFORM EDGE";
-            case BOARDING -> "NON-ESSENTIAL PERSONNEL ONLY";
+            case BOARDING -> "ALL PERSONNEL";
             case DOORS_CLOSING -> "STAND BACK FROM THE DOORS";
-            case DEPARTED -> "REMAINING PERSONNEL REPORT TO SHELTER";
+            case DEPARTED -> transfer ? "EN ROUTE" : "REMAINING PERSONNEL REPORT TO SHELTER";
+            case ARRIVED -> "SHIFT COMPLETE";
         };
     }
 

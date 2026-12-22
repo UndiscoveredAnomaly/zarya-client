@@ -13,9 +13,9 @@ public class CblFuelCellBE extends BlockEntity {
     public long pullStart = -1;
     public UUID puller;
     public float fold = -1;
-    public float animTime = -1;
+    public double animTime = -1;
     public int shownCell = -2;
-    public float slideStart = -1000;
+    public double slideStart = -1000;
 
     public CblFuelCellBE(BlockPos pos, BlockState state) {
         super(ZaryaMod.CBL_FUEL_CELL_BE.get(), pos, state);

@@ -1,6 +1,7 @@
 package dev.mirny.zarya.client.monitor;
 
 import dev.mirny.zarya.common.AlertCode;
+import dev.mirny.zarya.common.ReactorTemps;
 import java.util.Locale;
 
 final class Op {
@@ -180,6 +181,25 @@ final class Op {
         tr(c, val, x + w - 8 - uw, y + 23, fit(c, val, 21, w - 16 - uw), col);
     }
 
+    static void fieldTemp(Canvas c, float x, float y, float w, String label, double kelvin, int st) {
+        t(c, label, x, y - 6, fit(c, label, 12, w), DIM2);
+        box(c, x, y, w, 30, st == 2 ? AL : FBG, st != 0 ? state(st) : DIM, st != 0 ? 2 : 1.5F);
+        int fc = st == 2 ? WHITE : st == 1 ? WARN : FV;
+        ReactorTemps.Text tf = ReactorTemps.format(kelvin, (v, u) -> width(c, v, 21)
+                + (u.isEmpty() ? 0 : width(c, u, 12) + 6) <= w - 16);
+        float uw = tf.unit().isEmpty() ? 0 : width(c, tf.unit(), 12) + 6;
+        if (!tf.unit().isEmpty()) tr(c, tf.unit(), x + w - 8, y + 22, 12, st == 2 ? WHITE : DIM2);
+        tr(c, tf.value(), x + w - 8 - uw, y + 23, fit(c, tf.value(), 21, w - 16 - uw), fc);
+    }
+
+    static ReactorTemps.Text temp(Canvas c, double kelvin, float px, float maxW) {
+        return ReactorTemps.format(kelvin, (v, u) -> width(c, u.isEmpty() ? v : v + " " + u, px) <= maxW);
+    }
+
+    static ReactorTemps.Text rate(Canvas c, double rate, float px, float maxW) {
+        return ReactorTemps.formatRate(rate, (v, u) -> width(c, u.isEmpty() ? v : v + " " + u, px) <= maxW);
+    }
+
     static void bf(Canvas c, float x, float y, float w, float h, String label, String val, String unit, int st) {
         bf(c, x, y, w, h, label, val, unit, st, 0, 0);
     }
@@ -323,9 +343,53 @@ final class Op {
         return Double.isNaN(v) ? "ERR" : String.format(Locale.ROOT, "%.0f", v);
     }
 
-    record F(String label, String val, String unit, int st, int col) {
+    record F(String label, String val, String unit, int st, int col, Double kelvin, Double rate) {
         F(String label, String val, String unit, int st) {
-            this(label, val, unit, st, 0);
+            this(label, val, unit, st, 0, null, null);
+        }
+
+        F(String label, String val, String unit, int st, int col) {
+            this(label, val, unit, st, col, null, null);
+        }
+
+        static F temp(String label, double kelvin, int st) {
+            return new F(label, null, "K", st, 0, kelvin, null);
+        }
+
+        static F rate(String label, double rate, int col) {
+            return new F(label, null, "K/S", 0, col, null, rate);
+        }
+    }
+
+    private static void bfTemp(Canvas c, float x, float y, float w, float h, String label, Double kelvin, Double rate,
+                               int st, int col, float fs) {
+        boolean tag = label != null && !label.isEmpty();
+        float by = y + (tag ? 20 : 0);
+        float bh = h - (tag ? 20 : 0);
+        if (tag) t(c, label, x, y + 13, fit(c, label, 13, w), DIM2);
+        box(c, x, by, w, bh, st == 2 ? AL : FBG, st != 0 ? state(st) : DIM, st != 0 ? 2.5F : 1.5F);
+        int fc = col != 0 ? col : st == 2 ? WHITE : st == 1 ? WARN : FV;
+        float px = fs > 0 ? fs : Math.min(bh * 0.58F, 76);
+        float upx = Math.max(13, Math.min(px, 40) * 0.32F);
+        float valuePx = px;
+        float unitPx = upx;
+        ReactorTemps.Fit fit = (v, u) -> width(c, v, valuePx)
+                <= w - (u.isEmpty() ? 12 : width(c, u, unitPx) + 22) - 16;
+        ReactorTemps.Text t = rate != null
+                ? ReactorTemps.formatRate(rate, fit)
+                : ReactorTemps.format(kelvin, fit);
+        float uw = t.unit().isEmpty() ? 12 : width(c, t.unit(), upx) + 22;
+        px = fit(c, t.value(), px, w - uw - 16);
+        float base = by + bh / 2 + px * 0.35F;
+        tr(c, t.value(), x + w - uw, base, px, fc);
+        if (!t.unit().isEmpty()) tr(c, t.unit(), x + w - 12, base, upx, DIM2);
+    }
+
+    static void bf(Canvas c, float x, float y, float w, float h, F f, float fs) {
+        if (f.kelvin != null || f.rate != null) {
+            bfTemp(c, x, y, w, h, f.label, f.kelvin, f.rate, f.st, f.col, fs);
+        } else {
+            bf(c, x, y, w, h, f.label, f.val, f.unit, f.st, f.col, fs);
         }
     }
 
@@ -337,7 +401,7 @@ final class Op {
             F f = items[i];
             float fx = x + (i % cols) * (cw + gap);
             float fy = y + (i / cols) * (rh + gap);
-            bf(c, fx, fy, cw, rh, f.label, f.val, f.unit, f.st, f.col, Math.min(rh * 0.5F, 64));
+            bf(c, fx, fy, cw, rh, f, Math.min(rh * 0.5F, 64));
         }
     }
 

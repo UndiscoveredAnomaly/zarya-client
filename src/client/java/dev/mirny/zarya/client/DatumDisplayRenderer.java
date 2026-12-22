@@ -57,7 +57,7 @@ public class DatumDisplayRenderer implements BlockEntityRenderer<DatumDisplayBE>
         DatumDisplayVariant variant = display.variant();
         Snapshot snapshot = ClientState.get();
         long gameTime = display.getLevel() == null ? 0 : display.getLevel().getGameTime();
-        float time = (gameTime + partialTick) / 20F;
+        float time = AnimClock.screenSeconds(gameTime, partialTick);
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);

@@ -43,7 +43,7 @@ public class SwitchgearRenderer implements BlockEntityRenderer<SwitchgearBE> {
         Snapshot s = ClientState.get();
         SwitchgearMeta meta = SwitchgearMeta.get();
 
-        double now = level.getGameTime() + partialTick;
+        double now = AnimClock.ticks(level.getGameTime(), partialTick);
         double ticks = be.lastFrame < 0 ? 0 : Math.max(0, Math.min(10, now - be.lastFrame));
         be.lastFrame = now;
         double seconds = now / 20.0;

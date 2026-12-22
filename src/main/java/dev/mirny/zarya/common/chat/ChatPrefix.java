@@ -19,6 +19,7 @@ public final class ChatPrefix {
             case '{':
                 return new Parsed(ChatCategory.STAFF, null, rest(raw, 1));
             case '*':
+            case '@':
                 return new Parsed(ChatCategory.EMOTE, null, rest(raw, 1));
             case ';':
                 return new Parsed(ChatCategory.RADIO, RadioChannel.COMMON, rest(raw, 1));

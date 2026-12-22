@@ -1,6 +1,7 @@
 package dev.mirny.zarya.client.monitor;
 
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
 
@@ -63,7 +64,11 @@ final class MonitorEmergency {
         float row = 14;
         float colRight = w / 2F + 14;
         boolean linked = s.rcmsLinked();
-        c.text("CORE TEMPERATURE - " + (linked ? Snapshot.kelvin(s.temp()) : ERR), x0, rowsY, 1.35F, BLACK);
+        String tempPrefix = "CORE TEMPERATURE - ";
+        float tempW = colRight - x0 - c.textWidth(tempPrefix, 1.35F) - 8;
+        ReactorTemps.Text tempText = ReactorTemps.format(s.temp(),
+                (v, u) -> c.textWidth(v + " " + u, 1.35F) <= tempW);
+        c.text(tempPrefix + (linked ? tempText.label() : ERR), x0, rowsY, 1.35F, BLACK);
         c.text("CHAMBER PRESSURE - " + (linked ? String.format(Locale.ROOT, "%,.0f KPA", s.pressure()) : ERR),
                 x0, rowsY + row, 1.35F, BLACK);
         c.text("MRSA INTEGRITY - " + (!linked ? ERR : s.auxiliaryShielding() ? "AUXILIARY" : String.format(Locale.ROOT, "%.0f %%", s.integrity())),

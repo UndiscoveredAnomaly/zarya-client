@@ -23,8 +23,10 @@ public final class AlarmManager {
 
     private static final Loop[] LOOPS = {
             new Loop(ModSounds.ALARM_STARTUP::get, SoundSource.MASTER, ALARM_VOLUME, Snapshot::startupAlarm),
-            new Loop(ModSounds.ALARM_BASS::get, SoundSource.MASTER, ALARM_VOLUME,
-                    s -> mrsaWanted(s.mrsaAlarm(), ClientZones.in(ZoneKind.REACTOR_CONTROL_ROOM))),
+            new Loop(ModSounds.POWERSURGE_ALARM::get, SoundSource.MASTER, ALARM_VOLUME,
+                    s -> wantedInControlRoom(s.mrsaAlarm(), ClientZones.in(ZoneKind.REACTOR_CONTROL_ROOM))),
+            new Loop(ModSounds.ALARM_REACTOR::get, SoundSource.MASTER, ALARM_VOLUME,
+                    s -> wantedInControlRoom(s.criticalAlarm(), ClientZones.in(ZoneKind.REACTOR_CONTROL_ROOM))),
     };
 
     private static final Map<String, SoundInstance> COMMANDED = new HashMap<>();
@@ -33,8 +35,8 @@ public final class AlarmManager {
     private AlarmManager() {
     }
 
-    public static boolean mrsaWanted(boolean degrading, boolean inControlRoom) {
-        return degrading && inControlRoom;
+    public static boolean wantedInControlRoom(boolean alarming, boolean inControlRoom) {
+        return alarming && inControlRoom;
     }
 
     public static void setCommanded(List<String> active) {

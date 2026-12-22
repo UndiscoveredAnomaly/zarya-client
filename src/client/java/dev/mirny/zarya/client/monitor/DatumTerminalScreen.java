@@ -5,6 +5,7 @@ import dev.mirny.zarya.common.Meltdown;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.Phase;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
 
@@ -49,7 +50,10 @@ final class DatumTerminalScreen {
 
         table(c, row++, x, origin, scale, "PHASE", phase, TerminalText.LABEL, "MODE", mode, TerminalText.WHITE);
         table(c, row++, x, origin, scale, "UPTIME", RackScreen.uptime(time, 0), TerminalText.LABEL, null, null, 0);
-        table(c, row++, x, origin, scale, "CORE", Snapshot.kelvin(s.temp()), tempColour(s.temp()),
+        float coreW = TerminalText.column(43, x, scale) - TerminalText.column(14, x, scale);
+        ReactorTemps.Text core = ReactorTemps.format(s.temp(),
+                (v, u) -> c.textWidth(v + " " + u, scale) <= coreW);
+        table(c, row++, x, origin, scale, "CORE", core.label(), tempColour(s.temp()),
                 "PRESSURE", String.format(Locale.ROOT, "%,.0f KPA", s.pressure()), TerminalText.WHITE);
         table(c, row++, x, origin, scale, "STRESS", String.format(Locale.ROOT, "%.0f %%", s.stress()), stressColour(s.stress()),
                 "INTEGRITY", String.format(Locale.ROOT, "%.0f %%", s.integrity()), TerminalText.WHITE);
@@ -131,8 +135,8 @@ final class DatumTerminalScreen {
     }
 
     private static int tempColour(double temp) {
-        if (temp >= 8000) return TerminalText.RED;
-        if (temp >= 4500) return TerminalText.AMBER;
+        if (temp >= ReactorTemps.HIGH_K) return TerminalText.RED;
+        if (temp >= ReactorTemps.LOW_K) return TerminalText.AMBER;
         return TerminalText.GREEN;
     }
 

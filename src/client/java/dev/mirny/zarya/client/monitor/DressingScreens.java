@@ -218,10 +218,10 @@ public final class DressingScreens {
         return switch (stage) {
             case CLOSED -> "CLOSED";
             case INBOUND -> "TRAIN INBOUND";
-            case ARRIVING -> "ARRIVING";
             case BOARDING -> "BOARDING";
             case DOORS_CLOSING -> "DOORS CLOSING";
             case DEPARTED -> "DEPARTED";
+            case ARRIVED -> "ARRIVED";
         };
     }
 

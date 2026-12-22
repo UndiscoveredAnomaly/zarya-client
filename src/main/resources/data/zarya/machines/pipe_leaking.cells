@@ -1,0 +1,14 @@
+size 3 1 1
+cell 0 0 0 0 2 4 16 14 16
+cell 1 0 0 0 4 5 16 13 14
+cell 2 0 0 0 2 4 16 14 16
+part pipe_cracked 0.000 4.077 5.957 48.000 11.923 13.923
+part pipe_good -0.000 4.000 6.000 48.000 12.000 14.000
+pivot pipe_cracked 24.000 0.000 8.000
+pivot pipe_good 24.000 0.000 8.000
+point leak_1 19.000 7.934 6.027
+point leak_2 21.200 7.973 6.027
+point leak_3 23.400 8.005 6.027
+point leak_4 25.600 8.100 6.027
+point leak_5 27.800 8.071 6.027
+point leak_6 30.000 7.938 6.027

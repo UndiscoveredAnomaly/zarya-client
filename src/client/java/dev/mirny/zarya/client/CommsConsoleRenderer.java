@@ -113,7 +113,7 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
             m.holder = IdCardItem.data(shown).name();
             m.job = IdCardItem.data(shown).jobTitle();
         }
-        boolean blink = Math.floorMod((long) ((now + partialTick) / 10), 2L) == 0;
+        boolean blink = Math.floorMod(now / 10, 2L) == 0;
         switch (state) {
             case BOOTING -> CommsPages.booting(painter, m, be.sinceInsert(now), blink);
             case DENIED -> CommsPages.denied(painter, m, blink);

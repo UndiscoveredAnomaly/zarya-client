@@ -61,7 +61,7 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
         Snapshot raw = ClientState.get();
         Snapshot snapshot = dev.mirny.zarya.client.monitor.Readouts.view(raw);
         long gameTime = monitor.getLevel() == null ? 0 : monitor.getLevel().getGameTime();
-        float time = (gameTime + partialTick) / 20F;
+        float time = AnimClock.screenSeconds(gameTime, partialTick);
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);

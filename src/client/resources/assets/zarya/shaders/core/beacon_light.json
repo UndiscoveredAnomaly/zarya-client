@@ -14,6 +14,9 @@
         },
         {
             "name": "Sampler2"
+        },
+        {
+            "name": "Sampler3"
         }
     ],
     "uniforms": [
@@ -151,6 +154,30 @@
             "count": 1,
             "values": [
                 0.0
+            ]
+        },
+        {
+            "name": "UseShadows",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "ShadowNear",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.05
+            ]
+        },
+        {
+            "name": "ShadowFar",
+            "type": "float",
+            "count": 1,
+            "values": [
+                9.5
             ]
         }
     ]

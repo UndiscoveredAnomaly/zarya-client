@@ -37,7 +37,7 @@ final class FacilityScreen {
         if (size == MiniMonitorSize.W3H2 && !evacClosed) {
             evac = evac + " " + DressingScreens.countdown(ScreenLogic.evacSecondsToNext(s.evacAge(), s.evacDepartAt()));
         }
-        String[] label = {"FACILITY POWER", "RCMS", "REACTOR", "EVACUATION", "TIME"};
+        String[] label = {"FACILITY POWER", "RCMS", "REACTOR", ScreenLogic.evacName(s.evacTransfer()), "TIME"};
         String[] value = {DressingScreens.powerWord(s), s.rcmsLinked() ? "CONNECTED" : "SEVERED", offline ? "OFFLINE" : "ONLINE",
                 evac, ScreenLogic.clock(time)};
         int[] color = {op(DressingScreens.powerColor(s)), s.rcmsLinked() ? Op.OK : Op.AL, offline ? Op.DIM2 : Op.OK,

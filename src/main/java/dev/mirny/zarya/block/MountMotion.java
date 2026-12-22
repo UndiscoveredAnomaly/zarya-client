@@ -17,16 +17,16 @@ public final class MountMotion {
         return Math.max(0, Math.min(1, t));
     }
 
-    public static float pull(long start, float now) {
-        return start < 0 ? 0 : clamp((now - start) / PULL_TICKS);
+    public static float pull(long start, double now) {
+        return start < 0 ? 0 : clamp((float) ((now - start) / PULL_TICKS));
     }
 
     public static boolean pulling(long start, long now) {
         return start >= 0 && now < start + PULL_TICKS;
     }
 
-    public static float slideIn(float start, float now) {
-        return clamp((now - start) / SLIDE_TICKS);
+    public static float slideIn(double start, double now) {
+        return clamp((float) ((now - start) / SLIDE_TICKS));
     }
 
     public static float offset(float pull, float slideIn) {

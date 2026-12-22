@@ -169,7 +169,7 @@ public final class ZaryaChatScreen extends ChatScreen {
         g.drawString(font, mode.text(), 0, 0, 0xFF000000 | mode.colour(), false);
         g.pose().popPose();
         int labelRight = px + PAD + Math.round(font.width(mode.text()) * labelScale) + 10;
-        String hint = "; RADIO   # WHISPER   ( LOOC   [ OOC";
+        String hint = "; RADIO   # WHISPER   ( LOOC   [ OOC   @ EMOTE";
         float hintScale = 0.7F;
         int hintWidth = Math.round(font.width(hint) * hintScale);
         int hintX = px + pw - PAD - hintWidth;

@@ -73,7 +73,7 @@ public final class KeycardAuthRenderer implements BlockEntityRenderer<KeycardAut
     private void renderLamp(KeycardAuthBE be, float partialTick, PoseStack pose, MultiBufferSource buffers) {
         AlertCode code = be.displayCode();
         if (code == null) return;
-        boolean on = be.displaySender() || Math.floorMod((long) Math.floor(be.getLevel().getGameTime() + partialTick), 8L) < 4;
+        boolean on = be.displaySender() || Math.floorMod(be.getLevel().getGameTime(), 8L) < 4;
         if (!on) return;
         int argb = 0xFF000000 | (code == AlertCode.EPSILON ? 0xFFFFFF : code.rgb());
         pose.pushPose();

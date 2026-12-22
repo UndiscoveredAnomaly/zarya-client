@@ -4,6 +4,11 @@
       "type": "minecraft:directory",
       "source": "rack",
       "prefix": "rack/"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "machine",
+      "prefix": "machine/"
     }
   ]
 }

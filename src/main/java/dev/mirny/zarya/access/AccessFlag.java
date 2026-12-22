@@ -31,7 +31,9 @@ public enum AccessFlag {
     REQUISITIONS_HEAD("Requisitions Lead"),
     COMMUNICATIONS("Communications"),
     SUPPLY_CONSOLE("Supply Console"),
-    CENTRAL_COMMAND("Central Command");
+    CENTRAL_COMMAND("Central Command"),
+    ELECTRICAL("Electrical"),
+    COOLANT_HALL("Coolant Hall");
 
     private final String displayName;
 

@@ -72,10 +72,10 @@ public class CrateRenderer implements BlockEntityRenderer<CrateBE> {
         int partLatch = model.part("latch");
         boolean open = be.getBlockState().getValue(CrateBlock.OPEN);
         Direction facing = be.getBlockState().getValue(CrateBlock.FACING);
-        float time = level.getGameTime() + partialTick;
+        double time = AnimClock.ticks(level.getGameTime(), partialTick);
         float target = open ? 1 : 0;
         if (be.animTime < 0) be.anim = target;
-        else be.anim += Math.max(-1, Math.min(1, (target - be.anim) * 1000)) * Math.min(1, (time - be.animTime) / OPEN_TICKS);
+        else be.anim += Math.max(-1, Math.min(1, (target - be.anim) * 1000)) * (float) Math.min(1, (time - be.animTime) / OPEN_TICKS);
         be.animTime = time;
         be.anim = Math.max(0, Math.min(1, be.anim));
         float t = ease(be.anim);

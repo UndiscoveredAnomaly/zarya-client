@@ -10,7 +10,6 @@ import com.mojang.logging.LogUtils;
 import dev.mirny.zarya.common.AlertCode;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +24,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 import org.slf4j.Logger;
 
@@ -35,8 +35,8 @@ public final class BeaconLights {
     private static final int EMPTY = 0xFF000000;
     static final double LAMP_OFFSET = (5.3 - 8) / 16;
 
-    private record Entry(BlockPos pos, double x, double y, double z, double[] u, double[] v, double[] axis, double angle,
-                         float level, boolean omni, int rgb) {
+    record Entry(BlockPos pos, double x, double y, double z, double[] u, double[] v, double[] axis, double angle,
+                 float level, boolean omni, int rgb) {
     }
 
     private static final Map<Long, Entry> ENTRIES = new LinkedHashMap<>();
@@ -80,6 +80,7 @@ public final class BeaconLights {
         }
         java.util.Arrays.fill(SLOT_GRID, null);
         BeaconOcclusion.reset();
+        BeaconShadowMaps.reset();
         BeaconVisibility.reset();
         ENTRIES.clear();
         broken = false;
@@ -98,10 +99,12 @@ public final class BeaconLights {
     }
 
     static String status() {
+        String occlusion = ShaderPacks.inUse() ? "grid (shader pack in use)"
+                : BeaconShadowMaps.broken() ? "grid (shadow pass failed)" : "cube maps";
         return String.format(java.util.Locale.ROOT, "Beacon light: %s, gain %.2f, peak %.2f, floor %.2f, range %.1f, beam %.1f deg, spread %.1f deg, ambient %.2f, blend %s,"
-                        + " debug %d, projection from %s%s", BeaconLightSettings.enabled() ? "on" : "off", BeaconLightSettings.gain(),
+                        + " debug %d, occlusion %s, projection from %s%s", BeaconLightSettings.enabled() ? "on" : "off", BeaconLightSettings.gain(),
                 BeaconLightSettings.peak(), BeaconLightSettings.floor(), BeaconLightSettings.range(), BeaconLightSettings.beam(), BeaconLightSettings.spread(), BeaconLightSettings.ambient(),
-                BeaconLightSettings.blend().name().toLowerCase(java.util.Locale.ROOT), BeaconLightSettings.debug(),
+                BeaconLightSettings.blend().name().toLowerCase(java.util.Locale.ROOT), BeaconLightSettings.debug(), occlusion,
                 IrisMatrices.used() ? "Iris" : "the level render", broken ? " (broken until the resources reload)" : "");
     }
 
@@ -114,61 +117,69 @@ public final class BeaconLights {
         if (level == null || width <= 0 || height <= 0) return;
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
 
-        List<Entry> near = new ArrayList<>();
-        double limit = BeaconLightSettings.DISTANCE + BeaconLightSettings.range();
-        for (Entry e : ENTRIES.values()) {
-            double d2 = sq(e.x - camera.x) + sq(e.y - camera.y) + sq(e.z - camera.z);
-            if (d2 <= limit * limit) near.add(e);
-        }
-        if (near.isEmpty()) return;
-        near.sort(Comparator.comparingDouble(e -> sq(e.x - camera.x) + sq(e.y - camera.y) + sq(e.z - camera.z)));
-        int count = Math.min(near.size(), BeaconLightMath.MAX_BEACONS);
-
-        ensureAtlas();
-        BeaconOcclusion.beginPass(count);
-        BeaconOcclusion.Grid[] grids = new BeaconOcclusion.Grid[count];
-        int[] slotOf = new int[count];
-        boolean[] taken = new boolean[BeaconLightMath.MAX_BEACONS];
-        for (int i = 0; i < count; i++) {
-            grids[i] = BeaconOcclusion.grid(level, near.get(i).pos);
-            slotOf[i] = -1;
-            for (int s = 0; s < taken.length; s++) {
-                if (!taken[s] && SLOT_GRID[s] == grids[i]) {
-                    slotOf[i] = s;
-                    taken[s] = true;
-                    break;
-                }
-            }
-        }
-        for (int i = 0; i < count; i++) {
-            for (int s = 0; s < taken.length && slotOf[i] < 0; s++) {
-                if (!taken[s]) {
-                    slotOf[i] = s;
-                    taken[s] = true;
-                }
-            }
-        }
+        List<Entry> near = select(camera);
+        int count = near.size();
+        if (count == 0) return;
+        float range = BeaconLightSettings.range();
+        boolean shadows = !ShaderPacks.inUse() && BeaconShadowMaps.run(level, camera, near, count, range);
         java.util.Arrays.fill(DATA, 0F);
-        boolean changed = false;
-        int used = 0;
-        for (int i = 0; i < count; i++) {
-            Entry e = near.get(i);
-            int slot = slotOf[i];
-            used = Math.max(used, slot + 1);
-            if (SLOT_GRID[slot] != grids[i] || SLOT_VERSION[slot] != grids[i].version) {
-                writeSlot(slot, grids[i]);
-                SLOT_GRID[slot] = grids[i];
-                SLOT_VERSION[slot] = grids[i].version;
-                changed = true;
+        int used;
+        if (shadows) {
+            used = count;
+            for (int i = 0; i < count; i++) {
+                Entry e = near.get(i);
+                int rgb = e.rgb();
+                BeaconLightMath.pack(DATA, i, new double[]{e.x() - camera.x, e.y() - camera.y, e.z() - camera.z}, range,
+                        new float[]{((rgb >> 16) & 0xFF) / 255F, ((rgb >> 8) & 0xFF) / 255F, (rgb & 0xFF) / 255F}, e.level(),
+                        BeaconLightMath.beam(e.u(), e.v(), e.angle()), e.axis(), e.omni(), new double[]{0, 0, 0}, i * BeaconLightMath.SHADOW_FACES);
             }
-            int rgb = e.rgb;
-            BeaconLightMath.pack(DATA, slot, new double[]{e.x - camera.x, e.y - camera.y, e.z - camera.z}, BeaconLightSettings.range(),
-                    new float[]{((rgb >> 16) & 0xFF) / 255F, ((rgb >> 8) & 0xFF) / 255F, (rgb & 0xFF) / 255F}, e.level,
-                    BeaconLightMath.beam(e.u, e.v, e.angle), e.axis, e.omni,
-                    new double[]{e.pos.getX() - BeaconLightMath.RADIUS - camera.x, e.pos.getY() - BeaconLightMath.RADIUS - camera.y,
-                            e.pos.getZ() - BeaconLightMath.RADIUS - camera.z});
+        } else {
+            ensureAtlas();
+            BeaconOcclusion.beginPass(count);
+            BeaconOcclusion.Grid[] grids = new BeaconOcclusion.Grid[count];
+            int[] slotOf = new int[count];
+            boolean[] taken = new boolean[BeaconLightMath.MAX_BEACONS];
+            for (int i = 0; i < count; i++) {
+                grids[i] = BeaconOcclusion.grid(level, near.get(i).pos());
+                slotOf[i] = -1;
+                for (int s = 0; s < taken.length; s++) {
+                    if (!taken[s] && SLOT_GRID[s] == grids[i]) {
+                        slotOf[i] = s;
+                        taken[s] = true;
+                        break;
+                    }
+                }
+            }
+            for (int i = 0; i < count; i++) {
+                for (int s = 0; s < taken.length && slotOf[i] < 0; s++) {
+                    if (!taken[s]) {
+                        slotOf[i] = s;
+                        taken[s] = true;
+                    }
+                }
+            }
+            boolean changed = false;
+            used = 0;
+            for (int i = 0; i < count; i++) {
+                Entry e = near.get(i);
+                if (!grids[i].ready) continue;
+                int slot = slotOf[i];
+                used = Math.max(used, slot + 1);
+                if (SLOT_GRID[slot] != grids[i] || SLOT_VERSION[slot] != grids[i].version) {
+                    writeSlot(slot, grids[i]);
+                    SLOT_GRID[slot] = grids[i];
+                    SLOT_VERSION[slot] = grids[i].version;
+                    changed = true;
+                }
+                int rgb = e.rgb();
+                BeaconLightMath.pack(DATA, slot, new double[]{e.x() - camera.x, e.y() - camera.y, e.z() - camera.z}, range,
+                        new float[]{((rgb >> 16) & 0xFF) / 255F, ((rgb >> 8) & 0xFF) / 255F, (rgb & 0xFF) / 255F}, e.level(),
+                        BeaconLightMath.beam(e.u(), e.v(), e.angle()), e.axis(), e.omni(),
+                        new double[]{e.pos().getX() - BeaconLightMath.RADIUS - camera.x, e.pos().getY() - BeaconLightMath.RADIUS - camera.y,
+                                e.pos().getZ() - BeaconLightMath.RADIUS - camera.z}, 0);
+            }
+            if (changed) atlas.upload();
         }
-        if (changed) atlas.upload();
 
         int previousFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int previousRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
@@ -196,7 +207,8 @@ public final class BeaconLights {
             }
             if (compose) RenderSystem.setShaderTexture(0, scene.getColorTextureId());
             RenderSystem.setShaderTexture(1, main.getDepthTextureId());
-            RenderSystem.setShaderTexture(2, atlas.getId());
+            RenderSystem.setShaderTexture(2, shadows ? 0 : atlas.getId());
+            RenderSystem.setShaderTexture(3, 0);
 
             Uniform beacons = shader.getUniform("Beacons");
             if (beacons != null) beacons.set(DATA);
@@ -217,9 +229,14 @@ public final class BeaconLights {
             Glow.set(shader, "Floor", BeaconLightSettings.floor());
             Glow.set(shader, "Compose", compose ? 1F : 0F);
             Glow.set(shader, "Debug", debug);
+            Glow.set(shader, "UseShadows", shadows ? 1F : 0F);
+            Glow.set(shader, "ShadowNear", BeaconLightMath.SHADOW_NEAR);
+            Glow.set(shader, "ShadowFar", BeaconLightMath.SHADOW_FAR);
             RenderSystem.setShader(() -> shader);
+            if (shadows) bindShadowArray(BeaconShadowMaps.texture());
             Glow.fullscreen();
         } finally {
+            if (shadows) bindShadowArray(0);
             GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, previousRead);
             GlStateManager._glBindFramebuffer(36160, previousFramebuffer);
             RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
@@ -230,6 +247,36 @@ public final class BeaconLights {
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
             RenderSystem.enableCull();
         }
+    }
+
+    private static List<Entry> select(Vec3 camera) {
+        double limit = BeaconLightSettings.DISTANCE + BeaconLightSettings.range();
+        double limit2 = limit * limit;
+        List<Entry> near = new ArrayList<>(BeaconLightMath.MAX_BEACONS);
+        for (Entry e : ENTRIES.values()) {
+            double d2 = sq(e.x() - camera.x) + sq(e.y() - camera.y) + sq(e.z() - camera.z);
+            if (d2 > limit2) continue;
+            int at = near.size();
+            if (at == BeaconLightMath.MAX_BEACONS) {
+                if (d2 >= distance2(near.get(at - 1), camera)) continue;
+                at--;
+            }
+            while (at > 0 && distance2(near.get(at - 1), camera) > d2) at--;
+            near.add(at, e);
+            if (near.size() > BeaconLightMath.MAX_BEACONS) near.remove(near.size() - 1);
+        }
+        return near;
+    }
+
+    private static double distance2(Entry e, Vec3 camera) {
+        return sq(e.x() - camera.x) + sq(e.y() - camera.y) + sq(e.z() - camera.z);
+    }
+
+    private static void bindShadowArray(int id) {
+        int previousActive = GlStateManager._getActiveTexture();
+        GlStateManager._activeTexture(GL13.GL_TEXTURE0 + 3);
+        GL11.glBindTexture(GL30.GL_TEXTURE_2D_ARRAY, id);
+        GlStateManager._activeTexture(previousActive);
     }
 
     private static void copyScene(RenderTarget main, int width, int height) {

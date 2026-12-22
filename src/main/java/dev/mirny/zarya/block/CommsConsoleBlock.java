@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.access.IdCardRules;
 import dev.mirny.zarya.ZaryaMod;
+import dev.mirny.zarya.common.ServerLogic;
 import dev.mirny.zarya.access.IdSlotContainer;
 import dev.mirny.zarya.comms.CommsConsoleKind;
 import dev.mirny.zarya.common.ClientLogic;
@@ -167,6 +168,12 @@ public class CommsConsoleBlock extends BaseEntityBlock {
         return state.getValue(COL) == 0 && state.getValue(ROW) == 0 ? new CommsConsoleBE(pos, state) : null;
     }
 
+    @Override
+    public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, ZaryaMod.COMMS_CONSOLE_BE.get(),
+                (l, p, s, be) -> ServerLogic.get().shiftRefresh(l, be));
+    }
+
     public static double[] modelPoint(BlockState state, BlockPos pos, Vec3 hit) {
         Direction facing = state.getValue(FACING);
         double lx = (hit.x - pos.getX()) * 16;
@@ -220,6 +227,7 @@ public class CommsConsoleBlock extends BaseEntityBlock {
 
     private static boolean slot(BlockState state, Level level, BlockPos pos, Player player, int index) {
         if (!(level.getBlockEntity(originOf(state, pos)) instanceof CommsConsoleBE be)) return false;
+        if (!level.isClientSide) ServerLogic.get().shiftRefresh(level, be);
         if (!be.card(index).isEmpty()) {
             if (!level.isClientSide) {
                 ItemStack card = index == 0 ? be.take(level.getGameTime()) : be.take2();

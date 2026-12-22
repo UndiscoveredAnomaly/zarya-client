@@ -21,7 +21,7 @@ public final class BeaconLook {
             case ROTATE, ROTATE_FLASH -> {
                 double angle = phaseDeg + 360 * time / period;
                 float sweep = (float) Math.max(flash(angle, viewDeg), flash(angle + 180, viewDeg));
-                return new Frame(1, OFF_LENS + (1 - OFF_LENS) * sweep, (float) angle, true);
+                return new Frame(1, OFF_LENS + (1 - OFF_LENS) * sweep, (float) (angle % 360), true);
             }
             case PULSE -> {
                 float level = (float) (0.15 + 0.85 * (0.5 + 0.5 * Math.sin(2 * Math.PI * time / period + Math.toRadians(phaseDeg))));

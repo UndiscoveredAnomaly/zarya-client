@@ -74,7 +74,7 @@ public class CoreRenderer implements BlockEntityRenderer<CoreBE> {
         if (level == null) return;
         Shockwaves.noteCore(be.getBlockPos());
         CoreLook look = CoreLook.now();
-        double time = (level.getGameTime() + partialTick) / 20.0;
+        double time = AnimClock.seconds(level.getGameTime(), partialTick);
         CoreFade fade = fades.computeIfAbsent(be, b -> new CoreFade());
         fade.update(look.lit(), time, look.speed(), look.startup());
 

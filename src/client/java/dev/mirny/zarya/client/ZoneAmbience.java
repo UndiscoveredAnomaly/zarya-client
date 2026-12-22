@@ -4,10 +4,13 @@ import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.zone.ZoneKind;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -18,11 +21,14 @@ public final class ZoneAmbience {
 
     private static final Map<ZoneKind, DeferredHolder<SoundEvent, SoundEvent>> SOUNDS = new EnumMap<>(ZoneKind.class);
     private static final Map<ZoneKind, Loop> LOOPS = new EnumMap<>(ZoneKind.class);
+    private static final MaintenancePlaylist PLAYLIST = new MaintenancePlaylist(new Random());
+    private static Track track;
+    private static float trackFade;
+    private static int gap;
     private static ClientLevel level;
 
     static {
         SOUNDS.put(ZoneKind.SERVER_ROOM, ModSounds.AMBIENCE_SERVER_ROOM);
-        SOUNDS.put(ZoneKind.MAINTENANCE, ModSounds.AMBIENCE_MAINTENANCE);
         SOUNDS.put(ZoneKind.ENGINEERING, ModSounds.AMBIENCE_ENGINEERING);
     }
 
@@ -60,6 +66,54 @@ public final class ZoneAmbience {
         }
     }
 
+    private static final class Track extends AbstractTickableSoundInstance {
+        Track(String name) {
+            super(SoundEvent.createVariableRangeEvent(
+                    ResourceLocation.fromNamespaceAndPath("zarya", "sfx.maintenance." + name)), SoundSource.AMBIENT, RandomSource.create());
+            this.attenuation = SoundInstance.Attenuation.NONE;
+            this.relative = true;
+        }
+
+        void level(float fade) {
+            this.volume = fade * VOLUME;
+        }
+
+        @Override
+        public boolean canStartSilent() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+        }
+    }
+
+    private static void tickMaintenance(SoundManager sounds) {
+        boolean inZone = ClientZones.in(ZoneKind.MAINTENANCE);
+        trackFade = ZoneAmbienceLook.fade(trackFade, inZone);
+        if (track != null && !sounds.isActive(track)) {
+            track = null;
+            gap = PLAYLIST.gapTicks();
+        }
+        if (!inZone && trackFade <= 0F) {
+            if (track != null) sounds.stop(track);
+            track = null;
+            gap = 0;
+            return;
+        }
+        if (track != null) {
+            track.level(trackFade);
+        } else if (inZone) {
+            if (gap > 0) {
+                gap--;
+                return;
+            }
+            track = new Track(PLAYLIST.next());
+            track.level(trackFade);
+            sounds.play(track);
+        }
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel now = mc.level;
@@ -69,6 +123,7 @@ public final class ZoneAmbience {
             level = now;
         }
         var sounds = mc.getSoundManager();
+        tickMaintenance(sounds);
         for (Map.Entry<ZoneKind, DeferredHolder<SoundEvent, SoundEvent>> e : SOUNDS.entrySet()) {
             boolean inZone = ClientZones.in(e.getKey());
             Loop loop = LOOPS.get(e.getKey());
@@ -94,6 +149,10 @@ public final class ZoneAmbience {
         var sounds = Minecraft.getInstance().getSoundManager();
         for (Loop loop : LOOPS.values()) sounds.stop(loop);
         LOOPS.clear();
+        if (track != null) sounds.stop(track);
+        track = null;
+        trackFade = 0F;
+        gap = 0;
         level = null;
     }
 }

@@ -11,6 +11,7 @@ import dev.mirny.zarya.common.FanState;
 import dev.mirny.zarya.common.Meltdown;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Phase;
 import dev.mirny.zarya.client.monitor.OutputBand;
 import dev.mirny.zarya.common.Snapshot;
@@ -100,7 +101,10 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
     private void rows(Painter p, Snapshot s) {
         int y = 32;
         int step = 26;
-        bar(p, y, "TEMP", Snapshot.kelvin(s.temp()), s.temp() / 12000, tempColor(s.temp()),
+        double internalTemp = ReactorTemps.fromKelvin(s.temp());
+        ReactorTemps.Text tempText = ReactorTemps.format(s.temp(),
+                (v, u) -> font.width(v + " " + u) * 1.5F <= 156);
+        bar(p, y, "TEMP", tempText.label(), internalTemp / 12000, tempColor(s.temp()),
                 new double[]{3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0}, GREY);
         y += step;
         boolean badPressure = s.pressure() < ReactorConstants.STALL_PRESSURE || s.pressure() > 10000;
@@ -166,7 +170,7 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
             banner = "ROUND OVER: " + outcome;
         } else if (meltdown != Meltdown.NONE) {
             int t = (int) Math.ceil(s.stageTimer());
-            banner = String.format("MELTDOWN %s   %d:%02d%s", meltdown, t / 60, t % 60, s.evacOpen() ? "   EVACUATE" : "");
+            banner = String.format("MELTDOWN %s   %d:%02d%s", meltdown, t / 60, t % 60, s.evacOpen() && !s.evacTransfer() ? "   EVACUATE" : "");
         } else if (s.codeYellow()) {
             banner = "MRSA DEGRADING";
             bannerColor = AMBER;
@@ -210,7 +214,8 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
     }
 
     private static int tempColor(double t) {
-        return t >= 9500 ? RED : t >= 8000 ? AMBER : t >= 4500 ? GREEN : t >= 3000 ? AMBER : GREY;
+        return t >= ReactorTemps.CRITICAL_K ? RED : t >= ReactorTemps.HIGH_K ? AMBER : t >= ReactorTemps.LOW_K ? GREEN
+                : t >= ReactorTemps.STALL_K ? AMBER : GREY;
     }
 
     private static final class Painter {

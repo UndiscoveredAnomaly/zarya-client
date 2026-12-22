@@ -2,6 +2,7 @@ package dev.mirny.zarya.block;
 
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.AccessFlag;
+import dev.mirny.zarya.common.ShiftStamped;
 import dev.mirny.zarya.comms.CommsConsoleKind;
 import dev.mirny.zarya.comms.CommsScreenState;
 import dev.mirny.zarya.item.IdCardItem;
@@ -15,11 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class CommsConsoleBE extends BlockEntity {
+public class CommsConsoleBE extends BlockEntity implements ShiftStamped {
     private static final long NEVER = Long.MIN_VALUE / 4;
 
     private ItemStack card = ItemStack.EMPTY;
     private UUID inserter;
+    private int shiftStamp;
     private long insertedAt = NEVER;
     private long removedAt = NEVER;
     private ItemStack slideOut = ItemStack.EMPTY;
@@ -112,6 +114,25 @@ public class CommsConsoleBE extends BlockEntity {
         changed();
     }
 
+    @Override
+    public int shiftStamp() {
+        return shiftStamp;
+    }
+
+    @Override
+    public void setShiftStamp(int shift) {
+        shiftStamp = shift;
+        setChanged();
+    }
+
+    @Override
+    public boolean expire() {
+        if (level == null) return false;
+        if (!card.isEmpty()) take(level.getGameTime());
+        if (!card2.isEmpty()) take2();
+        return true;
+    }
+
     private void changed() {
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -178,6 +199,7 @@ public class CommsConsoleBE extends BlockEntity {
         if (!card.isEmpty()) tag.put("card", card.save(registries));
         if (!card2.isEmpty()) tag.put("card2", card2.save(registries));
         if (inserter != null) tag.putUUID("inserter", inserter);
+        tag.putInt(KEY, shiftStamp);
         tag.putLong("insertedAt", insertedAt);
         tag.putLong("removedAt", removedAt);
     }
@@ -188,6 +210,7 @@ public class CommsConsoleBE extends BlockEntity {
         card = tag.contains("card") ? ItemStack.parseOptional(registries, tag.getCompound("card")) : ItemStack.EMPTY;
         card2 = tag.contains("card2") ? ItemStack.parseOptional(registries, tag.getCompound("card2")) : ItemStack.EMPTY;
         inserter = tag.hasUUID("inserter") ? tag.getUUID("inserter") : null;
+        shiftStamp = tag.getInt(KEY);
         insertedAt = tag.contains("insertedAt") ? tag.getLong("insertedAt") : NEVER;
         removedAt = tag.contains("removedAt") ? tag.getLong("removedAt") : NEVER;
     }

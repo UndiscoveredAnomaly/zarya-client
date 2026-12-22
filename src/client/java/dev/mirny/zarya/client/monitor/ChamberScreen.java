@@ -11,6 +11,7 @@ import static dev.mirny.zarya.client.monitor.MonitorScreens.fmt;
 
 import dev.mirny.zarya.block.MiniMonitorSize;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
 
@@ -42,7 +43,7 @@ final class ChamberScreen {
             case DO_NOT_ENTER -> 180 + 20 * Math.sin(time / 3.0);
         };
         int ic = MonitorScreens.integrityColor(s.integrity());
-        Op.F temp = new Op.F("CORE TEMP  TI-101", MonitorScreens.num(s.temp()), "K", MonitorScreens.tempState(s.temp()));
+        Op.F temp = Op.F.temp("CORE TEMP  TI-101", s.temp(), MonitorScreens.tempState(s.temp()));
         Op.F pressure = new Op.F("PRESSURE  PI-102", MonitorScreens.num(s.pressure()), "KPA", MonitorScreens.pressureState(s.pressure()));
         Op.F stress = new Op.F("STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), "%", s.stressErr() ? 2 : MonitorScreens.stressState(s.stress()));
         Op.F integrity = s.auxiliaryShielding() ? new Op.F("INTEGRITY  ZI-104", "AUX", "", 0, Op.AUX_YELLOW)

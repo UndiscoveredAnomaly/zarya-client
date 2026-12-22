@@ -53,7 +53,7 @@ public class MiniMonitorRenderer implements BlockEntityRenderer<MiniMonitorBE> {
         boolean readout = !variant.content().mainframe() && !variant.content().dressing() && !variant.content().ownScreen();
         Snapshot snapshot = readout ? dev.mirny.zarya.client.monitor.Readouts.view(raw) : raw;
         long gameTime = screen.getLevel() == null ? 0 : screen.getLevel().getGameTime();
-        float time = (gameTime + partialTick) / 20F;
+        float time = AnimClock.screenSeconds(gameTime, partialTick);
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);

@@ -49,7 +49,7 @@ public class CyclotronWindowRenderer implements BlockEntityRenderer<CyclotronWin
         if (model == null) return;
         Direction facing = be.getBlockState().getValue(CyclotronWindowBlock.FACING);
         int light = light(level, be.getBlockPos());
-        double seconds = (level.getGameTime() + partialTick) / 20.0;
+        double seconds = AnimClock.seconds(level.getGameTime(), partialTick);
         CyclotronView view = CyclotronState.get();
         CyclotronBeamLook.Beam beam = FADES.computeIfAbsent(be, k -> new CyclotronBeamFade())
                 .step(CyclotronBeamLook.of(view, seconds), view.state() == CyclotronStates.BROKEN, seconds);

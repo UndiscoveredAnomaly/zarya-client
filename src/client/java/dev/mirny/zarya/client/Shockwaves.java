@@ -58,7 +58,7 @@ public final class Shockwaves {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null || mc.player == null) return false;
-        double start = level.getGameTime() / 20.0;
+        double start = clock(level);
         double nearest = Double.POSITIVE_INFINITY;
         double seenAfter = now() - SEEN_FOR;
         for (Map.Entry<BlockPos, Double> core : CORES.entrySet()) {
@@ -93,7 +93,7 @@ public final class Shockwaves {
             reset();
             return;
         }
-        double time = level.getGameTime() / 20.0;
+        double time = clock(level);
         for (Iterator<Wave> it = WAVES.iterator(); it.hasNext(); ) {
             Wave w = it.next();
             if (time < w.start || Shockwave.finished(w.spec, time - w.start)) it.remove();
@@ -114,5 +114,10 @@ public final class Shockwaves {
 
     private static double now() {
         return System.nanoTime() / 1e9;
+    }
+
+    private static double clock(ClientLevel level) {
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return AnimClock.seconds(level.getGameTime(), partialTick);
     }
 }

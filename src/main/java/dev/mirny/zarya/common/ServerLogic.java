@@ -102,6 +102,14 @@ public interface ServerLogic {
     default void lockerTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.LockerBE be) {
     }
 
+    default boolean shiftRefresh(Level level, ShiftStamped thing) {
+        return false;
+    }
+
+    default boolean readerExpire(Level level, dev.mirny.zarya.block.KeycardReaderBE be) {
+        return true;
+    }
+
     default void crateTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.CrateBE be) {
     }
 
@@ -163,20 +171,14 @@ public interface ServerLogic {
         return InteractionResult.SUCCESS;
     }
 
-    default ItemInteractionResult generatorFill(GeneratorBlock block, ItemStack stack, Level level, BlockPos pos, Player player) {
-        return ItemInteractionResult.SUCCESS;
+    default InteractionResult machineUse(dev.mirny.zarya.block.MachineBE machine, Player player, net.minecraft.world.InteractionHand hand) {
+        return InteractionResult.PASS;
     }
 
-    default InteractionResult generatorStatus(GeneratorBlock block, Level level, Player player) {
-        return InteractionResult.SUCCESS;
+    default void machineTick(dev.mirny.zarya.block.MachineBE machine) {
     }
 
-    default ItemInteractionResult transformerReplace(TransformerBlock block, ItemStack stack, Level level, BlockPos pos, Player player) {
-        return ItemInteractionResult.SUCCESS;
-    }
-
-    default InteractionResult transformerStatus(TransformerBlock block, Level level, Player player) {
-        return InteractionResult.SUCCESS;
+    default void machineRemoved(Level level, BlockPos anchor) {
     }
 
     default InteractionResult shopPress(Level level, Player player, int button) {
@@ -250,6 +252,25 @@ public interface ServerLogic {
         return InteractionResult.PASS;
     }
 
+    default void readerRelease(Level level, dev.mirny.zarya.block.KeycardReaderBE be) {
+    }
+
+    default void buttonRemoved(Level level, BlockPos pos) {
+    }
+
+    default void buttonPress(Level level, BlockPos pos, BlockState state) {
+    }
+
+    default void buttonTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.WallButtonBE be) {
+    }
+
+    default InteractionResult linkUse(net.minecraft.world.item.context.UseOnContext context) {
+        return InteractionResult.PASS;
+    }
+
+    default void buttonConfigSave(IPayloadContext context, dev.mirny.zarya.access.ButtonConfigData data) {
+    }
+
     default void readerConfigSave(IPayloadContext context, dev.mirny.zarya.access.ReaderConfigData data) {
     }
 
@@ -264,9 +285,6 @@ public interface ServerLogic {
     }
 
     default void keycardAuthRemoved(Level level, BlockPos pos) {
-    }
-
-    default void commsServerToggle(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, dev.mirny.zarya.common.chat.RadioChannel channel) {
     }
 
     default void inspectRequest(IPayloadContext context, int targetId, boolean full) {

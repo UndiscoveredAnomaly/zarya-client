@@ -1,6 +1,8 @@
 package dev.mirny.zarya.block;
 
 import dev.mirny.zarya.ZaryaMod;
+import dev.mirny.zarya.common.ServerLogic;
+import dev.mirny.zarya.common.ShiftStamped;
 import dev.mirny.zarya.common.chat.IntercomWarning;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -15,10 +17,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class IntercomBE extends BlockEntity {
+public class IntercomBE extends BlockEntity implements ShiftStamped {
     private ItemStack card = ItemStack.EMPTY;
     private UUID inserter;
     private boolean warned;
+    private int shiftStamp;
     private ItemStack slideOut = ItemStack.EMPTY;
     private long slideStart = Long.MIN_VALUE / 2;
 
@@ -42,6 +45,23 @@ public class IntercomBE extends BlockEntity {
         inserter = null;
         warned = false;
         changed();
+    }
+
+    @Override
+    public int shiftStamp() {
+        return shiftStamp;
+    }
+
+    @Override
+    public void setShiftStamp(int shift) {
+        shiftStamp = shift;
+        setChanged();
+    }
+
+    @Override
+    public boolean expire() {
+        if (!card.isEmpty()) setCard(ItemStack.EMPTY);
+        return true;
     }
 
     private void changed() {
@@ -85,7 +105,9 @@ public class IntercomBE extends BlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, IntercomBE be) {
-        if (level.isClientSide || be.card.isEmpty() || be.inserter == null || level.getGameTime() % IntercomWarning.CHECK_TICKS != 0) return;
+        if (level.isClientSide) return;
+        ServerLogic.get().shiftRefresh(level, be);
+        if (be.card.isEmpty() || be.inserter == null || level.getGameTime() % IntercomWarning.CHECK_TICKS != 0) return;
         if (!(level.getPlayerByUUID(be.inserter) instanceof ServerPlayer player)) return;
         double dist = player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         if (IntercomWarning.shouldWarn(dist, be.warned)) {
@@ -101,6 +123,7 @@ public class IntercomBE extends BlockEntity {
         super.saveAdditional(tag, registries);
         if (!card.isEmpty()) tag.put("card", card.save(registries));
         if (inserter != null) tag.putUUID("inserter", inserter);
+        tag.putInt(KEY, shiftStamp);
     }
 
     @Override
@@ -108,5 +131,6 @@ public class IntercomBE extends BlockEntity {
         super.loadAdditional(tag, registries);
         card = tag.contains("card") ? ItemStack.parseOptional(registries, tag.getCompound("card")) : ItemStack.EMPTY;
         inserter = tag.hasUUID("inserter") ? tag.getUUID("inserter") : null;
+        shiftStamp = tag.getInt(KEY);
     }
 }

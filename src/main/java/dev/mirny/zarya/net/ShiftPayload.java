@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record ShiftPayload(int number, double age, boolean running, boolean quotaMet) implements CustomPacketPayload {
+public record ShiftPayload(int number, double age, boolean running) implements CustomPacketPayload {
     public static final Type<ShiftPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "shift"));
 
     public static final StreamCodec<FriendlyByteBuf, ShiftPayload> CODEC = StreamCodec.of(
@@ -16,9 +16,8 @@ public record ShiftPayload(int number, double age, boolean running, boolean quot
                 buf.writeVarInt(p.number);
                 buf.writeDouble(p.age);
                 buf.writeBoolean(p.running);
-                buf.writeBoolean(p.quotaMet);
             },
-            buf -> new ShiftPayload(buf.readVarInt(), buf.readDouble(), buf.readBoolean(), buf.readBoolean()));
+            buf -> new ShiftPayload(buf.readVarInt(), buf.readDouble(), buf.readBoolean()));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -26,6 +25,6 @@ public record ShiftPayload(int number, double age, boolean running, boolean quot
     }
 
     public static void handle(ShiftPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> ClientLogic.get().shift(payload.number, payload.age, payload.running, payload.quotaMet));
+        context.enqueueWork(() -> ClientLogic.get().shift(payload.number, payload.age, payload.running));
     }
 }

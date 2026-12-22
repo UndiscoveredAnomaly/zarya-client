@@ -96,7 +96,7 @@ public class KeycardReaderBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (stack.getItem() instanceof DebugScrewdriverItem || stack.getItem() instanceof dev.mirny.zarya.item.DoorRemoteItem) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        if (stack.getItem() instanceof DebugScrewdriverItem || stack.getItem() instanceof dev.mirny.zarya.item.LinkingScrewdriverItem || stack.getItem() instanceof dev.mirny.zarya.item.DoorRemoteItem) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.CONSUME;
         if (!level.isClientSide) ServerLogic.get().readerUse(level, pos, state, player);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

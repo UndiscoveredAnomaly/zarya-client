@@ -1,0 +1,6 @@
+size 1 1 1
+cell 0 0 0 0 0 0 16 16 16
+part casing_cracked 1.950 1.270 0.810 14.050 14.050 2.500
+part casing_good 1.950 1.950 0.893 14.050 14.050 2.500
+pivot casing_cracked 8.000 8.000 2.000
+pivot casing_good 8.000 8.000 2.000

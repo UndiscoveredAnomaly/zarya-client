@@ -89,7 +89,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
             offsets[part] = offset(c, i, console, snapshot, now);
         }
         double elapsed = ClientState.sinceSnapshot();
-        double seconds = (now + partialTick) / 20.0;
+        double seconds = AnimClock.seconds(now, partialTick);
         float[][] turns = new float[parts][];
         float[][] lit = new float[parts][];
         for (Dial d : def.dials()) {
@@ -135,7 +135,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
                     0, 0, -SCREEN_UNIT, 0,
                     SCREEN_LEFT, SCREEN_TOP, SCREEN_Z, 1);
             MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(plane), buffers, font);
-            OverclockScreen.draw(painter, snapshot, (float) seconds);
+            OverclockScreen.draw(painter, snapshot, AnimClock.screenSeconds(now, partialTick));
             painter.flush();
         }
         pose.popPose();

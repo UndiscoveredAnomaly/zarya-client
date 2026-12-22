@@ -45,7 +45,7 @@ public class ValveRenderer implements BlockEntityRenderer<ValveBE> {
         int wheel = model.part("wheel");
         float[] mid = kind.middle();
         float[] pivot = kind.wheelPivot();
-        float degrees = kind.functional() ? be.shownTurn(level.getGameTime() + partialTick) * ValveBE.TURNS * 360F : 0F;
+        float degrees = kind.functional() ? be.shownTurn(AnimClock.ticks(level.getGameTime(), partialTick)) * ValveBE.TURNS * 360F : 0F;
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);

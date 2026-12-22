@@ -3,6 +3,7 @@
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
 uniform sampler2D Sampler2;
+uniform sampler2DArray Sampler3;
 
 uniform float Beacons[192];
 uniform float Count;
@@ -21,6 +22,9 @@ uniform float Peak;
 uniform float Floor;
 uniform float Compose;
 uniform float Debug;
+uniform float UseShadows;
+uniform float ShadowNear;
+uniform float ShadowFar;
 
 in vec2 texCoord;
 
@@ -30,8 +34,10 @@ const int MAX_BEACONS = 8;
 const int STRIDE = 24;
 const int GRID = 17;
 const int MAX_STEPS = 28;
+const int SHADOW_SIZE = 256;
 const float MIN_HEIGHT = 0.45;
 const float SURFACE_MIN = 0.35;
+const float AXIS_BLEND = 0.6;
 
 vec3 vec3At(int o) {
     return vec3(Beacons[o], Beacons[o + 1], Beacons[o + 2]);
@@ -72,6 +78,65 @@ bool occluded(vec3 a, vec3 b, int slot) {
         if (solidAt(cell, slot)) return true;
     }
     return false;
+}
+
+float linearDepth(float d) {
+    float z = d * 2.0 - 1.0;
+    return 2.0 * ShadowNear * ShadowFar / ((ShadowFar + ShadowNear) - z * (ShadowFar - ShadowNear));
+}
+
+float shadowVisibility(vec3 q, vec3 bp, int baseLayer) {
+    vec3 d = q - bp;
+    vec3 ad = abs(d);
+    float ma = max(ad.x, max(ad.y, ad.z));
+    if (ma < 1e-4) return 1.0;
+    int face;
+    float sc;
+    float tc;
+    if (ad.x >= ad.y && ad.x >= ad.z) {
+        if (d.x > 0.0) {
+            face = 0;
+            sc = -d.z;
+            tc = -d.y;
+        } else {
+            face = 1;
+            sc = d.z;
+            tc = -d.y;
+        }
+    } else if (ad.y >= ad.z) {
+        if (d.y > 0.0) {
+            face = 2;
+            sc = d.x;
+            tc = d.z;
+        } else {
+            face = 3;
+            sc = d.x;
+            tc = -d.z;
+        }
+    } else {
+        if (d.z > 0.0) {
+            face = 4;
+            sc = d.x;
+            tc = -d.y;
+        } else {
+            face = 5;
+            sc = -d.x;
+            tc = -d.y;
+        }
+    }
+    vec2 uv = vec2(sc, tc) / ma * 0.5 + 0.5;
+    float layer = float(baseLayer + face);
+    float bias = 0.02 + 0.003 * ma;
+    float texel = 1.0 / float(SHADOW_SIZE);
+    float lit = 0.0;
+    for (int x = -1; x <= 1; x++) {
+        for (int y = -1; y <= 1; y++) {
+            vec2 tap = clamp(uv + vec2(float(x), float(y)) * texel, vec2(0.0), vec2(1.0));
+            float stored = linearDepth(texture(Sampler3, vec3(tap, layer)).r);
+            if (stored >= ma - bias) lit += 1.0;
+        }
+    }
+    return lit / 9.0;
 }
 
 void main() {
@@ -133,6 +198,8 @@ void main() {
             float pl2 = dot(pl, pl);
             float cosT = pl2 > 1e-6 ? dot(pl, beam) * inversesqrt(pl2) : 0.0;
             float h = max(exp(-(1.0 - cosT) * BeamK), exp(-(1.0 + cosT) * BeamK));
+            float around = min(1.0, sqrt(2.0 / (3.14159265 * BeamK)));
+            h = mix(around, h, smoothstep(0.0, AXIS_BLEND, sqrt(pl2)));
             float height = dot(d, axis);
             float tall = MIN_HEIGHT + dist * SpreadTan;
             shape = mix(Ambient, 1.0, h * exp(-height * height / (tall * tall)));
@@ -140,15 +207,25 @@ void main() {
         float att = 1.0 / (1.0 + 0.35 * dist * dist) * (1.0 - smoothstep(range * 0.55, range, dist));
         float strength = Beacons[o + 7] * Gain * att * shape * (SURFACE_MIN + (1.0 - SURFACE_MIN) * facing);
         if (strength < 0.004) continue;
+        float visible = 1.0;
         if (Debug < 3.5) {
-            vec3 go = vec3At(o + 20);
-            int slot = int(Beacons[o + 19] + 0.5);
-            if (occluded(p + n * 0.05 - go, bp - go, slot)) {
-                if (Debug > 2.5) light += vec3(0.5, 0.0, 0.0);
-                continue;
+            if (UseShadows > 0.5) {
+                int baseLayer = int(Beacons[o + 23] + 0.5);
+                visible = shadowVisibility(p + n * 0.05, bp, baseLayer);
+                if (visible < 0.001) {
+                    if (Debug > 2.5) light += vec3(0.5, 0.0, 0.0);
+                    continue;
+                }
+            } else {
+                vec3 go = vec3At(o + 20);
+                int slot = int(Beacons[o + 19] + 0.5);
+                if (occluded(p + n * 0.05 - go, bp - go, slot)) {
+                    if (Debug > 2.5) light += vec3(0.5, 0.0, 0.0);
+                    continue;
+                }
             }
         }
-        light += vec3At(o + 4) * strength;
+        light += vec3At(o + 4) * strength * visible;
     }
     float top = max(light.r, max(light.g, light.b));
     if (top <= 0.0) discard;

@@ -41,7 +41,7 @@ public class CblFuelCellRenderer implements BlockEntityRenderer<CblFuelCellBE> {
         Snapshot snapshot = ClientState.get();
         int port = block.port();
         int cell = snapshot.portCell(port);
-        float now = level.getGameTime() + partialTick;
+        double now = AnimClock.ticks(level.getGameTime(), partialTick);
         if (be.shownCell == -2) be.shownCell = cell;
         if (cell != be.shownCell) {
             if (be.shownCell < 0 && cell >= 0) be.slideStart = now;

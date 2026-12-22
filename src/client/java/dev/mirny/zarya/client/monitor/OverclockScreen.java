@@ -13,6 +13,7 @@ import static dev.mirny.zarya.client.monitor.MonitorScreens.WHITE;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.panel.OverclockLive;
 import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
@@ -85,9 +86,11 @@ public final class OverclockScreen {
         Op.blk(c, rx, y, rw, bh, "EFFECT", 20);
         double[] fx = effects(oc);
         String[] label = {"OUTPUT", "FUEL BURN", "PRESSURE", "STRESS"};
+        ReactorTemps.Text shift = ReactorTemps.format(ReactorTemps.rateToKelvin(fx[3]),
+                (v, u) -> Op.width(c, "+" + v + " " + u, 28) <= (rw - 20) * 0.6F);
         String[] value = {
                 String.format(Locale.ROOT, "x%.1f", fx[0]), String.format(Locale.ROOT, "x%.2f", fx[1]),
-                String.format(Locale.ROOT, "x%.1f", fx[2]), String.format(Locale.ROOT, "+%.0f K", fx[3])};
+                String.format(Locale.ROOT, "x%.1f", fx[2]), "+" + shift.label()};
         float rh = (bh - 48) / 4;
         for (int i = 0; i < label.length; i++) {
             Op.rowF(c, rx + 10, y + 44 + rh * (i + 0.7F), rw - 20, label[i], value[i], oc > 0 ? (i == 2 ? Op.WARN : Op.FV) : Op.DIM, 28);

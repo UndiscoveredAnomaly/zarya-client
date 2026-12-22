@@ -7,59 +7,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class PanelLive {
-    private static final Pattern GEN_DIAL = Pattern.compile("gen_([ab])_(volt|freq|fuel)_needle");
-    private static final Pattern GEN_LAMP = Pattern.compile("gen_([ab])_(ready|run|start|nofuel)");
-    private static final Pattern GEN_BAR = Pattern.compile("gen_([ab])_(output|rpm)_(\\d+)");
-    private static final Pattern PUMP_LAMP = Pattern.compile("pump_([ab])_on");
-    private static final Pattern PUMP_BAR = Pattern.compile("pump_([ab])_flow_(\\d+)");
-    private static final Pattern GRID_RDY = Pattern.compile("grid_gen_([ab])_ready");
-
     private static final Pattern RESERVOIR_LEVEL = Pattern.compile("reservoir_level_(\\d+)");
     private static final Pattern RESERVOIR_PUMP_LAMP = Pattern.compile("reservoir_pump_(\\d)_(on|off|flow_(\\d+))");
-
-    private static final double VOLT_NOMINAL = 0.60;
-    private static final double FREQ_NOMINAL = 0.50;
 
     private PanelLive() {
     }
 
-    private static int gen(String letter) {
-        return letter.charAt(0) - 'a';
-    }
-
-    public static double speed(Snapshot s, int i, double elapsed) {
-        double v = s.genSpeed()[i] + (s.genRunning(i) ? elapsed / ReactorConstants.GEN_SPOOL_UP : -elapsed / ReactorConstants.GEN_SPOOL_DOWN);
-        return Math.max(0, Math.min(1, v));
-    }
-
-    private static boolean ready(Snapshot s, int i, double elapsed) {
-        return speed(s, i, elapsed) >= ReactorConstants.GEN_READY;
-    }
-
     public static double dial(String id, Snapshot s, double elapsed, double time) {
-        Matcher m = GEN_DIAL.matcher(id);
-        if (m.matches()) {
-            int i = gen(m.group(1));
-            if (m.group(2).equals("fuel")) return Math.max(0, Math.min(1, s.genFuelLevel(i)));
-            double sp = speed(s, i, elapsed);
-            return switch (m.group(2)) {
-                case "volt" -> VOLT_NOMINAL * sp + flicker(sp, time, i, 7.3, 0.008);
-                default -> FREQ_NOMINAL * sp + flicker(sp, time, i, 5.1, 0.010);
-            };
-        }
         if (id.equals("reservoir_needle")) return Math.max(0, Math.min(1, s.reservoir() / 100));
-        double low = Math.min(speed(s, 0, elapsed), speed(s, 1, elapsed));
-        return switch (id) {
-            case "grid_volt_needle" -> VOLT_NOMINAL * low + flicker(low, time, 3, 6.1, 0.008);
-            case "grid_hz_needle" -> FREQ_NOMINAL * low + flicker(low, time, 4, 4.3, 0.010);
-            case "grid_sync_needle" -> s.gensOn() ? 0.5 + flicker(1, time, 5, 4.9, 0.006)
-                    : ready(s, 0, elapsed) && ready(s, 1, elapsed) ? 0.5 + 0.42 * Math.sin(time * 0.9) : 0.5;
-            default -> Double.NaN;
-        };
-    }
-
-    private static double flicker(double speed, double time, int seed, double rate, double amount) {
-        return speed < 0.5 ? 0 : amount * speed * Math.sin(time * rate + seed * 1.7) * Math.sin(time * 1.3 + seed);
+        return Double.NaN;
     }
 
     private static final double FLASH_CHANCE = 0.35;
@@ -210,33 +166,6 @@ public final class PanelLive {
                 default -> false;
             };
         }
-        if ((m = GEN_LAMP.matcher(id)).matches()) {
-            int i = gen(m.group(1));
-            return switch (m.group(2)) {
-                case "ready" -> s.fuelPump(i) && !s.genRunning(i);
-                case "run" -> ready(s, i, elapsed);
-                case "start" -> s.genRunning(i) && !ready(s, i, elapsed) && ((long) (time * 3) & 1) == 0;
-                default -> !s.fuelPump(i) || s.genFuelLevel(i) <= 0;
-            };
-        }
-        if ((m = GEN_BAR.matcher(id)).matches()) {
-            int i = gen(m.group(1));
-            double level = speed(s, i, elapsed);
-            if (m.group(2).equals("output")) level *= s.gensOn() ? 1.0 : 0.3;
-            return Integer.parseInt(m.group(3)) < Math.round(level * 10);
-        }
-        if ((m = PUMP_LAMP.matcher(id)).matches()) return s.fuelPump(gen(m.group(1)));
-        if ((m = PUMP_BAR.matcher(id)).matches()) {
-            int i = gen(m.group(1));
-            int lit = !s.fuelPump(i) ? 0 : s.genRunning(i) ? 6 : 3;
-            return Integer.parseInt(m.group(2)) < lit;
-        }
-        if ((m = GRID_RDY.matcher(id)).matches()) return ready(s, gen(m.group(1)), elapsed);
-        return switch (id) {
-            case "grid_isolated" -> !s.gensOn();
-            case "grid_permit" -> !s.gensOn() && ready(s, 0, elapsed) && ready(s, 1, elapsed);
-            case "grid_connected" -> s.gensOn();
-            default -> false;
-        };
+        return false;
     }
 }

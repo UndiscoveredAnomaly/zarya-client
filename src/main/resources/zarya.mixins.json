@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.mirny.zarya.mixin",
+  "plugin": "dev.mirny.zarya.common.CoreMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "InventoryMenuMixin"
@@ -23,10 +24,15 @@
     "client.TabListRawNameMixin",
     "client.PlayerNameplateMixin",
     "client.ChatScreenAccessor",
-    "client.BuildRightsMixin"
+    "client.OfflineServicesMixin",
+    "client.ServerBlockListMixin",
+    "client.BuildRightsMixin",
+    "client.LevelRendererAccessor",
+    "client.ViewAreaAccessor"
   ],
   "server": [
     "server.ServerLoginMixin",
+    "server.GameProfileCacheMixin",
     "server.CreativeIdSlotMixin",
     "server.PlayerInfoUpdateMixin",
     "server.PlayerInfoRemoveMixin",

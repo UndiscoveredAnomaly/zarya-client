@@ -89,7 +89,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HYDRAULIC_LIFT = sound("sfx.hydraulic_lift");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_SERVER_ROOM = sound("sfx.ambience_server_room");
-    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_MAINTENANCE = sound("sfx.ambience_maintenance");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_ENGINEERING = sound("sfx.ambience_engineering");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_MUSIC = sound("music.cyclotron");
@@ -151,5 +150,23 @@ public final class ModSounds {
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, name)));
+    }
+
+    public static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> TOOLS = new java.util.HashMap<>();
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_PRY_GROAN = sound("sfx.door_pry_groan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_FORCED = sound("sfx.door_forced");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COOLANT_SPRAY = sound("sfx.coolant_spray");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_STARTUP = sound("sfx.generator_startup");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_LOOP = sound("sfx.generator_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_SHUTDOWN = sound("sfx.generator_shutdown");
+
+    static {
+        for (String name : new String[]{"screwdriver", "screwdriver_operating", "wirecutter", "wirecutter_cut", "ratchet_slow", "ratchet_fast", "crowbar", "crowbar_prying", "welder", "welder2", "welder_on", "welder_off", "drill_use", "change_drill", "jaws_cut", "jaws_pry", "change_jaws", "sparks"}) {
+            TOOLS.put(name, sound("tool." + name));
+        }
+    }
+
+    public static SoundEvent tool(String name) {
+        return TOOLS.get(name).get();
     }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "zarya_ss13:item/tool/multitool"
+  }
+}

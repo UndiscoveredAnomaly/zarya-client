@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "zarya:block/generator_b"
+      "model": "zarya:block/machine_generator"
     }
   }
 }

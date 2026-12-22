@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class CyclotronRepairBE extends BlockEntity {
     public boolean damaged;
     public Object serverState;
+    private final RfSwap swap = new RfSwap();
+    private long moveStart;
 
     public CyclotronRepairBE(BlockPos pos, BlockState state) {
         super(ZaryaMod.CYCLOTRON_REPAIR_BE.get(), pos, state);
@@ -23,6 +25,21 @@ public class CyclotronRepairBE extends BlockEntity {
 
     public CyclotronRepairBlock block() {
         return (CyclotronRepairBlock) getBlockState().getBlock();
+    }
+
+    public RfSwap swap() {
+        return swap;
+    }
+
+    public long moveStart() {
+        return moveStart;
+    }
+
+    public void changed() {
+        if (level == null) return;
+        if (swap.moving()) moveStart = level.getGameTime();
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
     public void press(ServerPlayer player) {
@@ -37,12 +54,16 @@ public class CyclotronRepairBE extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("damaged", damaged);
+        tag.putInt("swap", swap.phase().ordinal());
+        tag.putLong("moveStart", moveStart);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         damaged = tag.getBoolean("damaged");
+        swap.restore(tag.getInt("swap"));
+        moveStart = tag.getLong("moveStart");
     }
 
     @Override

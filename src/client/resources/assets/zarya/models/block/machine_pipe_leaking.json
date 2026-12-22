@@ -1,0 +1,4 @@
+{
+  "loader": "zarya:machine",
+  "model": "pipe_leaking"
+}

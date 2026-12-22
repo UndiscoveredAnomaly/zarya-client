@@ -126,7 +126,7 @@ public final class CommsInteraction {
                 case "centcom" -> type(pos, model, CommsPages.Modal.CENTCOM);
                 case "evac" -> {
                     if (model.view.evacState() == dev.mirny.zarya.comms.CommsView.EVAC_CALLED) send(pos, CommsActionPayload.Action.RECALL_EVAC, 0, "");
-                    else type(pos, model, CommsPages.Modal.EVAC);
+                    else if (model.view.evacState() == dev.mirny.zarya.comms.CommsView.EVAC_AVAILABLE) type(pos, model, CommsPages.Modal.EVAC);
                 }
                 case "lockdown" -> model.page = CommsPages.Page.LOCKDOWN;
                 case "list" -> {

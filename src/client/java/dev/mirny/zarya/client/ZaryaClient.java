@@ -49,6 +49,7 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_WINDOW_BE.get(), CyclotronWindowRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SYNTH_BE.get(), SynthRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.MACHINE_BE.get(), MachineRenderer::new);
         }
 
         @SubscribeEvent
@@ -93,11 +94,36 @@ public class ZaryaClient {
                 }
             };
             event.registerItem(qcc, ZaryaMod.QCC.get());
+            IClientItemExtensions machines = new IClientItemExtensions() {
+                private MachineItemRenderer renderer;
+
+                @Override
+                public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                    if (renderer == null) renderer = new MachineItemRenderer();
+                    return renderer;
+                }
+            };
+            java.util.List<net.minecraft.world.item.Item> machineItems = new java.util.ArrayList<>();
+            ZaryaMod.GENERATOR_ITEMS.forEach(item -> machineItems.add(item.get()));
+            ZaryaMod.COMMS_SERVER_ITEMS.forEach(item -> machineItems.add(item.get()));
+            ZaryaMod.PUMP_SPOT_ITEMS.forEach(item -> machineItems.add(item.get()));
+            ZaryaMod.REPAIR_PARTS.values().forEach(item -> machineItems.add(item.get()));
+            machineItems.add(ZaryaMod.TRANSFORMER_ITEM.get());
+            machineItems.add(ZaryaMod.COOLANT_PIPE_ITEM.get());
+            machineItems.add(ZaryaMod.HARD_DISK.get());
+            machineItems.add(ZaryaMod.CYCLOTRON_PART_ITEMS.get(dev.mirny.zarya.common.CyclotronParts.Kind.RF_DRIVE).get());
+            machineItems.add(ZaryaMod.SPENT_RF_DRIVE.get());
+            machineItems.add(ZaryaMod.SPENT_TRANSFORMER_PART.get());
+            ZaryaMod.CYCLOTRON_REPAIR_ITEMS.forEach(item -> {
+                if (item.get().getBlock() instanceof dev.mirny.zarya.block.CyclotronRepairBlock b && b.kind() == dev.mirny.zarya.common.CyclotronParts.Kind.RF_DRIVE) machineItems.add(item.get());
+            });
+            event.registerItem(machines, machineItems.toArray(net.minecraft.world.item.Item[]::new));
         }
 
         @SubscribeEvent
         public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
             event.register(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "rack"), RackGeometry.LOADER);
+            event.register(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "machine"), MachineGeometry.LOADER);
         }
 
         @SubscribeEvent

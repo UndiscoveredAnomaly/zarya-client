@@ -40,7 +40,7 @@ public class CyclotronMountRenderer implements BlockEntityRenderer<CyclotronMoun
         CyclotronView view = CyclotronState.get();
         int index = block.index();
         int cell = view.mount(index);
-        float now = level.getGameTime() + partialTick;
+        double now = AnimClock.ticks(level.getGameTime(), partialTick);
         if (be.shownCell == -2) be.shownCell = cell;
         if (cell != be.shownCell) {
             if (be.shownCell < 0 && cell >= 0) be.slideStart = now;

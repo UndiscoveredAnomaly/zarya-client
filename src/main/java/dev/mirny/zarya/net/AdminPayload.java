@@ -17,13 +17,11 @@ public record AdminPayload(AdminView view) implements CustomPacketPayload {
     private static void write(FriendlyByteBuf buf, AdminPayload p) {
         AdminView v = p.view;
         buf.writeVarInt(v.shift());
-        buf.writeDouble(v.elapsed());
         buf.writeDouble(v.quota());
         buf.writeDouble(v.delivered());
         buf.writeDouble(v.demandMw());
         buf.writeDouble(v.demandLeft());
         buf.writeVarInt(v.period() + 1);
-        buf.writeVarInt(v.periods());
         buf.writeLong(v.budget());
         buf.writeVarInt(v.upgrades());
         buf.writeVarInt(v.cursor());
@@ -41,8 +39,8 @@ public record AdminPayload(AdminView view) implements CustomPacketPayload {
     }
 
     private static AdminPayload read(FriendlyByteBuf buf) {
-        return new AdminPayload(new AdminView(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
-                buf.readDouble(), buf.readDouble(), buf.readVarInt() - 1, buf.readVarInt(), buf.readLong(), buf.readVarInt(),
+        return new AdminPayload(new AdminView(buf.readVarInt(), buf.readDouble(), buf.readDouble(),
+                buf.readDouble(), buf.readDouble(), buf.readVarInt() - 1, buf.readLong(), buf.readVarInt(),
                 buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt()));
     }

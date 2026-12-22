@@ -84,7 +84,7 @@ public interface ClientLogic {
     default void jobList(dev.mirny.zarya.net.JobListPayload payload) {
     }
 
-    default void shift(int number, double age, boolean running, boolean quotaMet) {
+    default void shift(int number, double age, boolean running) {
     }
 
     default void admin(AdminView view) {
@@ -153,9 +153,15 @@ public interface ClientLogic {
     default void authResult(AuthResultPayload payload, IPayloadContext context) {
     }
 
+    default void buttonConfig(dev.mirny.zarya.access.ButtonConfigData data) {
+    }
+
     default void readerConfig(dev.mirny.zarya.access.ReaderConfigData data) {
     }
 
     default void inspectReply(dev.mirny.zarya.access.InspectData data) {
+    }
+
+    default void machineTick(dev.mirny.zarya.block.MachineBE machine) {
     }
 }

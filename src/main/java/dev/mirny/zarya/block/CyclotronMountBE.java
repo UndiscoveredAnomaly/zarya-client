@@ -14,9 +14,9 @@ public class CyclotronMountBE extends BlockEntity {
     public UUID puller;
     public float progress = -1;
     public float fold = -1;
-    public float animTime = -1;
+    public double animTime = -1;
     public int shownCell = -2;
-    public float slideStart = -1000;
+    public double slideStart = -1000;
 
     public CyclotronMountBE(BlockPos pos, BlockState state) {
         super(ZaryaMod.CYCLOTRON_MOUNT_BE.get(), pos, state);

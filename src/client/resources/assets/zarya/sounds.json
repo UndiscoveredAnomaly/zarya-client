@@ -220,9 +220,99 @@
       "zarya:ambience_server_room"
     ]
   },
-  "sfx.ambience_maintenance": {
+  "sfx.maintenance.ambimaint": {
     "sounds": [
-      "zarya:ambience_maintenance"
+      "zarya_ss13:maintenance_ambience/ambimaint"
+    ]
+  },
+  "sfx.maintenance.ambimaint1": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint1"
+    ]
+  },
+  "sfx.maintenance.ambimaint2": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint2"
+    ]
+  },
+  "sfx.maintenance.ambimaint3": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint3"
+    ]
+  },
+  "sfx.maintenance.ambimaint4": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint4"
+    ]
+  },
+  "sfx.maintenance.ambimaint5": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint5"
+    ]
+  },
+  "sfx.maintenance.ambimaint6": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint6"
+    ]
+  },
+  "sfx.maintenance.ambimaint7": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint7"
+    ]
+  },
+  "sfx.maintenance.ambimaint8": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint8"
+    ]
+  },
+  "sfx.maintenance.ambimaint9": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint9"
+    ]
+  },
+  "sfx.maintenance.ambimaint10": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint10"
+    ]
+  },
+  "sfx.maintenance.ambimaint11": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint11"
+    ]
+  },
+  "sfx.maintenance.ambimaint12": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/ambimaint12"
+    ]
+  },
+  "sfx.maintenance.maintambience": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/maintambience"
+    ]
+  },
+  "sfx.maintenance.source_corridor2": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/source_corridor2"
+    ]
+  },
+  "sfx.maintenance.lowhiss1": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/lowhiss1"
+    ]
+  },
+  "sfx.maintenance.lowhiss2": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/lowhiss2"
+    ]
+  },
+  "sfx.maintenance.lowhiss3": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/lowhiss3"
+    ]
+  },
+  "sfx.maintenance.lowhiss4": {
+    "sounds": [
+      "zarya_ss13:maintenance_ambience/lowhiss4"
     ]
   },
   "sfx.ambience_engineering": {
@@ -428,6 +518,138 @@
   "sfx.radio_walkie": {
     "sounds": [
       "zarya:radio/walkie_talkie"
+    ]
+  },
+  "tool.screwdriver": {
+    "sounds": [
+      "zarya_ss13:tool/screwdriver"
+    ]
+  },
+  "tool.screwdriver_operating": {
+    "sounds": [
+      "zarya_ss13:tool/screwdriver_operating"
+    ]
+  },
+  "tool.wirecutter": {
+    "sounds": [
+      "zarya_ss13:tool/wirecutter"
+    ]
+  },
+  "tool.wirecutter_cut": {
+    "sounds": [
+      "zarya_ss13:tool/wirecutter_cut"
+    ]
+  },
+  "tool.ratchet_slow": {
+    "sounds": [
+      "zarya_ss13:tool/ratchet_slow"
+    ]
+  },
+  "tool.ratchet_fast": {
+    "sounds": [
+      "zarya_ss13:tool/ratchet_fast"
+    ]
+  },
+  "tool.crowbar": {
+    "sounds": [
+      "zarya_ss13:tool/crowbar"
+    ]
+  },
+  "tool.crowbar_prying": {
+    "sounds": [
+      "zarya_ss13:tool/crowbar_prying"
+    ]
+  },
+  "tool.welder": {
+    "sounds": [
+      "zarya_ss13:tool/welder"
+    ]
+  },
+  "tool.welder2": {
+    "sounds": [
+      "zarya_ss13:tool/welder2"
+    ]
+  },
+  "tool.welder_on": {
+    "sounds": [
+      "zarya_ss13:tool/welderactivate"
+    ]
+  },
+  "tool.welder_off": {
+    "sounds": [
+      "zarya_ss13:tool/welderdeactivate"
+    ]
+  },
+  "tool.drill_use": {
+    "sounds": [
+      "zarya_ss13:tool/drill_use"
+    ]
+  },
+  "tool.change_drill": {
+    "sounds": [
+      "zarya_ss13:tool/change_drill"
+    ]
+  },
+  "tool.jaws_cut": {
+    "sounds": [
+      "zarya_ss13:tool/jaws_cut"
+    ]
+  },
+  "tool.jaws_pry": {
+    "sounds": [
+      "zarya_ss13:tool/jaws_pry"
+    ]
+  },
+  "tool.change_jaws": {
+    "sounds": [
+      "zarya_ss13:tool/change_jaws"
+    ]
+  },
+  "tool.sparks": {
+    "sounds": [
+      "zarya_ss13:tool/sparks4"
+    ]
+  },
+  "sfx.door_pry_groan": {
+    "sounds": [
+      "zarya_ss13:door/airlock_pry_groan"
+    ]
+  },
+  "sfx.door_forced": {
+    "sounds": [
+      "zarya_ss13:door/airlock_forced"
+    ]
+  },
+  "sfx.coolant_spray": {
+    "sounds": [
+      {
+        "name": "zarya:coolant_spray",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "sfx.generator_startup": {
+    "sounds": [
+      {
+        "name": "zarya:generator_startup",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "sfx.generator_loop": {
+    "sounds": [
+      {
+        "name": "zarya:generator_loop",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "sfx.generator_shutdown": {
+    "sounds": [
+      {
+        "name": "zarya:generator_shutdown",
+        "attenuation_distance": 40
+      }
     ]
   }
 }

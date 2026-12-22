@@ -2,8 +2,10 @@ package dev.mirny.zarya.block;
 
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.AccessFlag;
+import dev.mirny.zarya.access.Linkable;
 import dev.mirny.zarya.access.ReaderOverride;
 import dev.mirny.zarya.common.ServerLogic;
+import dev.mirny.zarya.common.ShiftStamped;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -20,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class KeycardReaderBE extends BlockEntity {
+public class KeycardReaderBE extends BlockEntity implements Linkable, ShiftStamped {
     public static final int READ_TICKS = 14;
     public static final int SLIDE_TICKS = 4;
 
@@ -39,6 +41,8 @@ public class KeycardReaderBE extends BlockEntity {
     public long animStart = Long.MIN_VALUE / 2;
     public String animTrim = "";
     public ReaderOverride override = ReaderOverride.NONE;
+    private int linkId;
+    private int shiftStamp;
 
     public KeycardReaderBE(BlockPos pos, BlockState state) {
         super(ZaryaMod.KEYCARD_READER_BE.get(), pos, state);
@@ -46,6 +50,49 @@ public class KeycardReaderBE extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, KeycardReaderBE be) {
         ServerLogic.get().readerTick(level, pos, state, be);
+    }
+
+    @Override
+    public int linkId() {
+        return linkId;
+    }
+
+    @Override
+    public void setLinkId(int id) {
+        linkId = id;
+        setChanged();
+    }
+
+    @Override
+    public boolean linkStartsOn() {
+        return toggle && latched;
+    }
+
+    @Override
+    public String linkLabel() {
+        return "keycard reader";
+    }
+
+    @Override
+    public void unlinked() {
+        setLinkId(0);
+        if (!toggle && level != null) ServerLogic.get().readerRelease(level, this);
+    }
+
+    @Override
+    public int shiftStamp() {
+        return shiftStamp;
+    }
+
+    @Override
+    public void setShiftStamp(int shift) {
+        shiftStamp = shift;
+        setChanged();
+    }
+
+    @Override
+    public boolean expire() {
+        return level != null && ServerLogic.get().readerExpire(level, this);
     }
 
     public void startAnimation(String trim) {
@@ -78,6 +125,8 @@ public class KeycardReaderBE extends BlockEntity {
         tag.putInt("timer", timer);
         tag.putBoolean("granted", granted);
         tag.putString("override", override.key());
+        tag.putInt("link", linkId);
+        tag.putInt(KEY, shiftStamp);
         if (target != null) tag.put("target", NbtUtils.writeBlockPos(target));
     }
 
@@ -85,6 +134,7 @@ public class KeycardReaderBE extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         override = ReaderOverride.byKey(tag.getString("override"));
+        if (tag.contains("link")) linkId = tag.getInt("link");
         if (tag.contains("anim_start")) {
             animStart = tag.getLong("anim_start");
             animTrim = tag.getString("anim_trim");
@@ -100,6 +150,7 @@ public class KeycardReaderBE extends BlockEntity {
         phase = tag.contains("phase") ? Phase.valueOf(tag.getString("phase")) : Phase.IDLE;
         timer = tag.getInt("timer");
         granted = tag.getBoolean("granted");
+        shiftStamp = tag.getInt(KEY);
         target = NbtUtils.readBlockPos(tag, "target").orElse(null);
     }
 

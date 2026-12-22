@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "colour=red,facing=north,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_red"
+    },
+    "colour=red,facing=east,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_red",
+      "y": 90
+    },
+    "colour=red,facing=south,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_red",
+      "y": 180
+    },
+    "colour=red,facing=west,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_red",
+      "y": 270
+    },
+    "colour=red,facing=north,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_red_on"
+    },
+    "colour=red,facing=east,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_red_on",
+      "y": 90
+    },
+    "colour=red,facing=south,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_red_on",
+      "y": 180
+    },
+    "colour=red,facing=west,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_red_on",
+      "y": 270
+    },
+    "colour=red,facing=north,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_red_pressed"
+    },
+    "colour=red,facing=east,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_red_pressed",
+      "y": 90
+    },
+    "colour=red,facing=south,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_red_pressed",
+      "y": 180
+    },
+    "colour=red,facing=west,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_red_pressed",
+      "y": 270
+    },
+    "colour=red,facing=north,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_red_on_pressed"
+    },
+    "colour=red,facing=east,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_red_on_pressed",
+      "y": 90
+    },
+    "colour=red,facing=south,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_red_on_pressed",
+      "y": 180
+    },
+    "colour=red,facing=west,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_red_on_pressed",
+      "y": 270
+    },
+    "colour=yellow,facing=north,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_yellow"
+    },
+    "colour=yellow,facing=east,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_yellow",
+      "y": 90
+    },
+    "colour=yellow,facing=south,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_yellow",
+      "y": 180
+    },
+    "colour=yellow,facing=west,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_yellow",
+      "y": 270
+    },
+    "colour=yellow,facing=north,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_yellow_on"
+    },
+    "colour=yellow,facing=east,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_yellow_on",
+      "y": 90
+    },
+    "colour=yellow,facing=south,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_yellow_on",
+      "y": 180
+    },
+    "colour=yellow,facing=west,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_yellow_on",
+      "y": 270
+    },
+    "colour=yellow,facing=north,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_pressed"
+    },
+    "colour=yellow,facing=east,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_pressed",
+      "y": 90
+    },
+    "colour=yellow,facing=south,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_pressed",
+      "y": 180
+    },
+    "colour=yellow,facing=west,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_pressed",
+      "y": 270
+    },
+    "colour=yellow,facing=north,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_on_pressed"
+    },
+    "colour=yellow,facing=east,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_on_pressed",
+      "y": 90
+    },
+    "colour=yellow,facing=south,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_on_pressed",
+      "y": 180
+    },
+    "colour=yellow,facing=west,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_yellow_on_pressed",
+      "y": 270
+    },
+    "colour=grey,facing=north,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_grey"
+    },
+    "colour=grey,facing=east,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_grey",
+      "y": 90
+    },
+    "colour=grey,facing=south,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_grey",
+      "y": 180
+    },
+    "colour=grey,facing=west,powered=false,pressed=false": {
+      "model": "zarya:block/wall_button_grey",
+      "y": 270
+    },
+    "colour=grey,facing=north,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_grey_on"
+    },
+    "colour=grey,facing=east,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_grey_on",
+      "y": 90
+    },
+    "colour=grey,facing=south,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_grey_on",
+      "y": 180
+    },
+    "colour=grey,facing=west,powered=true,pressed=false": {
+      "model": "zarya:block/wall_button_grey_on",
+      "y": 270
+    },
+    "colour=grey,facing=north,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_grey_pressed"
+    },
+    "colour=grey,facing=east,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_grey_pressed",
+      "y": 90
+    },
+    "colour=grey,facing=south,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_grey_pressed",
+      "y": 180
+    },
+    "colour=grey,facing=west,powered=false,pressed=true": {
+      "model": "zarya:block/wall_button_grey_pressed",
+      "y": 270
+    },
+    "colour=grey,facing=north,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_grey_on_pressed"
+    },
+    "colour=grey,facing=east,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_grey_on_pressed",
+      "y": 90
+    },
+    "colour=grey,facing=south,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_grey_on_pressed",
+      "y": 180
+    },
+    "colour=grey,facing=west,powered=true,pressed=true": {
+      "model": "zarya:block/wall_button_grey_on_pressed",
+      "y": 270
+    }
+  }
+}

@@ -34,7 +34,7 @@ public class TartarusSealRenderer implements BlockEntityRenderer<TartarusSealBE>
         if (level == null) return;
         TartarusSealModel model = TartarusSealModel.get();
         if (model == null) return;
-        double elapsed = (level.getGameTime() + partialTick - be.changedAt()) * MILLIS_PER_TICK;
+        double elapsed = (AnimClock.ticks(level.getGameTime(), partialTick) - be.changedAt()) * MILLIS_PER_TICK;
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(270F - be.getBlockState().getValue(TartarusSealBlock.FACING).toYRot()));

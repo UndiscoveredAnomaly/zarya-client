@@ -6,6 +6,7 @@ import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.PurgeTimeline;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.ShutdownTimeline;
 import dev.mirny.zarya.common.StartupTimeline;
 import dev.mirny.zarya.common.Snapshot;
@@ -60,7 +61,7 @@ public record CoreLook(boolean lit, float unrest, boolean startup, float bright,
                 || melting && mode != Mode.OFFLINE.ordinal();
         if (!lit) return OFF;
         if (starting) {
-            return new CoreLook(true, (float) Math.max(0, Math.min(1, (s.temp() - 5000) / 3600)) * STARTUP_UNREST, true,
+            return new CoreLook(true, (float) Math.max(0, Math.min(1, (s.temp() - ReactorTemps.STARTUP_LOW_K) / ReactorTemps.STARTUP_SPAN_K)) * STARTUP_UNREST, true,
                     (float) StartupTimeline.bloom(startupAge), 1F);
         }
         if (melting && meltdown == Meltdown.P4.ordinal()) return atP4(p4Clock);

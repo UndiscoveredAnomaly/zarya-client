@@ -76,15 +76,15 @@ public final class LockerRenderer implements BlockEntityRenderer<LockerBE> {
         boolean open = be.getBlockState().getValue(LockerBlock.OPEN);
         boolean locked = be.getBlockState().getValue(LockerBlock.LOCKED);
         Direction facing = be.getBlockState().getValue(LockerBlock.FACING);
-        float time = level.getGameTime() + partialTick;
+        double time = AnimClock.ticks(level.getGameTime(), partialTick);
         float target = open ? 1 : 0;
         if (be.animTime < 0) be.anim = target;
-        else be.anim += Math.max(-1, Math.min(1, (target - be.anim) * 1000)) * Math.min(1, (time - be.animTime) / OPEN_TICKS);
+        else be.anim += Math.max(-1, Math.min(1, (target - be.anim) * 1000)) * (float) Math.min(1, (time - be.animTime) / OPEN_TICKS);
         be.animTime = time;
         be.anim = Math.max(0, Math.min(1, be.anim));
         float t = ease(be.anim);
         int light = LevelRenderer.getLightColor(level, be.getBlockPos().relative(facing));
-        float card = insertion(time - be.cardStart);
+        float card = insertion((float) (time - be.cardStart));
 
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);

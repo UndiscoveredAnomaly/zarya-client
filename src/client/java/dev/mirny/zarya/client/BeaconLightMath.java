@@ -9,6 +9,11 @@ public final class BeaconLightMath {
     public static final int ATLAS_WIDTH = GRID * GRID;
     public static final int ATLAS_HEIGHT = GRID * MAX_BEACONS;
     public static final int MAX_STEPS = 28;
+    public static final int SHADOW_SIZE = 256;
+    public static final int SHADOW_FACES = 6;
+    public static final int SHADOW_LAYERS = MAX_BEACONS * SHADOW_FACES;
+    public static final float SHADOW_NEAR = 0.05F;
+    public static final float SHADOW_FAR = RADIUS + 1.5F;
 
     public static final int POS = 0;
     public static final int RANGE = 3;
@@ -19,12 +24,14 @@ public final class BeaconLightMath {
     public static final int OMNI = 15;
     public static final int SLOT = 19;
     public static final int GRID_ORIGIN = 20;
+    public static final int FACE_BASE = 23;
 
     private static final double MIN_DIRECTION = 1e-6;
     private static final double SPREAD_FALLOFF = 0.35;
     private static final double REACH_START = 0.55;
     public static final double MIN_HEIGHT = 0.45;
     public static final double SURFACE_MIN = 0.35;
+    public static final double AXIS_BLEND = 0.6;
     public static final double VISIBILITY_TAU = 0.12;
 
     private BeaconLightMath() {
@@ -63,8 +70,15 @@ public final class BeaconLightMath {
         return 1 / (1 + SPREAD_FALLOFF * dist * dist) * (1 - smooth);
     }
 
-    public static double profile(double cosTheta, double height, double dist, double beamK, double spreadTan) {
+    public static double sweep(double cosTheta, double radial, double beamK) {
         double h = Math.max(Math.exp(-(1 - cosTheta) * beamK), Math.exp(-(1 + cosTheta) * beamK));
+        double around = Math.min(1, Math.sqrt(2 / (Math.PI * beamK)));
+        double t = clamp01(radial / AXIS_BLEND);
+        return around + (h - around) * t * t * (3 - 2 * t);
+    }
+
+    public static double profile(double cosTheta, double radial, double height, double dist, double beamK, double spreadTan) {
+        double h = sweep(cosTheta, radial, beamK);
         double tall = MIN_HEIGHT + dist * spreadTan;
         return h * Math.exp(-height * height / (tall * tall));
     }
@@ -148,7 +162,7 @@ public final class BeaconLightMath {
     }
 
     public static void pack(float[] out, int slot, double[] posRel, float range, float[] rgb, float level, double[] beam,
-                            double[] axis, boolean omni, double[] gridOriginRel) {
+                            double[] axis, boolean omni, double[] gridOriginRel, int faceBase) {
         int o = slot * STRIDE;
         for (int i = 0; i < STRIDE; i++) out[o + i] = 0;
         for (int i = 0; i < 3; i++) {
@@ -162,6 +176,7 @@ public final class BeaconLightMath {
         out[o + LEVEL] = level;
         out[o + OMNI] = omni ? 1 : 0;
         out[o + SLOT] = slot;
+        out[o + FACE_BASE] = faceBase;
     }
 
     private static double clamp01(double v) {

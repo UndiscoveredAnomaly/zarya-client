@@ -45,7 +45,7 @@ public class FuelLineRenderer implements BlockEntityRenderer<FuelLineBE> {
         int skip = model.part(be.burst ? "spool_intact" : "spool_burst");
         double[] mid = CblGasPoints.LINE_MID;
         double[] pivot = CblGasPoints.LINE_PIVOT;
-        float degrees = be.shownTurn(level.getGameTime() + partialTick) * FuelLineBE.TURNS * 360F;
+        float degrees = be.shownTurn(AnimClock.ticks(level.getGameTime(), partialTick)) * FuelLineBE.TURNS * 360F;
 
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);

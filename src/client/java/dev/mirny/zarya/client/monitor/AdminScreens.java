@@ -25,8 +25,8 @@ import dev.mirny.zarya.common.Meltdown;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Phase;
 import dev.mirny.zarya.common.QpuHealth;
-import dev.mirny.zarya.common.ShiftRules;
 import dev.mirny.zarya.common.Snapshot;
+import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Upgrade;
 import java.util.Locale;
 
@@ -84,10 +84,9 @@ public final class AdminScreens {
         Op.rowF(c, 44, 206, 550, "QUOTA", mwh(v.quota()), Op.TX, 22);
         Op.rowF(c, 44, 250, 550, "DELIVERED", mwh(v.delivered()), Op.WATER, 22);
         Op.lbar(c, 44, 272, 550, 22, v.quota() > 0 ? v.delivered() / v.quota() : 0, Op.WATER, -1, 44);
-        double expected = v.quota() * v.elapsed() / ShiftRules.LENGTH;
-        String pace = v.elapsed() <= 0 ? "WAITING" : v.delivered() >= expected * 1.05 ? "AHEAD"
-                : v.delivered() >= expected * 0.95 ? "ON TARGET" : "BEHIND";
-        Op.rowF(c, 44, 340, 550, "PACE", pace, v.elapsed() <= 0 ? Op.DIM2 : pace.equals("BEHIND") ? Op.WARN : Op.OK, 24);
+        String pace = v.quota() <= 0 ? "WAITING" : v.delivered() >= v.quota() * 1.05 ? "AHEAD"
+                : v.delivered() >= v.quota() * 0.95 ? "ON TARGET" : "BEHIND";
+        Op.rowF(c, 44, 340, 550, "PACE", pace, v.quota() <= 0 ? Op.DIM2 : pace.equals("BEHIND") ? Op.WARN : Op.OK, 24);
 
         Op.blk(c, 24, 388, 590, 308, "GRID DEMAND");
         boolean demand = v.demandMw() > 0;
@@ -95,7 +94,7 @@ public final class AdminScreens {
                 {"DEMAND (MINIMUM)", demand ? String.format(Locale.ROOT, "%,.0f MW", v.demandMw()) : "NONE"},
                 {"NET OUTPUT", String.format(Locale.ROOT, "%,.0f MW", s.powerMw())},
                 {"STATUS", !demand ? "--" : s.meetingDemand() ? "MET" : "NOT MET"},
-                {"PERIOD", v.period() >= 0 && demand ? (v.period() + 1) + " OF " + v.periods() : "--"},
+                {"PERIOD", v.period() >= 0 && demand ? String.valueOf(v.period() + 1) : "--"},
                 {"NEXT CHANGE", demand ? AdminView.clock(v.demandLeft()).substring(2) : "--"}};
         int[] cols = {Op.TX, Op.WATER, !demand ? Op.DIM2 : s.meetingDemand() ? Op.OK : Op.AL, Op.TX, Op.TX};
         for (int i = 0; i < rows.length; i++) Op.rowF(c, 44, 444 + i * 50, 550, rows[i][0], rows[i][1], cols[i], 24);
@@ -223,7 +222,7 @@ public final class AdminScreens {
         ScreenLogic.EvacStage evac = ScreenLogic.evacStage(s.evacAge(), s.evacDepartAt());
         Meltdown meltdown = Meltdown.values()[s.meltdown()];
         boolean evacClosed = evac == ScreenLogic.EvacStage.CLOSED;
-        String[][] top = {{"LOCKDOWN", lockdown ? "ACTIVE" : "NONE"}, {"EVACUATION", evacClosed ? "CLOSED" : "OPEN"},
+        String[][] top = {{"LOCKDOWN", lockdown ? "ACTIVE" : "NONE"}, {ScreenLogic.evacName(s.evacTransfer()), evacClosed ? "CLOSED" : "OPEN"},
                 {"MELTDOWN", meltdown == Meltdown.NONE ? "NONE" : "PHASE " + meltdown.ordinal()}};
         int[] topCol = {lockdown ? Op.AL : Op.OK, evacClosed ? Op.DIM2 : Op.AL, meltdown == Meltdown.NONE ? Op.OK : Op.AL};
         for (int i = 0; i < 3; i++) Op.bf(c, 540 + i * 228, 62, 216, 110, top[i][0], top[i][1], "", 0, topCol[i], 32);
@@ -235,9 +234,11 @@ public final class AdminScreens {
         float h2 = h - y2 - 14;
         Mode mode = Mode.values()[s.mode()];
         boolean live = mode != Mode.OFFLINE;
+        float tempLabelW = Op.width(c, "TEMP", Math.round(21 * 0.72F));
+        String tempValue = live ? Op.temp(c, s.temp(), 21, cw - 28 - 40 - tempLabelW).label() : "--";
         card(c, 24, y1, cw, h1, "REACTOR", new String[][]{
                 {"STATE", reactorState(s)},
-                {"TEMP", live ? MonitorScreens.num(s.temp()) + " K" : "--"},
+                {"TEMP", tempValue},
                 {"OUTPUT", String.format(Locale.ROOT, "%,.0f MW", s.powerMw())},
                 {"PRESSURE", live ? MonitorScreens.num(s.pressure()) + " KPA" : "--"},
                 {"MRSA STRESS", s.stressErr() ? "ERR" : Op.pct(s.stress()) + " %"},

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "zarya_ss13:item/tool/experimental_welder"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/experimental_welding_tool_mode1"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package dev.mirny.zarya.block;
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.common.AlertCode;
 import dev.mirny.zarya.common.ServerLogic;
+import dev.mirny.zarya.common.ShiftStamped;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -14,13 +15,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class KeycardAuthBE extends BlockEntity {
+public class KeycardAuthBE extends BlockEntity implements ShiftStamped {
     private ItemStack card = ItemStack.EMPTY;
     private UUID inserter;
     private ItemStack slideOut = ItemStack.EMPTY;
     private long slideStart = Long.MIN_VALUE / 2;
     private AlertCode displayCode;
     private boolean displaySender;
+    private int shiftStamp;
 
     public KeycardAuthBE(BlockPos pos, BlockState state) {
         super(ZaryaMod.KEYCARD_AUTH_BE.get(), pos, state);
@@ -61,6 +63,23 @@ public class KeycardAuthBE extends BlockEntity {
         changed();
     }
 
+    @Override
+    public int shiftStamp() {
+        return shiftStamp;
+    }
+
+    @Override
+    public void setShiftStamp(int shift) {
+        shiftStamp = shift;
+        setChanged();
+    }
+
+    @Override
+    public boolean expire() {
+        if (!card.isEmpty()) setCard(ItemStack.EMPTY);
+        return true;
+    }
+
     private void changed() {
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -81,6 +100,7 @@ public class KeycardAuthBE extends BlockEntity {
         super.loadAdditional(tag, registries);
         card = tag.contains("card") ? ItemStack.parseOptional(registries, tag.getCompound("card")) : ItemStack.EMPTY;
         inserter = tag.hasUUID("inserter") ? tag.getUUID("inserter") : null;
+        shiftStamp = tag.getInt(KEY);
         int show = tag.contains("show") ? tag.getInt("show") : -1;
         displayCode = show >= 0 && show < AlertCode.values().length ? AlertCode.values()[show] : null;
         displaySender = tag.getBoolean("sender");
@@ -115,6 +135,7 @@ public class KeycardAuthBE extends BlockEntity {
 
     public static void tick(Level level, BlockPos pos, BlockState state, KeycardAuthBE be) {
         if (level.isClientSide) return;
+        ServerLogic.get().shiftRefresh(level, be);
         ServerLogic.get().keycardAuthTick(level, pos, be);
     }
 
@@ -123,5 +144,6 @@ public class KeycardAuthBE extends BlockEntity {
         super.saveAdditional(tag, registries);
         if (!card.isEmpty()) tag.put("card", card.save(registries));
         if (inserter != null) tag.putUUID("inserter", inserter);
+        tag.putInt(KEY, shiftStamp);
     }
 }
