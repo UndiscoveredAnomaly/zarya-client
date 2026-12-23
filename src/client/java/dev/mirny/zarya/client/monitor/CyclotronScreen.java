@@ -151,38 +151,37 @@ public final class CyclotronScreen {
         String hint = live ? "" : d.hint();
         int hc = live ? tc : op(d.tone());
         int hintCol = live ? tc : op(d.hintTone());
-        Op.box(c, 14, y, w - 28, 116, Op.PAN, hc, 3);
-        c.rect(14, y, 14, 116, hc);
-        Op.t(c, head, 46, y + 66, Op.fit(c, head, 60, w - 100), hc);
-        float hw = hint.isEmpty() ? 0 : Op.width(c, hint, Op.fit(c, hint, 22, (w - 92) / 2));
-        Op.t(c, sub, 46, y + 98, Op.fit(c, sub, 22, w - 110 - hw), Op.TX);
-        if (!hint.isEmpty()) Op.tr(c, hint, w - 34, y + 98, Op.fit(c, hint, 22, (w - 92) / 2), hintCol);
+        Op.box(c, 14, y, w - 28, 104, Op.PAN, hc, 3);
+        c.rect(14, y, 14, 104, hc);
+        Op.t(c, head, 46, y + 54, Op.fit(c, head, 62, w - 100), hc);
+        float hw = hint.isEmpty() ? 0 : Op.width(c, hint, Op.fit(c, hint, 31, (w - 92) / 2));
+        Op.t(c, sub, 46, y + 92, Op.fit(c, sub, 31, w - 110 - hw), Op.TX);
+        if (!hint.isEmpty()) Op.tr(c, hint, w - 34, y + 92, Op.fit(c, hint, 31, (w - 92) / 2), hintCol);
 
-        float y2 = y + 128;
-        float mh = 232;
+        float y2 = y + 112;
         float tw = 660;
-        Op.blk(c, 14, y2, tw, mh, "CELL TEMPERATURE");
-        Op.bf(c, 28, y2 + 36, 330, 100, "", live ? Op.n0(d.value()) : "--", live ? "K" : "", 0, live ? tc : Op.DIM, 0);
+        Op.fpl(c, 14, y2, tw, 238, "CELL TEMPERATURE", null, 0);
+        Op.field(c, 28, y2 + 50, 270, 80, live ? Op.n0(d.value()) : "--", live ? "K" : "", 0, live ? tc : Op.DIM, 60);
         double mid = (d.low() + d.high()) / 2;
         double dev = d.value() - mid;
         String devText = live ? String.format(Locale.ROOT, "DEV %+,.0f K", dev) : "--";
-        Op.t(c, devText, 396, y2 + 80, Op.fit(c, devText, 34, tw - 400), live ? tc : Op.DIM);
+        Op.tr(c, devText, 14 + tw - 14, y2 + 80, Op.fit(c, devText, 38, 344), live ? tc : Op.DIM);
         String target = live ? "TARGET " + Op.n0(d.low()) + " - " + Op.n0(d.high()) + " K" : "TARGET --";
-        Op.t(c, target, 396, y2 + 112, Op.fit(c, target, 15, tw - 400), Op.DIM2);
+        Op.tr(c, target, 14 + tw - 14, y2 + 116, Op.fit(c, target, 27, 344), Op.TX);
         float bx = 30;
         float bw = tw - 32;
-        float by = y2 + 158;
-        Op.box(c, bx, by, bw, 34, Op.FBG, Op.DIM, 1.5F);
+        float by = y2 + 144;
+        Op.box(c, bx, by, bw, 32, Op.FBG, Op.DIM, 1.5F);
         if (live) {
             double span = Math.max(1, d.high() - d.low());
             double lo = d.low() - span * 1.25;
             double hi = d.high() + span * 1.25;
-            c.rect(bx + (float) ((d.low() - lo) / (hi - lo)) * bw, by, (float) (span / (hi - lo)) * bw, 34, Op.OK_FILL);
+            c.rect(bx + (float) ((d.low() - lo) / (hi - lo)) * bw, by, (float) (span / (hi - lo)) * bw, 32, Op.OK_FILL);
             float mx = bx + (float) Math.max(0, Math.min(1, (d.value() - lo) / (hi - lo))) * bw;
-            c.rect(mx - 4, by - 8, 8, 50, tc);
-            Op.t(c, Op.n0(lo), bx, by + 60, 13, Op.DIM2);
-            Op.tc(c, Op.n0(mid), bx + bw / 2, by + 60, 13, Op.DIM2);
-            Op.tr(c, Op.n0(hi), bx + bw, by + 60, 13, Op.DIM2);
+            c.rect(mx - 4, by - 8, 8, 48, tc);
+            Op.t(c, Op.n0(lo), bx, y2 + 218, 24, Op.DIM2);
+            Op.tc(c, Op.n0(mid), bx + bw / 2, y2 + 218, 24, Op.DIM2);
+            Op.tr(c, Op.n0(hi), bx + bw, y2 + 218, 24, Op.DIM2);
         }
 
         float rx = 14 + tw + 12;
@@ -191,13 +190,13 @@ public final class CyclotronScreen {
         String[] names = {"BEAM", "COOLANT"};
         int[] cols = {Op.WARN, Op.WATER};
         for (int i = 0; i < 2; i++) {
-            float yy = y2 + i * (mh / 2 + 6);
-            Op.blk(c, rx, yy, rw, mh / 2 - 6, names[i]);
-            Op.bf(c, rx + 12, yy + 34, 150, mh / 2 - 50, "", Op.pct(vals[i] * 100), "%", 0, 0, 44);
-            Op.lbar(c, rx + 176, yy + 44, rw - 190, mh / 2 - 72, vals[i], cols[i], -1, 14);
+            float yy = y2 + i * 122;
+            Op.blk(c, rx, yy, rw, 116, names[i], 28);
+            Op.field(c, rx + 12, yy + 52, 150, 54, Op.pct(vals[i] * 100), "%", 0, 0, 40);
+            Op.lbar(c, rx + 174, yy + 60, rw - 186, 38, vals[i], cols[i], -1, 14);
         }
 
-        float y3 = y2 + mh + 12;
+        float y3 = y2 + 246;
         float h3 = y1 - y3;
         float w3 = (w - 28 - 24) / 3;
         Op.fpl(c, 14, y3, w3, h3, "STEP", null, 0);
@@ -205,27 +204,27 @@ public final class CyclotronScreen {
         float sw = (w3 - 28) / steps;
         for (int i = 0; i < steps; i++) {
             boolean on = live && i < d.step();
-            Op.box(c, 28 + i * sw, y3 + 46, sw - 5, 22, on ? tc : Op.FBG, Op.DIM, 1.5F);
+            Op.box(c, 28 + i * sw, y3 + 52, sw - 6, 26, on ? tc : Op.FBG, Op.DIM, 1.5F);
         }
         String name = live && d.stepName() != null && !d.stepName().isEmpty() ? d.stepName().toUpperCase(Locale.ROOT) : "--";
-        Op.tc(c, name, 14 + w3 / 2, y3 + h3 / 2 + 30, Op.fit(c, name, 60, w3 - 30), live ? tc : Op.DIM);
-        if (live && d.steps() > 0) Op.t(c, "STEP " + d.step() + " OF " + d.steps(), 28, y3 + h3 - 18, 24, Op.FV);
+        Op.tc(c, name, 14 + w3 / 2, y3 + h3 / 2 + 40, Op.fit(c, name, 72, w3 - 30), live ? tc : Op.DIM);
+        if (live && d.steps() > 0) Op.t(c, "STEP " + d.step() + " OF " + d.steps(), 28, y3 + h3 - 14, 34, Op.FV);
 
         float tx = 14 + w3 + 12;
         Op.fpl(c, tx, y3, w3, h3, "TIME", null, 0);
         String left = live ? String.format(Locale.ROOT, "%d:%02d", (int) d.stepLeft() / 60, (int) Math.ceil(d.stepLeft()) % 60) : "--:--";
-        Op.tc(c, left, tx + w3 / 2, y3 + h3 / 2 + 30, Op.fit(c, left, 64, w3 - 30), live ? tc : Op.DIM);
+        Op.tc(c, left, tx + w3 / 2, y3 + h3 / 2 + 48, Op.fit(c, left, 90, w3 - 30), live ? tc : Op.DIM);
 
         float ox = 14 + 2 * (w3 + 12);
         Op.fpl(c, ox, y3, w3, h3, "REACTOR OUTPUT", null, 0);
         boolean need = live && d.requiredMw() > 0;
         int oc = !live ? Op.DIM : need ? (d.outputMw() >= d.requiredMw() ? Op.OK : Op.AL) : Op.FV;
         String out = live ? Op.n0(d.outputMw()) : "--";
-        Op.tc(c, out, ox + w3 / 2, y3 + h3 / 2 + 22, Op.fit(c, out, 76, w3 - 30), oc);
+        Op.tc(c, out, ox + w3 / 2, y3 + h3 / 2 + 20, Op.fit(c, out, 82, w3 - 30), oc);
         String of = need ? "OF " + Op.n0(d.requiredMw()) + " MW" : "MW";
-        Op.tc(c, of, ox + w3 / 2, y3 + h3 / 2 + 60, Op.fit(c, of, 24, w3 - 30), Op.DIM2);
+        Op.tc(c, of, ox + w3 / 2, y3 + h3 / 2 + 62, Op.fit(c, of, 33, w3 - 30), Op.TX);
         double scaleMax = Math.max(1, Math.max(d.outputMw(), d.requiredMw() * 1.2));
-        Op.lbar(c, ox + 12, y3 + h3 - 30, w3 - 24, 14, live ? d.outputMw() / scaleMax : 0, oc == Op.DIM ? Op.DIM2 : oc,
+        Op.lbar(c, ox + 12, y3 + h3 - 32, w3 - 24, 22, live ? d.outputMw() / scaleMax : 0, oc == Op.DIM ? Op.DIM2 : oc,
                 need ? d.requiredMw() / scaleMax : -1, 30);
     }
 }

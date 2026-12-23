@@ -116,6 +116,11 @@ public class ZaryaMod {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).noOcclusion();
     }
 
+    private static BlockBehaviour.Properties hologram() {
+        return plate().forceSolidOn().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                .isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false);
+    }
+
     public static final List<DeferredBlock<ConsoleBlock>> CONSOLES = new ArrayList<>();
     public static final List<DeferredItem<BlockItem>> CONSOLE_ITEMS = new ArrayList<>();
 
@@ -451,6 +456,23 @@ public class ZaryaMod {
             BLOCK_ENTITIES.register("tartarus_seal", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.TartarusSealBE::new,
                     TARTARUS_SEAL.get()).build(null));
 
+    public static final DeferredBlock<Block> DULL_IRON_VENT_PANEL = BLOCKS.registerSimpleBlock("dull_iron_vent_panel",
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL));
+    public static final DeferredItem<BlockItem> DULL_IRON_VENT_PANEL_ITEM = ITEMS.registerSimpleBlockItem(DULL_IRON_VENT_PANEL);
+
+    public static final DeferredBlock<dev.mirny.zarya.block.HologramBlock> HOLOGRAM_BARRIER =
+            BLOCKS.registerBlock("hologram_barrier", props -> new dev.mirny.zarya.block.HologramBlock(props, false), hologram());
+    public static final DeferredItem<BlockItem> HOLOGRAM_BARRIER_ITEM = ITEMS.registerSimpleBlockItem(HOLOGRAM_BARRIER);
+    public static final DeferredBlock<dev.mirny.zarya.block.HologramBlock> CROSSING_HOLOGRAM =
+            BLOCKS.registerBlock("crossing_hologram", props -> new dev.mirny.zarya.block.HologramBlock(props, true), hologram());
+    public static final DeferredItem<dev.mirny.zarya.item.CrossingHologramItem> CROSSING_HOLOGRAM_ITEM =
+            ITEMS.registerItem("crossing_hologram", props -> new dev.mirny.zarya.item.CrossingHologramItem(CROSSING_HOLOGRAM.get(), props));
+    public static final DeferredBlock<dev.mirny.zarya.block.HologramPartBlock> HOLOGRAM_PART =
+            BLOCKS.registerBlock("hologram_part", dev.mirny.zarya.block.HologramPartBlock::new, hologram().noLootTable());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.HologramBE>> HOLOGRAM_BE =
+            BLOCK_ENTITIES.register("hologram", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.HologramBE::new,
+                    HOLOGRAM_BARRIER.get(), CROSSING_HOLOGRAM.get()).build(null));
+
     public static final DeferredBlock<dev.mirny.zarya.block.SealAuthBlock> SEAL_AUTHORIZE_A =
             BLOCKS.registerBlock("seal_authorize_a", props -> new dev.mirny.zarya.block.SealAuthBlock(props, 0),
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
@@ -674,6 +696,10 @@ public class ZaryaMod {
             props -> new dev.mirny.zarya.item.DoorRemoteItem(props, null), new Item.Properties().stacksTo(1));
     public static final DeferredItem<dev.mirny.zarya.item.WeaponBeaconItem> WEAPON_BEACON = ITEMS.registerItem("weapon_beacon",
             dev.mirny.zarya.item.WeaponBeaconItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.DoorjackItem> DOORJACK = ITEMS.registerItem("doorjack",
+            dev.mirny.zarya.item.DoorjackItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> READER_BOARD = ITEMS.registerSimpleItem("reader_board", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> BURNT_READER_BOARD = ITEMS.registerSimpleItem("burnt_reader_board", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> MEGAPHONE = ITEMS.registerSimpleItem("megaphone", new Item.Properties().stacksTo(1));
 
     static {
@@ -744,6 +770,19 @@ public class ZaryaMod {
                     k -> new dev.mirny.zarya.block.MachineBlock.Plain(props, k)),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL));
     public static final DeferredItem<BlockItem> COOLANT_PIPE_ITEM = ITEMS.registerSimpleBlockItem(COOLANT_PIPE);
+    public static final DeferredBlock<dev.mirny.zarya.block.MachineBlock> COOLANT_PIPE_VERTICAL = BLOCKS.registerBlock("coolant_pipe_vertical",
+            props -> dev.mirny.zarya.block.MachineBlock.of(dev.mirny.zarya.block.MachineKind.COOLANT_PIPE_VERTICAL,
+                    k -> new dev.mirny.zarya.block.MachineBlock.Plain(props, k)),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL));
+    public static final DeferredItem<BlockItem> COOLANT_PIPE_VERTICAL_ITEM = ITEMS.registerSimpleBlockItem(COOLANT_PIPE_VERTICAL);
+
+    public static final DeferredBlock<dev.mirny.zarya.block.MachineBlock> SELF_DESTRUCT = BLOCKS.registerBlock("self_destruct",
+            props -> dev.mirny.zarya.block.MachineBlock.of(dev.mirny.zarya.block.MachineKind.SELF_DESTRUCT,
+                    k -> new dev.mirny.zarya.block.MachineBlock.Plain(props, k)),
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+    public static final DeferredItem<BlockItem> SELF_DESTRUCT_ITEM = ITEMS.registerSimpleBlockItem(SELF_DESTRUCT);
+    public static final DeferredItem<dev.mirny.zarya.item.NukeDiskItem> NUKE_DISK = ITEMS.registerItem("nuke_disk",
+            dev.mirny.zarya.item.NukeDiskItem::new, new Item.Properties().stacksTo(1).fireResistant());
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.MachineBE>> MACHINE_BE =
             BLOCK_ENTITIES.register("machine", () -> {
@@ -753,6 +792,8 @@ public class ZaryaMod {
                 COMMS_SERVERS.values().forEach(b -> all.add(b.get()));
                 PUMP_SPOTS.forEach(b -> all.add(b.get()));
                 all.add(COOLANT_PIPE.get());
+                all.add(COOLANT_PIPE_VERTICAL.get());
+                all.add(SELF_DESTRUCT.get());
                 return BlockEntityType.Builder.of(dev.mirny.zarya.block.MachineBE::new, all.toArray(Block[]::new)).build(null);
             });
     public static final java.util.Map<dev.mirny.zarya.common.CyclotronParts.Kind, DeferredItem<? extends Item>> CYCLOTRON_PART_ITEMS =
@@ -875,6 +916,9 @@ public class ZaryaMod {
                         output.accept(ALERT_BEACON_ITEM.get());
                         output.accept(ALERT_BEACON_OFFSET_ITEM.get());
                         output.accept(CYCLOTRON_BEACON_ITEM.get());
+                        output.accept(DULL_IRON_VENT_PANEL_ITEM.get());
+                        output.accept(HOLOGRAM_BARRIER_ITEM.get());
+                        output.accept(CROSSING_HOLOGRAM_ITEM.get());
                         output.accept(HYDRAULIC_LIFT_ITEM.get());
                         output.accept(TARTARUS_SEAL_ITEM.get());
                         output.accept(SEAL_AUTHORIZE_A_ITEM.get());
@@ -897,6 +941,9 @@ public class ZaryaMod {
                         DOOR_REMOTES.values().forEach(item -> output.accept(item.get()));
                         output.accept(OMNI_DOOR_REMOTE.get());
                         output.accept(MEGAPHONE.get());
+                        output.accept(DOORJACK.get());
+                        output.accept(READER_BOARD.get());
+                        output.accept(BURNT_READER_BOARD.get());
                         output.accept(WEAPON_BEACON.get());
                         output.accept(INTERCOM_ITEM.get());
                         output.accept(KEYCARD_AUTH_ITEM.get());
@@ -907,6 +954,9 @@ public class ZaryaMod {
                         output.accept(SPENT_TRANSFORMER_PART.get());
                         PUMP_SPOT_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(COOLANT_PIPE_ITEM.get());
+                        output.accept(COOLANT_PIPE_VERTICAL_ITEM.get());
+                        output.accept(SELF_DESTRUCT_ITEM.get());
+                        output.accept(NUKE_DISK.get());
                         output.accept(FUEL_LINE_SECTION.get());
                         for (DeferredItem<BlockItem> item : CYCLOTRON_REPAIR_ITEMS) output.accept(item.get());
                         output.accept(CYCLOTRON_WINDOW_ITEM.get());
@@ -1019,6 +1069,8 @@ public class ZaryaMod {
         registrar.playToServer(dev.mirny.zarya.net.CharacterActionPayload.TYPE, dev.mirny.zarya.net.CharacterActionPayload.CODEC, dev.mirny.zarya.net.CharacterActionPayload::handle);
         registrar.playToServer(dev.mirny.zarya.net.JobSelectPayload.TYPE, dev.mirny.zarya.net.JobSelectPayload.CODEC, dev.mirny.zarya.net.JobSelectPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.AdminPayload.TYPE, dev.mirny.zarya.net.AdminPayload.CODEC, dev.mirny.zarya.net.AdminPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.FollowSoundPayload.TYPE, dev.mirny.zarya.net.FollowSoundPayload.CODEC, dev.mirny.zarya.net.FollowSoundPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.NukePayload.TYPE, dev.mirny.zarya.net.NukePayload.CODEC, dev.mirny.zarya.net.NukePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronPayload.TYPE, dev.mirny.zarya.net.CyclotronPayload.CODEC, dev.mirny.zarya.net.CyclotronPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.BuildRightsPayload.TYPE, dev.mirny.zarya.net.BuildRightsPayload.CODEC, dev.mirny.zarya.net.BuildRightsPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.SealPayload.TYPE, dev.mirny.zarya.net.SealPayload.CODEC, dev.mirny.zarya.net.SealPayload::handle);

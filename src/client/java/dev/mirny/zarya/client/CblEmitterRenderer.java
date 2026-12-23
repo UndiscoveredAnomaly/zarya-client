@@ -34,7 +34,7 @@ public class CblEmitterRenderer implements BlockEntityRenderer<CblEmitterBE> {
     private static final float BLOOM_LAMPS = 0.5F;
     private static final float BLOOM_RINGS = 0.5F;
     private static final float SOUND_VOLUME = 3F;
-    private final Map<CblEmitterBE, CblBeamAnim> anims = new WeakHashMap<>();
+    private static final Map<CblEmitterBE, CblBeamAnim> ANIMS = new WeakHashMap<>();
 
     public CblEmitterRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -46,7 +46,11 @@ public class CblEmitterRenderer implements BlockEntityRenderer<CblEmitterBE> {
 
     @Override
     public AABB getRenderBoundingBox(CblEmitterBE be) {
-        return AABB.INFINITE;
+        BlockState state = be.getBlockState();
+        if (!(state.getBlock() instanceof CblEmitterBlock block)) return new AABB(be.getBlockPos());
+        Direction facing = state.getValue(CblEmitterBlock.FACING);
+        double[] b = CblBeam.bounds(facing.getStepX(), facing.getStepZ(), block.above(), CblSettings.scale());
+        return new AABB(b[0], b[1], b[2], b[3], b[4], b[5]).move(be.getBlockPos());
     }
 
     @Override
@@ -56,6 +60,7 @@ public class CblEmitterRenderer implements BlockEntityRenderer<CblEmitterBE> {
 
     @Override
     public void render(CblEmitterBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int unused, int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(be))) return;
         Level level = be.getLevel();
         BlockState state = be.getBlockState();
         if (level == null || !(state.getBlock() instanceof CblEmitterBlock block)) return;
@@ -113,15 +118,25 @@ public class CblEmitterRenderer implements BlockEntityRenderer<CblEmitterBE> {
             }
         }
 
-        CblBeamAnim anim = anims.computeIfAbsent(be, b -> new CblBeamAnim());
-        anim.update(look.live() && look.beam() > 0.001F, look.beam(), time);
-        if (anim.takeChange() != 0) {
-            BlockPos at = be.getBlockPos();
-            level.playLocalSound(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, ModSounds.CBL_SHOCKWAVE.get(), SoundSource.BLOCKS,
-                    SOUND_VOLUME, 1F, false);
-        }
+        CblBeamAnim anim = anim(be, look, time);
         if (anim.visible() || anim.ringsShowing(time)) drawBeam(pose, buffers, above, anim, halo, flicker, bloom, time);
         pose.popPose();
+    }
+
+    static void tick(CblEmitterBE be) {
+        Level level = be.getLevel();
+        if (level == null || !(be.getBlockState().getBlock() instanceof CblEmitterBlock block)) return;
+        CblBeamAnim anim = anim(be, CblLook.now(block.index()), AnimClock.seconds(level.getGameTime(), 0F));
+        if (anim.takeChange() == 0) return;
+        BlockPos at = be.getBlockPos();
+        level.playLocalSound(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, ModSounds.CBL_SHOCKWAVE.get(), SoundSource.BLOCKS,
+                SOUND_VOLUME, 1F, false);
+    }
+
+    private static CblBeamAnim anim(CblEmitterBE be, CblLook look, double time) {
+        CblBeamAnim anim = ANIMS.computeIfAbsent(be, b -> new CblBeamAnim());
+        anim.update(look.live() && look.beam() > 0.001F, look.beam(), time);
+        return anim;
     }
 
     private static void drawBeam(PoseStack pose, MultiBufferSource buffers, boolean above, CblBeamAnim anim, float[] halo, float flicker,

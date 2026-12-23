@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_posts"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "look": "caution"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_caution"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "look": "danger"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_danger"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_posts",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "look": "caution"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_caution",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "look": "danger"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_danger",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_posts",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "look": "caution"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_caution",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "look": "danger"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_danger",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_posts",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "look": "caution"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_caution",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "look": "danger"
+      },
+      "apply": {
+        "model": "zarya:block/hologram_danger",
+        "y": 270
+      }
+    }
+  ]
+}

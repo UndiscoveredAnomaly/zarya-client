@@ -36,7 +36,7 @@ public class LockerBE extends RandomizableContainerBlockEntity implements ShiftS
     public static final int READ_TICKS = KeycardReaderBE.READ_TICKS;
     public static final int SLIDE_TICKS = KeycardReaderBE.SLIDE_TICKS;
 
-    public enum Pending { NONE, UNLOCK, LOCK }
+    public enum Pending { NONE, UNLOCK, LOCK, HACK }
 
     public final Set<AccessFlag> required = EnumSet.noneOf(AccessFlag.class);
     public boolean requireAll;
@@ -164,6 +164,15 @@ public class LockerBE extends RandomizableContainerBlockEntity implements ShiftS
         pendingDue = gameTime + READ_TICKS;
         cardStart = gameTime;
         cardTrim = trim;
+        changed();
+    }
+
+    public void beginHack(long gameTime) {
+        pending = Pending.HACK;
+        pendingGranted = true;
+        pendingDue = gameTime + KeycardReaderBE.HACK_TICKS;
+        cardStart = gameTime;
+        cardTrim = KeycardReaderBE.HACK_ANIMATION;
         changed();
     }
 

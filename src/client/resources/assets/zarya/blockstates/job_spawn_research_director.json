@@ -1,16 +1,16 @@
 {
   "variants": {
     "facing=north": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/research_director"
     },
     "facing=south": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/research_director"
     },
     "facing=east": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/research_director"
     },
     "facing=west": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/research_director"
     }
   }
 }

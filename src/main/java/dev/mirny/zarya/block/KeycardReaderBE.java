@@ -25,8 +25,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public class KeycardReaderBE extends BlockEntity implements Linkable, ShiftStamped {
     public static final int READ_TICKS = 14;
     public static final int SLIDE_TICKS = 4;
+    public static final int HACK_TICKS = 20;
+    public static final String HACK_ANIMATION = "doorjack";
 
-    public enum Phase { IDLE, READING, OUTPUT }
+    public enum Phase { IDLE, READING, OUTPUT, HACKING }
 
     public final Set<AccessFlag> required = EnumSet.noneOf(AccessFlag.class);
     public boolean requireAll;

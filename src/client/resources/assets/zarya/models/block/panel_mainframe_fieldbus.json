@@ -1,0 +1,4 @@
+{
+  "loader": "zarya:console",
+  "model": "mainframe_fieldbus"
+}

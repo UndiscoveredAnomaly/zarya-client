@@ -9,6 +9,11 @@
       "type": "minecraft:directory",
       "source": "machine",
       "prefix": "machine/"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "console",
+      "prefix": "console/"
     }
   ]
 }

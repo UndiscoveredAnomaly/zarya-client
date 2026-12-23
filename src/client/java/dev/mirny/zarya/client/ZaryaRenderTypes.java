@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,6 +57,43 @@ public final class ZaryaRenderTypes extends RenderType {
                             RenderSystem.disablePolygonOffset();
                         }))
                         .createCompositeState(true)));
+    }
+
+    private static final ResourceLocation LABEL_SHEET = ResourceLocation.fromNamespaceAndPath("zarya", "textures/label/sheet.png");
+    private static final ResourceLocation PLAIN_SHEET =
+            ResourceLocation.fromNamespaceAndPath("zarya", "textures/label/sheet_plain.png");
+
+    static ShaderInstance labelShader;
+
+    private static final RenderType LABELS = labelType("zarya_labels", LABEL_SHEET, new ShaderStateShard(() -> labelShader));
+    private static final RenderType PLAIN_LABELS = labelType("zarya_labels_plain", PLAIN_SHEET, RENDERTYPE_TEXT_SHADER);
+
+    private static RenderType labelType(String name, ResourceLocation sheet, ShaderStateShard shader) {
+        return create(name, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 1536, false, false,
+                CompositeState.builder()
+                        .setShaderState(shader)
+                        .setTextureState(new TextureStateShard(sheet, true, false))
+                        .setLightmapState(LIGHTMAP)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setDepthTestState(LEQUAL_DEPTH_TEST)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .setCullState(NO_CULL)
+                        .setLayeringState(new LayeringStateShard(name, () -> {
+                            RenderSystem.polygonOffset(-1F, -3F);
+                            RenderSystem.enablePolygonOffset();
+                        }, () -> {
+                            RenderSystem.polygonOffset(0F, 0F);
+                            RenderSystem.disablePolygonOffset();
+                        }))
+                        .createCompositeState(false));
+    }
+
+    static RenderType labels() {
+        return LABELS;
+    }
+
+    static RenderType plainLabels() {
+        return PLAIN_LABELS;
     }
 
     private ZaryaRenderTypes() {

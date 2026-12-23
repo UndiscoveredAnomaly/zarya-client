@@ -106,11 +106,9 @@ void main() {
     float cosPsi = dot(n, e1);
     vec3 t0 = n - cosPsi * e1;
     float tl = length(t0);
-
     bool straight = cosPsi >= 0.0 && tl < STRAIGHT_BELOW;
     vec3 colour = vec3(0.0);
     float transmit = 1.0;
-
     float cR[MAXC];
     vec3 cP[MAXC];
     vec3 cTd[MAXC];

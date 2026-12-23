@@ -21,7 +21,6 @@ import dev.mirny.zarya.block.MonitorKind;
 import dev.mirny.zarya.common.AdminView;
 import dev.mirny.zarya.common.AlertCode;
 import dev.mirny.zarya.common.Grid;
-import dev.mirny.zarya.common.Meltdown;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Phase;
 import dev.mirny.zarya.common.QpuHealth;
@@ -55,15 +54,16 @@ public final class AdminScreens {
     }
 
     private static void header(Canvas c, float w, String title) {
-        c.rect(0, 0, w, 46, Op.HDR);
-        Op.hline(c, 0, w, 46, 1.5F, Op.LINE);
-        Op.t(c, title, 20, 32, 24, Op.TX);
+        c.rect(0, 0, w, 52, Op.HDR);
+        Op.hline(c, 0, w, 52, 1.5F, Op.LINE);
+        float px = Op.fit(c, title, 29, 380);
+        Op.t(c, title, 16, 26 + px * 0.36F, px, Op.TX);
     }
 
-    private static void footer(Canvas c, float w, float h, String text) {
+    private static void footer(Canvas c, float w, float h, String text, float px) {
         c.rect(0, h - 34, w, 34, Op.HDR);
         Op.hline(c, 0, w, h - 34, 1.5F, Op.LINE);
-        Op.t(c, text, 14, h - 12, 14, Op.DIM2);
+        Op.t(c, text, 16, h - 10, Op.fit(c, text, px, w - 32), Op.DIM2);
     }
 
     private static String mwh(double v) {
@@ -76,19 +76,19 @@ public final class AdminScreens {
 
     private static void shift(Canvas c, float w, float h, Snapshot s, AdminView v, double shiftTime) {
         header(c, w, "SHIFT STATUS");
-        Op.tr(c, "SHIFT " + AdminView.number(v.shift()), w - 20, 34, 30, Op.TX);
+        Op.tr(c, "SHIFT " + AdminView.number(v.shift()), w - 16, 37, 31, Op.TX);
 
-        Op.blk(c, 24, 62, 590, 312, "SHIFT CLOCK");
-        Op.t(c, "SHIFT TIME", 44, 142, 16, Op.DIM2);
-        Op.tr(c, AdminView.clock(shiftTime), 594, 148, 72, Op.FV);
-        Op.rowF(c, 44, 206, 550, "QUOTA", mwh(v.quota()), Op.TX, 22);
-        Op.rowF(c, 44, 250, 550, "DELIVERED", mwh(v.delivered()), Op.WATER, 22);
-        Op.lbar(c, 44, 272, 550, 22, v.quota() > 0 ? v.delivered() / v.quota() : 0, Op.WATER, -1, 44);
+        Op.blk(c, 14, 62, 605, 316, "SHIFT CLOCK", 26);
+        Op.t(c, "SHIFT TIME", 30, 162, 32, Op.TX);
+        Op.tr(c, AdminView.clock(shiftTime), 603, 168, 80, Op.FV);
+        Op.row(c, 30, 218, 573, "QUOTA", mwh(v.quota()), Op.TX, 34);
+        Op.row(c, 30, 262, 573, "DELIVERED", mwh(v.delivered()), Op.WATER, 34);
+        Op.lbar(c, 30, 282, 573, 26, v.quota() > 0 ? v.delivered() / v.quota() : 0, Op.WATER, -1, 44);
         String pace = v.quota() <= 0 ? "WAITING" : v.delivered() >= v.quota() * 1.05 ? "AHEAD"
                 : v.delivered() >= v.quota() * 0.95 ? "ON TARGET" : "BEHIND";
-        Op.rowF(c, 44, 340, 550, "PACE", pace, v.quota() <= 0 ? Op.DIM2 : pace.equals("BEHIND") ? Op.WARN : Op.OK, 24);
+        Op.row(c, 30, 352, 573, "PACE", pace, v.quota() <= 0 ? Op.DIM2 : pace.equals("BEHIND") ? Op.WARN : Op.OK, 36);
 
-        Op.blk(c, 24, 388, 590, 308, "GRID DEMAND");
+        Op.blk(c, 14, 386, 605, 326, "GRID DEMAND", 26);
         boolean demand = v.demandMw() > 0;
         String[][] rows = {
                 {"DEMAND (MINIMUM)", demand ? String.format(Locale.ROOT, "%,.0f MW", v.demandMw()) : "NONE"},
@@ -97,25 +97,23 @@ public final class AdminScreens {
                 {"PERIOD", v.period() >= 0 && demand ? String.valueOf(v.period() + 1) : "--"},
                 {"NEXT CHANGE", demand ? AdminView.clock(v.demandLeft()).substring(2) : "--"}};
         int[] cols = {Op.TX, Op.WATER, !demand ? Op.DIM2 : s.meetingDemand() ? Op.OK : Op.AL, Op.TX, Op.TX};
-        for (int i = 0; i < rows.length; i++) Op.rowF(c, 44, 444 + i * 50, 550, rows[i][0], rows[i][1], cols[i], 24);
+        for (int i = 0; i < rows.length; i++) Op.row(c, 30, 462 + i * 55, 573, rows[i][0], rows[i][1], cols[i], 34);
 
-        Op.blk(c, 630, 62, 594, 150, "BUDGET");
-        Op.tr(c, Upgrade.money(v.budget()), 1204, 164, 80, Op.WARN);
+        Op.tile(c, 629, 66, 605, 132, new Op.F("BUDGET", Upgrade.money(v.budget()), "", 0, Op.WARN), null, 32, 74, 0);
 
-        Op.blk(c, 630, 226, 594, 470, "ACCESS CODES");
+        Op.blk(c, 629, 212, 605, 500, "ACCESS CODES", 26);
         String[] names = {"STARTUP", "MAINTENANCE", "SHUTDOWN"};
         int[] codes = {v.startupCode(), v.maintenanceCode(), v.shutdownCode()};
         for (int i = 0; i < 3; i++) {
-            float y = 282 + i * 112;
+            float m = 316 + i * 126;
             boolean on = codes[i] > 0;
-            Op.t(c, names[i], 650, y, 20, Op.TX);
-            Op.tr(c, code(codes[i]), 1204, y + 16, 68, on ? Op.FV : Op.DIM);
-            Op.t(c, on ? "ISSUED" : "NOT ACTIVE", 650, y + 36, 15, on ? Op.DIM2 : Op.DIM);
-            Op.hline(c, 650, 1204, y + 58, 1, Op.DIM);
+            Op.t(c, names[i], 645, m - 4, 35, Op.TX);
+            Op.t(c, on ? "ISSUED" : "NOT ACTIVE", 645, m + 32, 25, on ? Op.OK : Op.DIM2);
+            Op.field(c, 968, m - 42, 250, 86, code(codes[i]), "", 0, on ? Op.FV : Op.DIM, 66);
         }
-        Op.t(c, "CODES ARE TO BE ENTERED BY", 650, 640, 15, Op.DIM2);
-        Op.t(c, "AUTHORIZED PERSONNEL ONLY", 650, 664, 15, Op.DIM2);
-        footer(c, w, h, "ZARYA - ADMINISTRATION");
+        Op.t(c, "CODES ARE TO BE ENTERED BY", 645, 668, 23, Op.DIM2);
+        Op.t(c, "AUTHORIZED PERSONNEL ONLY", 645, 698, 23, Op.DIM2);
+        footer(c, w, h, "ZARYA - ADMINISTRATION", 20);
     }
 
     private static int statusColor(Upgrade.Status st) {
@@ -130,30 +128,30 @@ public final class AdminScreens {
     private static void shop(Canvas c, float w, float h, AdminView v) {
         header(c, w, "UPGRADE SHOP");
         if (v.closed()) {
-            Op.tr(c, "SHIFT CLOSED", w - 20, 34, 26, Op.WARN);
+            Op.tr(c, "SHIFT CLOSED", w - 16, 37, 31, Op.WARN);
         } else {
-            float mw = Op.tr(c, Upgrade.money(v.budget()), w - 20, 36, 30, Op.WARN);
-            Op.tr(c, "BUDGET", w - 36 - mw, 34, 13, Op.DIM2);
+            float mw = Op.tr(c, Upgrade.money(v.budget()), w - 16, 38, 34, Op.WARN);
+            Op.tr(c, "BUDGET", w - 34 - mw, 36, 24, Op.DIM2);
         }
         Upgrade[] all = Upgrade.values();
-        float y0 = 62;
+        float y0 = 60;
         float footerTop = h - 34;
-        float rh = Math.min(40, (footerTop - y0 - 150) / all.length);
-        float txt = Math.min(19, rh * 0.53F);
+        float rh = Math.min(44, (footerTop - y0 - 170) / all.length);
+        float txt = Math.min(28, rh * 0.64F);
         for (int i = 0; i < all.length; i++) {
             Upgrade u = all[i];
             Upgrade.Status st = Upgrade.status(u, v.upgrades(), v.budget());
             float y = y0 + i * rh;
             boolean selected = i == v.cursor();
             int col = v.closed() ? Op.DIM : statusColor(st);
+            float base = y + rh / 2 + txt * 0.28F;
             if (selected) {
-                Op.box(c, 24, y, w - 48, rh - 4, Op.BTN_ON, Op.LINE, 1.5F);
-                Op.t(c, ">", 36, y + rh / 2 + txt * 0.33F, txt, Op.WARN);
+                Op.box(c, 14, y, w - 28, rh - 4, Op.BTN_ON, Op.LINE, 1.5F);
+                Op.t(c, ">", 26, base, txt, Op.WARN);
             }
-            int nameCol = v.closed() ? Op.DIM : selected ? Op.WHITE : st == Upgrade.Status.INSTALLED ? Op.DIM2 : col == Op.DIM ? Op.DIM : Op.TX;
-            float base = y + rh / 2 + txt * 0.33F;
-            Op.t(c, u.label, 62, base, Op.fit(c, u.label, txt, 600), nameCol);
-            Op.tr(c, Upgrade.money(u.price), 820, base, txt, st == Upgrade.Status.NEED && !v.closed() ? Op.WARN : v.closed() ? Op.DIM : Op.FV);
+            int nameCol = v.closed() ? Op.DIM : selected ? Op.WHITE : st == Upgrade.Status.INSTALLED ? Op.DIM2 : col == Op.DIM ? Op.DIM2 : Op.TX;
+            Op.t(c, u.label, 52, base, Op.fit(c, u.label, txt, 620), nameCol);
+            Op.tr(c, Upgrade.money(u.price), 850, base, txt, st == Upgrade.Status.NEED && !v.closed() ? Op.WARN : v.closed() ? Op.DIM : Op.FV);
             String text = switch (st) {
                 case INSTALLED -> "INSTALLED";
                 case AVAILABLE -> "AVAILABLE";
@@ -161,29 +159,37 @@ public final class AdminScreens {
                 case UNAVAILABLE -> "UNAVAILABLE";
                 case NEED -> "NEED " + Upgrade.money(u.price - v.budget());
             };
-            Op.tr(c, text, w - 40, base, Op.fit(c, text, txt * 0.85F, w - 40 - 850), col);
-            Op.hline(c, 24, w - 24, y + rh - 3, 0.6F, Op.DIM);
+            Op.tr(c, text, w - 28, base, Op.fit(c, text, txt, w - 28 - 880), selected ? Op.WHITE : col == Op.DIM ? Op.DIM2 : col);
+            Op.hline(c, 14, w - 14, y + rh - 1, 0.6F, Op.DIM);
         }
-        float yb = y0 + all.length * rh + 8;
-        float bh = footerTop - 12 - yb;
+        float yb = y0 + all.length * rh + 6;
+        float bh = footerTop - 10 - yb;
         Upgrade sel = Upgrade.at(v.cursor());
-        Op.blk(c, 24, yb, w - 48, bh, sel.label);
-        float tx = 40;
-        float room = v.armed() && !v.closed() ? w - 48 - 340 : w - 80;
-        List<String> lines = MonitorBsod.wrap(c, sel.description, room, Op.sc(16));
-        float y = yb + 54;
+        Op.blk(c, 14, yb, w - 28, bh, sel.label, 26);
+        boolean armed = v.armed() && !v.closed();
+        float tx = 30;
+        float room = armed ? w - 30 - 360 : w - 60;
+        float px = 28;
+        List<String> lines = MonitorBsod.wrap(c, sel.description, room, Op.sc(px));
+        while (lines.size() > 2 && px > 18) {
+            px -= 2;
+            lines = MonitorBsod.wrap(c, sel.description, room, Op.sc(px));
+        }
+        float y = yb + 74;
         for (String line : lines) {
-            if (y > yb + bh - 34) break;
-            Op.t(c, line, tx, y, 16, Op.TX);
-            y += 24;
+            if (y > yb + bh - 38) break;
+            Op.t(c, line, tx, y, px, Op.TX);
+            y += px * 1.3F;
         }
         String req = sel.requires != null ? "REQUIRES " + sel.requires.label + "." : "LASTS FOR THIS SHIFT ONLY.";
-        Op.t(c, req, tx, Math.min(y + 4, yb + bh - 14), Op.fit(c, req, 14, room), Op.DIM2);
-        if (v.armed() && !v.closed()) {
-            Op.box(c, w - 330, yb + 38, 290, 40, Op.BTN, Op.WARN, 2);
-            Op.tc(c, "PRESS BUY AGAIN TO CONFIRM", w - 185, yb + 64, Op.fit(c, "PRESS BUY AGAIN TO CONFIRM", 15, 270), Op.WARN);
+        Op.t(c, req, tx, yb + bh - 14, Op.fit(c, req, 23, room), Op.DIM2);
+        if (armed) {
+            Op.box(c, w - 344, yb + 52, 316, 52, Op.BTN, Op.WARN, 2);
+            String confirm = "PRESS BUY AGAIN TO CONFIRM";
+            float cpx = Op.fit(c, confirm, 22, 296);
+            Op.tc(c, confirm, w - 186, yb + 78 + cpx * 0.36F, cpx, Op.WARN);
         }
-        footer(c, w, h, "UP / DOWN  SELECT     BUY  PURCHASE (PRESS TWICE)");
+        footer(c, w, h, "UP / DOWN  SELECT     BUY  PURCHASE (PRESS TWICE)", 22);
     }
 
     private static String reactorState(Snapshot s) {
@@ -200,43 +206,35 @@ public final class AdminScreens {
         };
     }
 
-    private static void card(Canvas c, float x, float y, float w, float h, String title, String[][] rows, int[] cols) {
-        Op.blk(c, x, y, w, h, title);
-        float rh = (h - 40) / rows.length;
+    private static void card(Canvas c, float x, float y, float w, float h, String title, String[][] rows, int[] cols, float px) {
+        Op.blk(c, x, y, w, h, title, 24);
+        float rh = (h - 42) / rows.length;
         for (int k = 0; k < rows.length; k++) {
-            Op.rowL(c, x + 14, y + 26 + rh * (k + 0.7F), w - 28, rows[k][0], rows[k][1], cols[k], 21);
+            Op.row(c, x + 12, y + 38 + rh * (k + 0.72F), w - 24, rows[k][0], rows[k][1], cols[k], px, Op.lamp(cols[k]));
         }
     }
 
     private static void facility(Canvas c, float w, float h, Snapshot s, AdminView v) {
         header(c, w, "FACILITY STATUS");
-        Op.tr(c, "ADMINISTRATION", w - 20, 32, 16, Op.DIM2);
+        Op.tr(c, "ADMINISTRATION", w - 16, 35, 25, Op.DIM2);
         AlertCode alert = s.alertCode();
-        c.rect(24, 62, 500, 110, 0xFF000000 | alert.rgb());
-        if (alert == AlertCode.EPSILON) Op.frame(c, 24, 62, 500, 110, 0xFF555555, 2);
+        c.rect(14, 62, 510, 116, 0xFF000000 | alert.rgb());
+        if (alert == AlertCode.EPSILON) Op.frame(c, 14, 62, 510, 116, 0xFF555555, 2);
         int ink = alert == AlertCode.EPSILON ? Op.WHITE : 0xFF102414;
         String word = "CODE " + alert.word();
-        Op.tc(c, word, 274, 120, Op.fit(c, word, 58, 470), ink);
-        Op.tc(c, alert.strip(), 274, 154, Op.fit(c, alert.strip(), 18, 470), ink);
+        Op.tc(c, word, 269, 124, Op.fit(c, word, 66, 480), ink);
+        Op.tc(c, alert.strip(), 269, 164, Op.fit(c, alert.strip(), 31, 480), ink);
         boolean lockdown = ScreenLogic.lockdown(s, dev.mirny.zarya.ClientState.p4Clock());
-        ScreenLogic.EvacStage evac = ScreenLogic.evacStage(s.evacAge(), s.evacDepartAt());
-        Meltdown meltdown = Meltdown.values()[s.meltdown()];
-        boolean evacClosed = evac == ScreenLogic.EvacStage.CLOSED;
-        String[][] top = {{"LOCKDOWN", lockdown ? "ACTIVE" : "NONE"}, {ScreenLogic.evacName(s.evacTransfer()), evacClosed ? "CLOSED" : "OPEN"},
-                {"MELTDOWN", meltdown == Meltdown.NONE ? "NONE" : "PHASE " + meltdown.ordinal()}};
-        int[] topCol = {lockdown ? Op.AL : Op.OK, evacClosed ? Op.DIM2 : Op.AL, meltdown == Meltdown.NONE ? Op.OK : Op.AL};
-        for (int i = 0; i < 3; i++) Op.bf(c, 540 + i * 228, 62, 216, 110, top[i][0], top[i][1], "", 0, topCol[i], 32);
+        boolean evacClosed = ScreenLogic.evacStage(s.evacAge(), s.evacDepartAt()) == ScreenLogic.EvacStage.CLOSED;
+        Op.tile(c, 536, 62, 346, 116, new Op.F("LOCKDOWN", lockdown ? "ACTIVE" : "NONE", "", 0, lockdown ? Op.AL : Op.OK), null, 28, 46, 0);
+        Op.tile(c, 888, 62, 346, 116, new Op.F(ScreenLogic.evacName(s.evacTransfer()), evacClosed ? "CLOSED" : "OPEN", "", 0,
+                evacClosed ? Op.DIM2 : Op.AL), null, 28, 46, 0);
 
-        float cw = (w - 48 - 2 * 14) / 3;
-        float y1 = 186;
-        float h1 = 266;
-        float y2 = 466;
-        float h2 = h - y2 - 14;
         Mode mode = Mode.values()[s.mode()];
         boolean live = mode != Mode.OFFLINE;
-        float tempLabelW = Op.width(c, "TEMP", Math.round(21 * 0.72F));
-        String tempValue = live ? Op.temp(c, s.temp(), 21, cw - 28 - 40 - tempLabelW).label() : "--";
-        card(c, 24, y1, cw, h1, "REACTOR", new String[][]{
+        float tempLabelW = Op.width(c, "TEMP", 27 * 0.9F);
+        String tempValue = live ? Op.temp(c, s.temp(), 27, 376 - tempLabelW - 40).label() : "--";
+        card(c, 14, 188, 400, 290, "REACTOR", new String[][]{
                 {"STATE", reactorState(s)},
                 {"TEMP", tempValue},
                 {"OUTPUT", String.format(Locale.ROOT, "%,.0f MW", s.powerMw())},
@@ -244,9 +242,9 @@ public final class AdminScreens {
                 {"MRSA STRESS", s.stressErr() ? "ERR" : Op.pct(s.stress()) + " %"},
                 {"FUEL", Op.pct(s.fuel()) + " %"}}, new int[]{mode == Mode.RUNNING ? Op.OK : Op.DIM2, Op.TX, Op.WATER,
                 !live || MonitorScreens.pressureState(s.pressure()) == 0 ? Op.TX : Op.state(MonitorScreens.pressureState(s.pressure())),
-                s.stressErr() ? Op.AL : Op.TX, s.fuel() < 20 ? Op.WARN : Op.TX});
+                s.stressErr() ? Op.AL : Op.TX, s.fuel() < 20 ? Op.WARN : Op.TX}, 27);
         boolean gens = s.genRunning(0) || s.genRunning(1);
-        card(c, 24 + cw + 14, y1, cw, h1, "POWER", new String[][]{
+        card(c, 424, 188, 400, 290, "POWER", new String[][]{
                 {"GRID", s.powerSource()},
                 {"EXTERNAL", s.gridUp(Grid.EXTERNAL) ? "UP" : "DOWN"},
                 {"GENERATORS", gens ? "RUNNING" : "STANDBY"},
@@ -254,10 +252,10 @@ public final class AdminScreens {
                 {"MRSA CAPS", v.capacitors() + " / 4"},
                 {"FUEL A / B", String.format(Locale.ROOT, "%.0f / %.0f %%", s.genFuelLevel(0) * 100, s.genFuelLevel(1) * 100)}},
                 new int[]{s.powerOn() ? Op.OK : Op.AL, s.gridUp(Grid.EXTERNAL) ? Op.OK : Op.AL, gens ? Op.WARN : Op.DIM2,
-                        v.transformerBroken() ? Op.AL : Op.OK, v.capacitors() == 4 ? Op.OK : Op.WARN, Op.TX});
+                        v.transformerBroken() ? Op.AL : Op.OK, v.capacitors() == 4 ? Op.OK : Op.WARN, Op.TX}, 27);
         ScreenLogic.ChamberState chamber = ScreenLogic.chamberState(s);
         boolean monitors = s.monitorState() == Snapshot.MONITORS_ON;
-        card(c, 24 + 2 * (cw + 14), y1, cw, h1, "SAFETY", new String[][]{
+        card(c, 834, 188, 400, 290, "SAFETY", new String[][]{
                 {"CHAMBER", switch (chamber) {
                     case SAFE_TO_ENTER -> "SAFE";
                     case SUIT_REQUIRED -> "SUIT REQUIRED";
@@ -267,7 +265,7 @@ public final class AdminScreens {
                 {"RESERVOIR", Op.pct(s.reservoir()) + " %"},
                 {"MONITORS", monitors ? "ONLINE" : "OFFLINE"}},
                 new int[]{chamber == ScreenLogic.ChamberState.SAFE_TO_ENTER ? Op.OK : chamber == ScreenLogic.ChamberState.SUIT_REQUIRED ? Op.WARN : Op.AL,
-                        Op.OK, Op.TX, monitors ? Op.OK : Op.DIM2});
+                        Op.OK, Op.TX, monitors ? Op.OK : Op.DIM2}, 29);
         String[][] qpu = new String[QpuHealth.UNITS + 2][];
         int[] qc = new int[QpuHealth.UNITS + 2];
         for (int i = 0; i < QpuHealth.UNITS; i++) {
@@ -280,13 +278,12 @@ public final class AdminScreens {
         qc[QpuHealth.UNITS] = s.rcmsLinked() ? Op.OK : Op.WARN;
         qpu[QpuHealth.UNITS + 1] = new String[]{"DATUM", "ONLINE"};
         qc[QpuHealth.UNITS + 1] = Op.OK;
-        float hw = (w - 48 - 14) / 2;
-        card(c, 24, y2, hw, h2, "MAINFRAME", qpu, qc);
-        card(c, 24 + hw + 14, y2, hw, h2, "RECORD", new String[][]{
+        card(c, 14, 488, 605, 254, "MAINFRAME", qpu, qc, 29);
+        card(c, 629, 488, 605, 254, "RECORD", new String[][]{
                 {"SHIFT", AdminView.number(v.shift())},
                 {"PURGES", String.valueOf(v.purges())},
                 {"CODE SAVES", String.valueOf(v.codeSaves())},
                 {"SINCE INCIDENT", AdminView.clock(v.sinceIncident())},
-                {"CREW ON SITE", String.valueOf(v.crew())}}, new int[]{Op.TX, Op.TX, Op.TX, Op.TX, Op.TX});
+                {"CREW ON SITE", String.valueOf(v.crew())}}, new int[]{Op.TX, Op.TX, Op.TX, Op.TX, Op.TX}, 29);
     }
 }

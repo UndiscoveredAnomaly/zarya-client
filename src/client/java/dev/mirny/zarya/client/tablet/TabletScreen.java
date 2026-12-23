@@ -401,7 +401,7 @@ public final class TabletScreen extends Screen {
         AlertCode current = AlertCode.values()[Math.min(view.alert(), AlertCode.values().length - 1)];
         int ry = y + 54;
         for (AlertCode c : AlertCode.values()) {
-            if (c == AlertCode.DELTA) continue;
+            if (c == AlertCode.DELTA || c == AlertCode.ALPHA) continue;
             if (c == current) p.rect(726, ry - 4, 322, 32, BTN_ON);
             p.text(c.word().toUpperCase(Locale.ROOT), 740, ry + 4, 15, c == current ? 0xFFFFFFFF : TX);
             p.right(EvacTiming.minutes(c) + ":00", 1038, ry + 4, 15, c == current ? 0xFFFFFFFF : FV);
@@ -495,7 +495,7 @@ public final class TabletScreen extends Screen {
         p.field("CHAMBER PRESSURE  PI-102", 12 + fw + 12, y + 20, fw, 80, n0(s.pressure()), "KPA", s.pressure() > 6000 ? 1 : 0, 40);
         p.field("MRSA STRESS  SI-103", 12, y + 130, fw, 80, n0(s.stress()), "%", 0, 40);
         p.field("MRSA INTEGRITY  ZI-104", 12 + fw + 12, y + 130, fw, 80, n0(s.integrity()), "%", 0, 40);
-        p.field("FUEL  LI-201", 12, y + 240, fw, 80, n0(s.fuel()), "%", 0, 40);
+        p.field("FUEL  LI-201", 12, y + 240, fw, 80, Double.isNaN(s.fuel()) ? "ERR" : n0(s.fuel()), "%", 0, 40);
         p.field("NET OUTPUT  JI-202", 12 + fw + 12, y + 240, fw, 80, n0(s.powerMw()), "MW", 0, 40);
         p.field("OVERCLOCK  SC-203", 12, y + 350, fw, 80, n0(s.overclock()), "%", 0, 40);
         p.field("CBL POWER  XC-204", 12 + fw + 12, y + 350, fw, 80, n0(s.cblPower()), "%", 0, 40);

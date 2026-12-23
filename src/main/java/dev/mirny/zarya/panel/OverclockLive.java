@@ -71,7 +71,7 @@ public final class OverclockLive {
             case "set" -> i == 4 - PanelDefs.level(s.overclock(), 5);
             case "out" -> i < segments(outputShare(s), 6);
             case "stress" -> i < segments(s.stress() / 100, 6);
-            case "fuel" -> i < segments(s.fuel() / 100, 9);
+            case "fuel" -> Double.isNaN(s.fuel()) || i < segments(s.fuel() / 100, 9);
             case "eng" -> i < segments(effect(s), 12);
             case "press" -> i < segments(s.pressure() / PRESSURE_FULL, 8);
             default -> i < segments(railStress(s), 8);

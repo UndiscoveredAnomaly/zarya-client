@@ -19,6 +19,16 @@ public final class RadioAccess {
         return out;
     }
 
+    public static List<RadioChannel> listed(Collection<RadioKeyType> keys) {
+        List<RadioChannel> out = new ArrayList<>(hears(keys));
+        if (out.remove(RadioChannel.COMMAND)) out.add(RadioChannel.COMMAND);
+        return out;
+    }
+
+    public static String prefix(RadioChannel channel) {
+        return channel == RadioChannel.COMMON ? String.valueOf(channel.key()) : ":" + channel.key();
+    }
+
     public static Set<RadioChannel> headsetSpeaks(boolean twoWay, Collection<RadioKeyType> keys) {
         Set<RadioChannel> out = EnumSet.noneOf(RadioChannel.class);
         if (twoWay) out.addAll(hears(keys));

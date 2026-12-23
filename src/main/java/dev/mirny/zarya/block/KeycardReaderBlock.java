@@ -4,7 +4,9 @@ import com.mojang.serialization.MapCodec;
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.Department;
 import dev.mirny.zarya.common.ServerLogic;
+import dev.mirny.zarya.common.ToolUse;
 import dev.mirny.zarya.item.DebugScrewdriverItem;
+import dev.mirny.zarya.item.ToolItem;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,10 +46,21 @@ public class KeycardReaderBlock extends BaseEntityBlock {
         }
     }
 
+    public enum Board implements StringRepresentable {
+        GOOD, BURNT, NONE;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Lamp> LAMP = EnumProperty.create("lamp", Lamp.class);
     public static final EnumProperty<Department> DEPARTMENT = EnumProperty.create("department", Department.class);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final BooleanProperty UNCOVERED = BooleanProperty.create("uncovered");
+    public static final EnumProperty<Board> BOARD = EnumProperty.create("board", Board.class);
 
     private static final MapCodec<KeycardReaderBlock> CODEC = simpleCodec(KeycardReaderBlock::new);
     private static final VoxelShape NORTH = Block.box(4.75, 3.75, 15, 11.25, 12.25, 16);
@@ -58,7 +71,8 @@ public class KeycardReaderBlock extends BaseEntityBlock {
     public KeycardReaderBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LAMP, Lamp.OFF)
-                .setValue(DEPARTMENT, Department.NONE).setValue(POWERED, false));
+                .setValue(DEPARTMENT, Department.NONE).setValue(POWERED, false)
+                .setValue(UNCOVERED, false).setValue(BOARD, Board.GOOD));
     }
 
     @Override
@@ -68,7 +82,7 @@ public class KeycardReaderBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LAMP, DEPARTMENT, POWERED);
+        builder.add(FACING, LAMP, DEPARTMENT, POWERED, UNCOVERED, BOARD);
     }
 
     @Override
@@ -98,6 +112,14 @@ public class KeycardReaderBlock extends BaseEntityBlock {
                                               InteractionHand hand, BlockHitResult hit) {
         if (stack.getItem() instanceof DebugScrewdriverItem || stack.getItem() instanceof dev.mirny.zarya.item.LinkingScrewdriverItem || stack.getItem() instanceof dev.mirny.zarya.item.DoorRemoteItem) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.CONSUME;
+        if (ToolItem.does(stack, ToolUse.LEVER)) {
+            if (!level.isClientSide) ServerLogic.get().readerPry(level, pos, player);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (stack.getItem() instanceof dev.mirny.zarya.item.DoorjackItem) {
+            if (!level.isClientSide) ServerLogic.get().readerHack(level, pos, player);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!level.isClientSide) ServerLogic.get().readerUse(level, pos, state, player);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

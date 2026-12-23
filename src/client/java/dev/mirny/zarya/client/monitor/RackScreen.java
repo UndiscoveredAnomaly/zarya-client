@@ -79,12 +79,15 @@ public final class RackScreen {
         c.layer(0);
         c.rect(0, 0, w, h, Op.BG);
         String node = String.format(Locale.ROOT, "NODE %02d", 1 + (int) (RackFire.unit(pos, 21) * 30));
-        Op.bar(c, w, 32, "DATUM MAINFRAME", 20, node, Op.DIM2);
+        c.rect(0, 0, w, 34, Op.HDR);
+        Op.hline(c, 0, w, 34, 1.5F, Op.LINE);
+        Op.t(c, "DATUM MAINFRAME", 10, 25, 24, Op.TX);
+        Op.tr(c, node, w - 10, 24, 19, Op.DIM2);
         float fy = h - 24;
         c.rect(0, fy, w, 24, Op.HDR);
         Op.hline(c, 0, w, fy, 1.5F, Op.LINE);
         String line = log(s, (long) Math.floor(time / 2.4), pos);
-        Op.t(c, line, 8, h - 7, Op.fit(c, line, 14, w - 16), Op.DIM2);
+        Op.t(c, line, 8, h - 6, Op.fit(c, line, 18, w - 16), Op.TX);
         double[] value = {
                 clamp(load + 0.08 * wobble(time, seed, 0.9)),
                 clamp(0.38 + 0.4 * load + 0.03 * wobble(time, seed + 3, 0.2)),
@@ -92,16 +95,15 @@ public final class RackScreen {
                 clamp(0.2 + 0.6 * load + 0.1 * wobble(time, seed + 7, 1.3)),
                 clamp(0.25 + 0.5 * load + 0.1 * wobble(time, seed + 9, 1.1))};
         String[] label = {"CPU", "MEMORY", "STORAGE", "I/O", "NETWORK"};
-        float y = 38;
-        float lh = fy - 6 - y;
+        float y = 39;
+        float lh = fy - 5 - y;
         float lw = 262;
-        Op.blk(c, 6, y, lw, lh, "NODE LOAD", 14);
-        float rh = (lh - 32) / 5;
+        Op.blk(c, 6, y, lw, lh, "NODE LOAD", 19);
         for (int i = 0; i < 5; i++) {
-            float mid = y + 30 + i * rh + rh / 2;
-            Op.t(c, label[i], 14, mid + 5, 14, Op.DIM2);
-            Op.tr(c, Math.round(value[i] * 100) + "%", 132, mid + 6, 17, Op.FV);
-            Op.lbar(c, 140, mid - 6, lw - 140, 12, value[i], levelColor(value[i]), -1, 16);
+            float base = 89 + i * 34;
+            Op.t(c, label[i], 13, base, 19, Op.TX);
+            Op.tr(c, Math.round(value[i] * 100) + "%", 146, base + 1, 22, Op.FV);
+            Op.lbar(c, 152, base - 14, lw - 152, 16, value[i], levelColor(value[i]), -1, 12);
         }
         String[] name = {"RCMS", "POWER", "DATUM", "AEAS", "REACTOR", "UPTIME"};
         String[] state = {s.rcmsLinked() ? "CONNECTED" : "SEVERED", power(s), "ONLINE", "STANDBY", reactor(s), uptime(time, pos)};
@@ -110,9 +112,10 @@ public final class RackScreen {
                 Op.DIM2, reactorColor(s), Op.TX};
         float rx = 6 + lw + 6;
         float rw = w - 6 - rx;
-        Op.blk(c, rx, y, rw, lh, "LINKS", 14);
-        float lr = (lh - 32) / 6;
-        for (int i = 0; i < 6; i++) Op.rowL(c, rx + 8, y + 30 + lr * (i + 0.75F), rw - 16, name[i], state[i], colour[i], 17);
+        Op.blk(c, rx, y, rw, lh, "LINKS", 19);
+        for (int i = 0; i < 6; i++) {
+            Op.row(c, rx + 8, 92 + i * 28, rw - 16, name[i], state[i], colour[i], 20, Op.lamp(colour[i]));
+        }
     }
 
     private static String power(Snapshot s) {

@@ -42,4 +42,9 @@ public abstract class HiTechDoorPryMixin implements PryableDoor {
     public void zarya$force(Level level, BlockPos root, Player player) {
         setOpen(level, root, level.getBlockState(root), true, player);
     }
+
+    @Override
+    public void zarya$close(Level level, BlockPos root) {
+        setOpen(level, root, level.getBlockState(root), false, null);
+    }
 }

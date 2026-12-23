@@ -40,7 +40,9 @@ final class ReactorFan {
         return project(cx, cy, u, d[0] * r, d[1] * r, d[2] * r);
     }
 
-    static void draw(Canvas c, float cx, float cy, float u, Laser[] lasers, boolean coreLive, boolean labels) {
+    enum Labels { NONE, FULL, NAMES }
+
+    static void draw(Canvas c, float cx, float cy, float u, Laser[] lasers, boolean coreLive, Labels labels) {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < 8; i++) order.add(i);
         order.sort(Comparator.comparingDouble((Integer i) -> -along(cx, cy, u, dir(i), 1)[2]));
@@ -58,7 +60,7 @@ final class ReactorFan {
         disc(c, cx, cy, r + 7.5F, Op.BG);
         disc(c, cx, cy, r + 1.25F, Op.LINE);
         disc(c, cx, cy, r - 1.25F, coreLive ? Op.CORE : Op.CORE_OFF);
-        if (labels) labels(c, cx, cy, u, lasers);
+        if (labels != Labels.NONE) labels(c, cx, cy, u, lasers, labels == Labels.NAMES);
     }
 
     private static void disc(Canvas c, float cx, float cy, float r, int col) {
@@ -89,26 +91,30 @@ final class ReactorFan {
         for (int[] k : e) Op.line(c, p[k[0]][0], p[k[0]][1], p[k[1]][0], p[k[1]][1], 1.8F, col);
     }
 
-    static void labels(Canvas c, float cx, float cy, float u, Laser[] lasers) {
+    private static void labels(Canvas c, float cx, float cy, float u, Laser[] lasers, boolean names) {
         for (int i = 0; i < 8; i++) {
             double[] d = dir(i);
             float[] tip = along(cx, cy, u, d, 1.4);
             float dx = tip[0] - cx;
             boolean up = i % 2 == 0;
+            boolean side = Math.abs(dx) > 0.5F * u;
             String name = "CBL-" + (i + 1);
             int col = lasers[i].tripped ? Op.AL : lasers[i].shown ? Op.TX : Op.DIM2;
-            float gap = 0.075F * u + 10;
-            if (Math.abs(dx) > 0.5F * u) {
-                float x = dx > 0 ? tip[0] + gap : tip[0] - gap;
-                Op.A a = dx > 0 ? Op.A.START : Op.A.END;
-                Op.t(c, name, x, tip[1] - 1, 15, col, a);
-                Op.t(c, CODES[i], x, tip[1] + 15, 12, Op.DIM2, a);
+            float gap = 0.075F * u + 9;
+            float x = dx > 0 ? tip[0] + gap : tip[0] - gap;
+            Op.A a = dx > 0 ? Op.A.START : Op.A.END;
+            if (names) {
+                if (side) Op.t(c, name, x, tip[1] + 6, 19, col, a);
+                else Op.tc(c, name, tip[0] + (up ? -14 : 14), up ? tip[1] - gap : tip[1] + gap + 11, 19, col);
+            } else if (side) {
+                Op.t(c, name, x, tip[1] - 1, 23, col, a);
+                Op.t(c, CODES[i], x, tip[1] + 19, 17, Op.DIM2, a);
             } else if (up) {
-                Op.tc(c, name, tip[0], tip[1] - gap - 16, 15, col);
-                Op.tc(c, CODES[i], tip[0], tip[1] - gap, 12, Op.DIM2);
+                Op.tc(c, name, tip[0], tip[1] - gap - 18, 23, col);
+                Op.tc(c, CODES[i], tip[0], tip[1] - gap, 17, Op.DIM2);
             } else {
-                Op.tc(c, name, tip[0], tip[1] + gap + 12, 15, col);
-                Op.tc(c, CODES[i], tip[0], tip[1] + gap + 28, 12, Op.DIM2);
+                Op.tc(c, name, tip[0], tip[1] + gap + 13, 23, col);
+                Op.tc(c, CODES[i], tip[0], tip[1] + gap + 32, 17, Op.DIM2);
             }
         }
     }

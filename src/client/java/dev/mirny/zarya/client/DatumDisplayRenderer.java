@@ -42,7 +42,8 @@ public class DatumDisplayRenderer implements BlockEntityRenderer<DatumDisplayBE>
 
     @Override
     public AABB getRenderBoundingBox(DatumDisplayBE be) {
-        return AABB.INFINITE;
+        int reach = Math.max(be.variant().cols(), be.variant().rows()) + 1;
+        return new AABB(be.getBlockPos()).inflate(reach);
     }
 
     @Override
@@ -53,6 +54,7 @@ public class DatumDisplayRenderer implements BlockEntityRenderer<DatumDisplayBE>
     @Override
     public void render(DatumDisplayBE display, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(display))) return;
         Direction facing = display.getBlockState().getValue(DatumDisplayBlock.FACING);
         DatumDisplayVariant variant = display.variant();
         Snapshot snapshot = ClientState.get();
@@ -73,6 +75,10 @@ public class DatumDisplayRenderer implements BlockEntityRenderer<DatumDisplayBE>
 
         if (snapshot.outcome() == Outcome.KABOOM.ordinal()) {
             dark(face, buffers, w, h);
+        } else if (NukeClient.takesOver(snapshot)) {
+            MonitorRenderer.Painter painter = new MonitorRenderer.Painter(face, buffers, font);
+            NukeClient.takeOver(painter, w, h);
+            painter.flush();
         } else if (snapshot.meltdown() == Meltdown.P4.ordinal() && DatumScreens.crashed(pos, bsodAge)) {
             MonitorRenderer.Painter painter = new MonitorRenderer.Painter(face, buffers, font);
             DatumScreens.drawBsod(painter, pos, w, h, bsodAge, Math.max(0.55F, w / (float) RackScreen.W));

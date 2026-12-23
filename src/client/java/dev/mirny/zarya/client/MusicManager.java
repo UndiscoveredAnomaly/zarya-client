@@ -3,6 +3,8 @@ package dev.mirny.zarya.client;
 import dev.mirny.zarya.ClientState;
 import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.common.Meltdown;
+import dev.mirny.zarya.common.NukeTimeline;
+import dev.mirny.zarya.common.NukeView;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.ShutdownTimeline;
 import dev.mirny.zarya.common.Snapshot;
@@ -30,6 +32,13 @@ public final class MusicManager {
     private static final int BUILD = 300;
     private static final int RELEASE = 301;
     private static final int OUTRO = 302;
+    private static final int NUKE_QUIET = 400;
+    private static final int NUKE_COUNTDOWN = 401;
+    private static final int NUKE_LAST = 402;
+    private static final double NUKE_FRESH = 10;
+    private static final double NUKE_FADE_IN = 3;
+    private static final double NUKE_CROSS_FADE = 4;
+    private static boolean lastArmed;
 
     private MusicManager() {
     }
@@ -39,6 +48,14 @@ public final class MusicManager {
         Snapshot s = ClientState.get();
         int meltdown = s.meltdown();
         int outcome = s.outcome();
+
+        if (nukeMusic()) {
+            lastMeltdown = meltdown;
+            lastOutcome = outcome;
+            lastPurging = s.purgeAge() >= 0;
+            lastStarting = s.startingUp();
+            return;
+        }
 
         boolean starting = s.startingUp();
         if (starting != lastStarting) {
@@ -100,6 +117,30 @@ public final class MusicManager {
         }
     }
 
+    private static boolean nukeMusic() {
+        NukeView nuke = NukeClient.view();
+        if (!nuke.armed()) {
+            if (lastArmed) fadeOutCurrent(SHUTDOWN_FADE_OUT);
+            lastArmed = false;
+            return false;
+        }
+        lastArmed = true;
+        double left = NukeClient.left();
+        double armedFor = NukeClient.armedFor();
+        int key = nuke.blast() ? NUKE_QUIET : left <= NukeTimeline.LAST_SONG_LEFT ? NUKE_LAST
+                : armedFor >= NukeTimeline.MUSIC_AT ? NUKE_COUNTDOWN : NUKE_QUIET;
+        if (key == currentKey) return true;
+        boolean crossing = currentKey == NUKE_COUNTDOWN && key == NUKE_LAST;
+        fadeOutCurrent(crossing ? NUKE_CROSS_FADE : SHUTDOWN_FADE_OUT);
+        if (key == NUKE_COUNTDOWN && armedFor < NukeTimeline.MUSIC_AT + NUKE_FRESH) {
+            play(ModSounds.NUKE_COUNTDOWN_MUSIC.get(), false, key, NUKE_FADE_IN);
+        } else if (key == NUKE_LAST && left > NukeTimeline.LAST_SONG_LEFT - NUKE_FRESH) {
+            play(ModSounds.NUKE_RUNNING_OUT_MUSIC.get(), false, key, crossing ? NUKE_CROSS_FADE : NUKE_FADE_IN);
+        }
+        currentKey = key;
+        return true;
+    }
+
     private static boolean shutdownMusic(Snapshot s) {
         if (!s.shuttingDown()) return false;
         if (s.cblStuck()) {
@@ -138,6 +179,7 @@ public final class MusicManager {
         lastOutcome = NONE;
         lastPurging = false;
         lastStarting = false;
+        lastArmed = false;
     }
 
     private static void play(SoundEvent event, boolean loop, int key) {

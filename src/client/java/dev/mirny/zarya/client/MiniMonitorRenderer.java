@@ -36,7 +36,8 @@ public class MiniMonitorRenderer implements BlockEntityRenderer<MiniMonitorBE> {
 
     @Override
     public AABB getRenderBoundingBox(MiniMonitorBE be) {
-        return AABB.INFINITE;
+        int reach = Math.max(be.variant().cols(), be.variant().rows()) + 1;
+        return new AABB(be.getBlockPos()).inflate(reach);
     }
 
     @Override
@@ -47,6 +48,7 @@ public class MiniMonitorRenderer implements BlockEntityRenderer<MiniMonitorBE> {
     @Override
     public void render(MiniMonitorBE screen, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
                        int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(screen))) return;
         Direction facing = screen.getBlockState().getValue(MiniMonitorBlock.FACING);
         MiniMonitorVariant variant = screen.variant();
         Snapshot raw = ClientState.get();
@@ -61,16 +63,18 @@ public class MiniMonitorRenderer implements BlockEntityRenderer<MiniMonitorBE> {
         Matrix4f cell = pose.last().pose();
 
         Matrix4f plane = variant.tilted() ? tiltedCasing(cell, buffers, variant) : panelCasing(cell, buffers, variant);
-        MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(cell).mul(plane), buffers, font);
-        if (variant.content().mainframe()) {
-            MainframeScreens.draw(painter, variant, snapshot, time, ClientState.bootAge(), ClientState.bsodAge(),
-                    ClientState.sinceSnapshot(), screen.getBlockPos().asLong());
-        } else {
-            MiniScreens.draw(readout ? dev.mirny.zarya.client.monitor.Readouts.canvas(painter, raw) : painter, variant, snapshot, time, ClientState.bootAge(), ClientState.bsodAge(),
-                    ClientState.countdown(), ClientState.purgeAge(), screen.getBlockPos().asLong());
-            if (readout) dev.mirny.zarya.client.monitor.Readouts.glitch(painter, raw, variant.faceWidth(), variant.faceHeight());
-        }
-        painter.flush();
+        ScreenCache.draw(screen, cell, plane, buffers, font, painter -> {
+            if (NukeClient.takesOver(raw)) {
+                NukeClient.takeOver(painter, variant.faceWidth(), variant.faceHeight());
+            } else if (variant.content().mainframe()) {
+                MainframeScreens.draw(painter, variant, snapshot, time, ClientState.bootAge(), ClientState.bsodAge(),
+                        ClientState.sinceSnapshot(), screen.getBlockPos().asLong());
+            } else {
+                MiniScreens.draw(readout ? dev.mirny.zarya.client.monitor.Readouts.canvas(painter, raw) : painter, variant, snapshot, time, ClientState.bootAge(), ClientState.bsodAge(),
+                        ClientState.countdown(), ClientState.purgeAge(), screen.getBlockPos().asLong());
+                if (readout) dev.mirny.zarya.client.monitor.Readouts.glitch(painter, raw, variant.faceWidth(), variant.faceHeight());
+            }
+        });
 
         pose.popPose();
     }

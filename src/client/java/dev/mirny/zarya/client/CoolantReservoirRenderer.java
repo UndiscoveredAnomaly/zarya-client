@@ -31,7 +31,7 @@ public class CoolantReservoirRenderer implements BlockEntityRenderer<CoolantRese
 
     @Override
     public AABB getRenderBoundingBox(CoolantReservoirBE be) {
-        return AABB.INFINITE;
+        return new AABB(be.getBlockPos()).inflate(1).expandTowards(0, CoolantReservoirBlock.HEIGHT + 2, 0);
     }
 
     @Override
@@ -42,6 +42,7 @@ public class CoolantReservoirRenderer implements BlockEntityRenderer<CoolantRese
     @Override
     public void render(CoolantReservoirBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
                        int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(be))) return;
         Snapshot s = ClientState.get();
         float level = Math.max(0F, Math.min(1F, (float) (s.reservoir() / 100.0)));
         if (level <= 0.001F) return;

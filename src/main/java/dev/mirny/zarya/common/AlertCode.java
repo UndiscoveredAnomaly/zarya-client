@@ -10,7 +10,8 @@ public enum AlertCode {
     DELTA("delta", 0x8E1B1B, Level.DANGER, Tier.ALERT, 4, "CALL TO ARMS", Pattern.PULSE, 1.5),
     GAMMA("gamma", 0xB36BFF, Level.DANGER, Tier.ALERT, 5, "EVACUATION ORDER", Pattern.ROTATE, 1.0),
     EPSILON("epsilon", 0x141414, Level.CRITICAL, Tier.ALERT, 6, "SITE CONTROL LOST", Pattern.ROTATE_FLASH, 1.0),
-    OMEGA("omega", 0x2681A5, Level.CRITICAL, Tier.ALERT, 7, "CENTRAL COMMAND CONTROL", Pattern.ROTATE, 3.0);
+    OMEGA("omega", 0x2681A5, Level.CRITICAL, Tier.ALERT, 7, "CENTRAL COMMAND CONTROL", Pattern.ROTATE, 3.0),
+    ALPHA("alpha", 0xF2F4F5, Level.CRITICAL, Tier.ALERT, 8, "SELF-DESTRUCT ARMED", Pattern.ROTATE, 1.0);
 
     public enum Tier { CALM, NOTICE, ALERT }
 
@@ -69,7 +70,7 @@ public enum AlertCode {
     }
 
     public boolean locksAlert() {
-        return this == OMEGA;
+        return this == OMEGA || this == ALPHA;
     }
 
     public boolean onLadder() {

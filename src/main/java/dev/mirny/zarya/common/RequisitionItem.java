@@ -8,14 +8,15 @@ public enum RequisitionItem {
     BLANK_ID_CARDS("Blank ID Card", "BLANK ID", 5, 1500),
     CAPACITORS("Capacitor", "CAPACITOR", 4, 1200),
     FUEL_LINE_SECTIONS("Fuel Line Section", "FUEL LINE", 2, 600),
-    TRANSFORMER_PART("Transformer Part", "XFMR PART", 1, 1500),
+    TRANSFORMER_PART("Transformer Part", "XFMR PART", 1, 750),
     CYCLOTRON_REPAIR_KIT("Cyclotron Repair Kit", "CYC REPAIR KIT", 1, 2000),
     AIR_FILTERS("Generator Air Filter", "AIR FILTER", 2, 400),
     OIL_FILTERS("Generator Oil Filter", "OIL FILTER", 4, 400),
     STARTER_MOTORS("Starter Motor", "STARTER", 1, 900),
     TURBOCHARGERS("Turbocharger", "TURBO", 1, 1400),
     FUSES("Comms Server Fuse", "FUSE", 4, 200),
-    CABLE_COILS("Cable Coil", "CABLE", 8, 200);
+    CABLE_COILS("Cable Coil", "CABLE", 8, 200),
+    READER_BOARDS("Reader Board", "RDR BOARD", 2, 200);
 
     public final String name;
     public final String shortName;

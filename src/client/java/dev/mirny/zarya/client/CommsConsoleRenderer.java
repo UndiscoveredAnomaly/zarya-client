@@ -52,7 +52,7 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
 
     @Override
     public AABB getRenderBoundingBox(CommsConsoleBE be) {
-        return AABB.INFINITE;
+        return new AABB(be.getBlockPos()).inflate(Math.max(CommsConsoleBlock.WIDTH, CommsConsoleBlock.HEIGHT) + 1);
     }
 
     @Override
@@ -67,6 +67,7 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
 
     @Override
     public void render(CommsConsoleBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int unused, int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(be))) return;
         Level level = be.getLevel();
         if (level == null) return;
         PanelModel model = PanelModel.get(be.kind().modelId());
@@ -88,6 +89,8 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
                 PanelRenderer.write(vc, pose.last(), model.parts[p][t], 0, 0, 0, null, 0, 0, quadLight);
             }
         }
+
+        for (String part : model.partNames) Labels.draw(be.kind().modelId(), part, pose.last(), buffers, light);
 
         long now = level.getGameTime();
         CommsScreenState state = be.screen(now);

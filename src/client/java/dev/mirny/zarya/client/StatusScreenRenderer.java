@@ -55,7 +55,7 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
 
     @Override
     public AABB getRenderBoundingBox(StatusScreenBE be) {
-        return AABB.INFINITE;
+        return new AABB(be.getBlockPos()).inflate(Math.max(StatusScreenBlock.COLS, StatusScreenBlock.ROWS) + 1);
     }
 
     @Override
@@ -66,6 +66,7 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
     @Override
     public void render(StatusScreenBE screen, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(screen))) return;
         Direction facing = screen.getBlockState().getValue(StatusScreenBlock.FACING);
         Snapshot s = ClientState.get();
 
@@ -80,6 +81,13 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
         pose.translate(-0.5F + margin + xOffset, StatusScreenBlock.ROWS - 0.5F - margin, FRONT);
         pose.scale(scale, -scale, scale);
 
+        if (NukeClient.takesOver(s)) {
+            MonitorRenderer.Painter takeover = new MonitorRenderer.Painter(pose.last().pose(), buffers, font);
+            NukeClient.takeOver(takeover, W, H);
+            takeover.flush();
+            pose.popPose();
+            return;
+        }
         Painter p = new Painter(pose.last().pose(), buffers);
 
         p.rect(0, 0, W, H, 0F, BG);
@@ -121,7 +129,8 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
                     s.integrity() <= 40 ? RED : s.integrity() < 100 ? AMBER : GREEN, new double[]{0.2, 0.6}, RED);
         }
         y += step;
-        bar(p, y, "FUEL", String.format("%.0f%%", s.fuel()), s.fuel() / 100, s.fuel() < 20 ? AMBER : GREEN,
+        bar(p, y, "FUEL", Double.isNaN(s.fuel()) ? "ERR" : String.format("%.0f%%", s.fuel()), Double.isNaN(s.fuel()) ? 0 : s.fuel() / 100,
+                s.fuel() < 20 ? AMBER : GREEN,
                 new double[]{0.2}, AMBER);
         y += step;
         int power = OutputBand.colour(s, CYAN, GREEN);

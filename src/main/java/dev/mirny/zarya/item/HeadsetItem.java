@@ -73,11 +73,5 @@ public class HeadsetItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal(twoWay() ? "Two-way" : "Receive only").withStyle(ChatFormatting.GRAY));
-        List<RadioKeyType> keys = keys(stack);
-        if (keys.isEmpty()) {
-            tooltip.add(Component.literal("Keys: none").withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        tooltip.add(Component.literal("Keys: " + String.join(", ", keys.stream().map(RadioKeyType::label).toList())).withStyle(ChatFormatting.GRAY));
     }
 }

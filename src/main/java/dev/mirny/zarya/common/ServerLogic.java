@@ -102,6 +102,13 @@ public interface ServerLogic {
     default void lockerTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.LockerBE be) {
     }
 
+    default int nukeDiskSerial(Level level) {
+        return 0;
+    }
+
+    default void nukeDiskLost(net.minecraft.world.entity.item.ItemEntity entity) {
+    }
+
     default boolean shiftRefresh(Level level, ShiftStamped thing) {
         return false;
     }
@@ -238,6 +245,15 @@ public interface ServerLogic {
     default void readerUse(Level level, BlockPos pos, BlockState state, Player player) {
     }
 
+    default void readerHack(Level level, BlockPos pos, Player player) {
+    }
+
+    default void doorjackTick(Level level, net.minecraft.world.item.ItemStack stack) {
+    }
+
+    default void readerPry(Level level, BlockPos pos, Player player) {
+    }
+
     default void readerTick(Level level, BlockPos pos, BlockState state, dev.mirny.zarya.block.KeycardReaderBE be) {
     }
 
@@ -288,5 +304,15 @@ public interface ServerLogic {
     }
 
     default void inspectRequest(IPayloadContext context, int targetId, boolean full) {
+    }
+
+    default InteractionResult crossingPick(net.minecraft.world.item.context.UseOnContext context) {
+        return InteractionResult.PASS;
+    }
+
+    default void crossingLoaded(Level level, BlockPos pos, dev.mirny.zarya.block.HologramBE be) {
+    }
+
+    default void crossingRemoved(Level level, BlockPos pos) {
     }
 }

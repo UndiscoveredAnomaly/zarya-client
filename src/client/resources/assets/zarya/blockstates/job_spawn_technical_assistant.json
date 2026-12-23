@@ -1,16 +1,16 @@
 {
   "variants": {
     "facing=north": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/technical_assistant"
     },
     "facing=south": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/technical_assistant"
     },
     "facing=east": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/technical_assistant"
     },
     "facing=west": {
-      "model": "zarya:block/job_spawn"
+      "model": "zarya:block/job_spawn/technical_assistant"
     }
   }
 }

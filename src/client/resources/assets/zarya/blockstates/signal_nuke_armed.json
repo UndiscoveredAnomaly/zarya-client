@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "zarya:block/signal_nuke_armed_off"
+    },
+    "powered=true": {
+      "model": "zarya:block/signal_nuke_armed_on"
+    }
+  }
+}

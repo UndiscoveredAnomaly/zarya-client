@@ -14,6 +14,8 @@ public final class GlowEvents {
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+            ViewCull.frame(event.getFrustum());
+            ScreenCache.sweep();
             Glow.beginFrame();
             Lens.beginFrame();
             BeaconLights.beginFrame();

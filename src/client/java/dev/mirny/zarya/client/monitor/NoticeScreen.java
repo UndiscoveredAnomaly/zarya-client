@@ -42,23 +42,24 @@ final class NoticeScreen {
         boolean tight = w < 500;
         float y = Op.chrome(c, w, h, "NOTICE BOARD", s.alertCode(), null, 0, "DATUM - POSTED BY ADMINISTRATION", footer);
         float y1 = Op.bottom(h, footer);
-        float hh = tight ? 46 : h >= 600 ? 70 : 48;
+        boolean large = !tight && h >= 600;
+        float hh = large ? 82 : 56;
         Op.box(c, 14, y, w - 28, y1 - y, Op.PAN, Op.DIM, 1.5F);
         Op.box(c, 14, y, w - 28, hh, Op.HDR, Op.DIM, 1.5F);
         String count = "NOTICE " + (index + 1) + " / " + NOTICES.size();
-        float cpx = tight ? 14 : h >= 600 ? 20 : 16;
+        float cpx = large ? 32 : 22;
         float cw = tight ? 0 : Op.t(c, count, 32, y + hh / 2 + cpx * 0.35F, cpx, Op.DIM2);
-        float tpx = Op.fit(c, notice.title(), tight ? 26 : h >= 600 ? 46 : 32, w - 64 - cw - 30);
+        float tpx = Op.fit(c, notice.title(), large ? 56 : tight ? 30 : 36, w - 64 - cw - 30);
         if (tight) Op.t(c, notice.title(), 28, y + hh / 2 + tpx * 0.35F, tpx, Op.WARN);
-        else Op.tr(c, notice.title(), w - 32, y + hh / 2 + tpx * 0.35F, tpx, Op.WARN);
+        else Op.tr(c, notice.title(), w - 34, y + hh / 2 + tpx * 0.35F, tpx, Op.WARN);
         float dots = footer ? 48 : 0;
         float top = y + hh + 16;
         float avail = y1 - top - dots - 10;
         float room = w - 28 - 48;
         String body = notice.body();
-        float px = 76;
+        float px = 78;
         List<String> lines = List.of(body);
-        for (float f = 76; f >= 14; f -= 2) {
+        for (float f = 78; f >= 14; f -= 2) {
             px = f;
             lines = MonitorBsod.wrap(c, body, room, Op.sc(f));
             float widest = 0;

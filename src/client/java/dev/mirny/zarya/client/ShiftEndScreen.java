@@ -12,9 +12,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class ShiftEndScreen extends Screen {
+    private static final ResourceLocation TREFOIL = ResourceLocation.fromNamespaceAndPath("zarya", "textures/gui/trefoil.png");
     private static final int WHITE = 0xFFE8EEF4;
     private static final int GREY = 0xFF8895A3;
     private static final int RED = 0xFFFF3B30;
@@ -38,7 +40,7 @@ public final class ShiftEndScreen extends Screen {
             if (line.dollars() != 0) lines.add(line);
         }
         this.timeline = new ShiftEndTimeline(crew.size(), lines.size());
-        this.destroyed = result.grade() == Grade.Z;
+        this.destroyed = result.grade().destroyed();
     }
 
     @Override
@@ -109,7 +111,8 @@ public final class ShiftEndScreen extends Screen {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.shiftGrade(result.grade()).get(), 1F));
             }
             drawCentered(g, "GRADE", cx, top + 74, 1F, GREY);
-            drawCentered(g, result.grade().letter, cx, top + 86, 6F, gradeColour(result.grade()));
+            if (result.grade() == Grade.NUKE) g.blit(TREFOIL, cx - 24, top + 86, 48, 48, 0, 0, 128, 128, 128, 128);
+            else drawCentered(g, result.grade().letter, cx, top + 86, 6F, gradeColour(result.grade()));
         }
         int y = top + 140;
         int n = timeline.linesShown(t);
@@ -148,6 +151,7 @@ public final class ShiftEndScreen extends Screen {
             case B -> 0xFFA6FF4D;
             case A -> 0xFF5CC8F0;
             case S -> 0xFFFFE066;
+            case NUKE -> 0xFFF4C20D;
         };
     }
 }

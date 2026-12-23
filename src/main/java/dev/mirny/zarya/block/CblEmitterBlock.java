@@ -3,6 +3,9 @@ package dev.mirny.zarya.block;
 import com.mojang.serialization.MapCodec;
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.common.ReactorConstants;
+import dev.mirny.zarya.common.ClientLogic;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -145,6 +148,13 @@ public class CblEmitterBlock extends BaseEntityBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return shapes().of(GridShapes.quarterTurns(state.getValue(FACING)), state.getValue(I), state.getValue(J), state.getValue(K));
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide
+                ? createTickerHelper(type, ZaryaMod.CBL_EMITTER_BE.get(), (lv, p, st, be) -> ClientLogic.get().cblEmitterTick(be))
+                : null;
     }
 
     @Override

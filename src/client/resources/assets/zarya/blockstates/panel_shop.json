@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "zarya:block/panel_particle"
+      "model": "zarya:block/panel_shop"
     }
   }
 }

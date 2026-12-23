@@ -111,6 +111,12 @@ public interface ClientLogic {
     default void synthTick(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
     }
 
+    default void followSound(net.minecraft.resources.ResourceLocation sound, net.minecraft.sounds.SoundSource source, float volume) {
+    }
+
+    default void nuke(NukeView view) {
+    }
+
     default void cyclotronDose(float dose, float shake) {
     }
 
@@ -160,6 +166,12 @@ public interface ClientLogic {
     }
 
     default void inspectReply(dev.mirny.zarya.access.InspectData data) {
+    }
+
+    default void cblEmitterTick(dev.mirny.zarya.block.CblEmitterBE be) {
+    }
+
+    default void mrsaTick(dev.mirny.zarya.block.MrsaBE be) {
     }
 
     default void machineTick(dev.mirny.zarya.block.MachineBE machine) {

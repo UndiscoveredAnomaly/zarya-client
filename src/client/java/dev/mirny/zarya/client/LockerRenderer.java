@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.IdCardData;
 import dev.mirny.zarya.access.IdTier;
+import dev.mirny.zarya.block.KeycardReaderBE;
 import dev.mirny.zarya.block.LockerBE;
 import dev.mirny.zarya.block.LockerBlock;
 import java.util.List;
@@ -55,9 +56,8 @@ public final class LockerRenderer implements BlockEntityRenderer<LockerBE> {
         return t * t * (3 - 2 * t);
     }
 
-    static float insertion(float t) {
+    static float insertion(float t, float out) {
         float slide = LockerBE.SLIDE_TICKS;
-        float out = LockerBE.READ_TICKS;
         if (t < 0 || t >= out + slide) return -1;
         if (t < slide) return t / slide;
         if (t < out) return 1;
@@ -84,7 +84,8 @@ public final class LockerRenderer implements BlockEntityRenderer<LockerBE> {
         be.anim = Math.max(0, Math.min(1, be.anim));
         float t = ease(be.anim);
         int light = LevelRenderer.getLightColor(level, be.getBlockPos().relative(facing));
-        float card = insertion((float) (time - be.cardStart));
+        boolean hack = be.cardTrim.equals(KeycardReaderBE.HACK_ANIMATION);
+        float card = insertion((float) (time - be.cardStart), hack ? KeycardReaderBE.HACK_TICKS : LockerBE.READ_TICKS);
 
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
@@ -128,8 +129,13 @@ public final class LockerRenderer implements BlockEntityRenderer<LockerBE> {
     }
 
     private static void drawCard(LockerBE be, PoseStack pose, MultiBufferSource buffers, Level level, int light, float f) {
-        ItemStack stack = new ItemStack(ZaryaMod.idCard(IdTier.ofTrim(be.cardTrim)));
-        stack.set(ZaryaMod.ID_CARD_DATA.get(), new IdCardData("", "", be.cardTrim, List.of()));
+        ItemStack stack;
+        if (be.cardTrim.equals(KeycardReaderBE.HACK_ANIMATION)) {
+            stack = new ItemStack(ZaryaMod.DOORJACK.get());
+        } else {
+            stack = new ItemStack(ZaryaMod.idCard(IdTier.ofTrim(be.cardTrim)));
+            stack.set(ZaryaMod.ID_CARD_DATA.get(), new IdCardData("", "", be.cardTrim, List.of()));
+        }
         float z = CARD_OUT_Z + (CARD_IN_Z - CARD_OUT_Z) * f;
         pose.pushPose();
         pose.translate(SLOT_X / 16F, SLOT_Y / 16F, z / 16F);

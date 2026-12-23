@@ -29,17 +29,18 @@ final class ExternalScreen {
                 new Op.F(big ? "VISIBILITY  VI-903" : "VISIBILITY", String.format(Locale.ROOT, "%.1f", weather.visibilityKm()), "KM", 0),
                 new Op.F(big ? "BACKGROUND DOSE  RE-904" : "BACKGROUND DOSE", String.format(Locale.ROOT, "%.2f", weather.dose()), "uSv/H", 0)};
         if (!big) {
-            Op.grid(c, 14, y, w - 28, y1 - y, f, size == MiniMonitorSize.W1H2 ? 1 : 2, 12);
+            Op.grid(c, 14, y, w - 28, y1 - y, f, size == MiniMonitorSize.W1H2 ? 1 : 2, 12, 26);
             return;
         }
-        float gh = 190;
-        Op.grid(c, 14, y, w - 28, y1 - gh - 12 - y, f, 2, 12);
-        float gy = y1 - gh;
-        Op.blk(c, 14, gy, w - 28, gh, "TEMPERATURE  LAST 4 MIN");
-        float px = 64;
-        float pw = w - 28 - 80;
-        float py = gy + 44;
-        float ph = gh - 82;
+        float tiles = 370;
+        Op.grid(c, 14, y, w - 28, tiles, f, 2, 12, 32);
+        float gy = y + tiles + 12;
+        float gh = y1 - gy;
+        Op.blk(c, 14, gy, w - 28, gh, "TEMPERATURE  LAST 4 MIN", 26);
+        float px = 80;
+        float pw = w - 112;
+        float py = gy + 58;
+        float ph = gh - 92;
         int n = 60;
         double[] v = new double[n];
         double lo = Double.MAX_VALUE;
@@ -54,15 +55,15 @@ final class ExternalScreen {
         lo = Math.floor(mid - span / 2);
         hi = Math.ceil(mid + span / 2);
         for (int i = 0; i <= 2; i++) Op.hline(c, px, px + pw, py + i * ph / 2, 1, Op.DIM);
-        for (int i = 0; i <= 4; i++) Op.tc(c, i == 4 ? "NOW" : "-" + (4 - i) + " MIN", px + i * pw / 4, py + ph + 20, 12, Op.DIM2);
-        Op.tr(c, String.format(Locale.ROOT, "%.0f", hi), px - 8, py + 4, 11, Op.DIM2);
-        Op.tr(c, String.format(Locale.ROOT, "%.0f", lo), px - 8, py + ph + 4, 11, Op.DIM2);
+        for (int i = 0; i <= 4; i++) Op.tc(c, i == 4 ? "NOW" : "-" + (4 - i) + " MIN", px + i * pw / 4, py + ph + 26, 20, Op.DIM2);
+        Op.tr(c, String.format(Locale.ROOT, "%.0f", hi), px - 10, py + 7, 20, Op.TX);
+        Op.tr(c, String.format(Locale.ROOT, "%.0f", lo), px - 10, py + ph + 7, 20, Op.TX);
         for (int i = 1; i < n; i++) {
             float xa = px + (i - 1) * pw / (n - 1);
             float xb = px + i * pw / (n - 1);
             float ya = py + ph - (float) ((v[i - 1] - lo) / (hi - lo)) * ph;
             float yb = py + ph - (float) ((v[i] - lo) / (hi - lo)) * ph;
-            Op.line(c, xa, ya, xb, yb, 2.4F, Op.FV);
+            Op.line(c, xa, ya, xb, yb, 3, Op.FV);
         }
     }
 }

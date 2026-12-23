@@ -39,8 +39,11 @@ public final class KeycardReaderRenderer implements BlockEntityRenderer<KeycardR
     }
 
     public static float insertion(float t) {
+        return insertion(t, KeycardReaderBE.READ_TICKS);
+    }
+
+    private static float insertion(float t, float out) {
         float slide = KeycardReaderBE.SLIDE_TICKS;
-        float out = KeycardReaderBE.READ_TICKS;
         if (t < 0 || t >= out + slide) return -1;
         if (t < slide) return t / slide;
         if (t < out) return 1;
@@ -54,12 +57,19 @@ public final class KeycardReaderRenderer implements BlockEntityRenderer<KeycardR
 
     @Override
     public void render(KeycardReaderBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (be.getLevel() == null) return;
+        if (be.getLevel() == null || be.getBlockState().getValue(KeycardReaderBlock.BOARD) == KeycardReaderBlock.Board.NONE) return;
         renderStatus(be, pose, buffers);
-        float f = insertion(be.getLevel().getGameTime() - be.animStart + partialTick);
+        boolean hack = be.animTrim.equals(KeycardReaderBE.HACK_ANIMATION);
+        float f = insertion(be.getLevel().getGameTime() - be.animStart + partialTick,
+                hack ? KeycardReaderBE.HACK_TICKS : KeycardReaderBE.READ_TICKS);
         if (f < 0) return;
-        ItemStack card = new ItemStack(ZaryaMod.idCard(dev.mirny.zarya.access.IdTier.ofTrim(be.animTrim)));
-        card.set(ZaryaMod.ID_CARD_DATA.get(), new IdCardData("", "", be.animTrim, List.of()));
+        ItemStack card;
+        if (hack) {
+            card = new ItemStack(ZaryaMod.DOORJACK.get());
+        } else {
+            card = new ItemStack(ZaryaMod.idCard(dev.mirny.zarya.access.IdTier.ofTrim(be.animTrim)));
+            card.set(ZaryaMod.ID_CARD_DATA.get(), new IdCardData("", "", be.animTrim, List.of()));
+        }
         float pin = PIN_OUT + (PIN_IN - PIN_OUT) * f;
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
@@ -75,8 +85,13 @@ public final class KeycardReaderRenderer implements BlockEntityRenderer<KeycardR
     }
 
     private static void renderStatus(KeycardReaderBE be, PoseStack pose, MultiBufferSource buffers) {
+        if (be.getBlockState().getValue(KeycardReaderBlock.UNCOVERED)) return;
         ReaderOverride status = be.override;
-        if (!status.lit(be.getLevel().getGameTime())) return;
+        long time = be.getLevel().getGameTime();
+        boolean burnt = be.getBlockState().getValue(KeycardReaderBlock.BOARD) == KeycardReaderBlock.Board.BURNT;
+        if (burnt) status = Math.floorMod(time, 2L * ReaderOverride.FLASH_TICKS) < ReaderOverride.FLASH_TICKS
+                ? ReaderOverride.EMERGENCY : ReaderOverride.LOCKED;
+        if (!burnt && !status.lit(time)) return;
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(-be.getBlockState().getValue(KeycardReaderBlock.FACING).toYRot() + 180F));

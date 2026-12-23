@@ -72,6 +72,10 @@ public class CyclotronRepairRenderer implements BlockEntityRenderer<CyclotronRep
                 if (part >= 0) PanelRenderer.write(vc, pose.last(), model.parts[part][t], 0, 0, name.startsWith("module") ? slide : 0, null, 0, 0, quadLight);
             }
         }
+        Labels.draw(block.model(), "static", pose.last(), buffers, light);
+        for (String name : shown) {
+            Labels.draw(block.model(), name, pose.last(), buffers, light, 0, 0, name.startsWith("module") ? slide : 0);
+        }
         pose.popPose();
     }
 }

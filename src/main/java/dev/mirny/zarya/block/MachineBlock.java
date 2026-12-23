@@ -227,6 +227,7 @@ public class MachineBlock extends BaseEntityBlock {
     }
 
     protected boolean handles(ItemStack stack) {
+        if (kind == MachineKind.SELF_DESTRUCT && stack.getItem() instanceof dev.mirny.zarya.item.NukeDiskItem) return true;
         return stack.getItem() instanceof dev.mirny.zarya.item.ToolItem || stack.getItem() instanceof dev.mirny.zarya.item.RepairPartItem
                 || stack.is(dev.mirny.zarya.ZaryaMod.SPENT_TRANSFORMER_PART.get());
     }

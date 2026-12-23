@@ -115,11 +115,12 @@ public final class MonitorScreens {
     private static final String[] PAGES = {"REACTOR", "CBL 1-4", "CBL 5-8", "COOLING", "AUXILIARY"};
 
     private static void header(Canvas c, float w, String title, Snapshot s, float time) {
-        c.rect(0, 0, w, 46, Op.HDR);
-        Op.hline(c, 0, w, 46, 1.5F, Op.LINE);
-        Op.t(c, title, 20, 32, Op.fit(c, title, 24, 310), Op.TX);
-        Op.codeChip(c, 340, 6, 560, 34, s.alertCode(), true, 20);
-        Op.tr(c, ScreenLogic.clock(time), w - 20, 31, 18, Op.DIM2);
+        c.rect(0, 0, w, 52, Op.HDR);
+        Op.hline(c, 0, w, 52, 1.5F, Op.LINE);
+        float px = Op.fit(c, title, 29, 380);
+        Op.t(c, title, 16, 26 + px * 0.36F, px, Op.TX);
+        Op.codeChip(c, 410, 7, 520, 38, s.alertCode(), true, 24);
+        Op.tr(c, ScreenLogic.clock(time), w - 16, 35, 26, Op.TX);
     }
 
     private static void nav(Canvas c, float w, float h, int active) {
@@ -130,7 +131,7 @@ public final class MonitorScreens {
             float x = 14 + i * (bw + 10);
             boolean on = i == active;
             Op.box(c, x, h - 44, bw, 36, on ? Op.BTN_ON : Op.BTN, on ? Op.LINE : Op.DIM, 1.5F);
-            Op.tc(c, PAGES[i], x + bw / 2, h - 20, 16, Op.TX);
+            Op.tc(c, PAGES[i], x + bw / 2, h - 18, 21, Op.TX);
         }
     }
 
@@ -174,40 +175,38 @@ public final class MonitorScreens {
     private static void central(Canvas c, float w, float h, Snapshot s, float time) {
         header(c, w, "MAIN REACTOR", s, time);
         Phase phase = Phase.values()[s.phase()];
-        float cx = 595;
-        float cy = 372;
-        float u = 170;
-        Op.dashed(c, 250, cx - 0.2F * u - 10, cy, 2, Op.LINE);
-        Op.dashed(c, cx + 0.2F * u + 10, 930, cy, 2, Op.LINE);
-        ReactorFan.draw(c, cx, cy, u, lasers(s, 0, 8), live(s), true);
+        float side = 300;
+        float left = 14;
+        float right = w - 14 - side;
+        float cx = w / 2;
+        float cy = 343;
+        float u = 172;
+        Op.dashed(c, left + side, cx - 42, cy, 2, Op.LINE);
+        Op.dashed(c, cx + 42, right, cy, 2, Op.LINE);
+        ReactorFan.draw(c, cx, cy, u, lasers(s, 0, 8), live(s), ReactorFan.Labels.FULL);
 
-        Op.fieldTemp(c, 40, cy - 15, 210, "CORE TEMPERATURE  TI-101", s.temp(), tempState(s.temp()));
-        Op.t(c, "REACTOR STATE", 40, cy + 50, 12, Op.DIM2);
-        Op.tr(c, phase.display, 250, cy + 52, Op.fit(c, phase.display, 20, 110), phaseOp(phase));
-        Op.hline(c, 40, 250, cy + 60, 1, Op.DIM);
+        gauge(c, left, 62, side, new Op.F("FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0));
+        gauge(c, right, 62, side, new Op.F("NET OUTPUT  JI-202", num(s.powerMw()), "MW", 0));
+        gauge(c, left, 282, side, Op.F.temp("CORE TEMPERATURE  TI-101", s.temp(), tempState(s.temp())));
+        gauge(c, right, 282, side, new Op.F("CHAMBER PRESSURE  PI-102", num(s.pressure()), "KPA", pressureState(s.pressure())));
+        Op.row(c, left, 418, side, "REACTOR STATE", phase.display, phaseOp(phase), 28);
         double rate = TempRate.rate(s.temp(), time);
-        Op.t(c, "DELTA", 40, cy + 88, 12, Op.DIM2);
-        float deltaW = 250 - (40 + Op.width(c, "DELTA", 12) + 8);
-        Op.tr(c, Op.rate(c, rate, 20, deltaW).label(), 250, cy + 90, 20,
-                rate >= ReactorTemps.RATE_WARN_K ? Op.WARN : rate <= -ReactorTemps.RATE_WARN_K ? Op.OK : Op.FV);
-        Op.field(c, 930, cy - 15, 278, "CHAMBER PRESSURE  PI-102", num(s.pressure()), "KPA", pressureState(s.pressure()));
-
-        Op.blk24(c, 40, 92, 220, 94, "FUEL");
-        Op.field(c, 56, 136, 188, "FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0);
-        Op.blk24(c, 968, 92, 240, 94, "POWER OUTPUT");
-        Op.field(c, 984, 136, 208, "NET OUTPUT  JI-202", num(s.powerMw()), "MW", 0);
-
-        Op.blk24(c, 40, 520, 220, 150, "MRSA ARRAY");
-        Op.field(c, 56, 572, 188, "STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), "%",
-                s.stressErr() ? 2 : stressState(s.stress()));
+        float deltaRoom = side - Op.width(c, "DELTA", 28 * 0.9F) - 14;
+        Op.row(c, left, 452, side, "DELTA", Op.rate(c, rate, 28, deltaRoom).label(),
+                rate >= ReactorTemps.RATE_WARN_K ? Op.WARN : rate <= -ReactorTemps.RATE_WARN_K ? Op.OK : Op.FV, 28);
+        gauge(c, left, 466, side, new Op.F("MRSA STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), s.stressErr() ? "" : "%",
+                s.stressErr() ? 2 : stressState(s.stress())));
         if (s.auxiliaryShielding()) {
-            Op.field(c, 56, 628, 188, "INTEGRITY  ZI-104", AUXILIARY, "", 0, Op.AUX_YELLOW);
+            gauge(c, left, 590, side, new Op.F("MRSA INTEGRITY  ZI-104", AUXILIARY, "", 0, Op.AUX_YELLOW));
         } else {
             int ic = integrityColor(s.integrity());
-            Op.field(c, 56, 628, 188, "INTEGRITY  ZI-104", Op.pct(s.integrity()), "%", ic == RED ? 2 : ic == AMBER ? 1 : 0);
+            gauge(c, left, 590, side, new Op.F("MRSA INTEGRITY  ZI-104", Op.pct(s.integrity()), "%", ic == RED ? 2 : ic == AMBER ? 1 : 0));
         }
-        Op.blk24(c, 968, 576, 240, 94, "OVERCLOCK");
-        Op.field(c, 984, 620, 208, "SETTING  SC-203", Op.pct(s.overclock()), "%", 0);
+        gauge(c, right, 590, side, new Op.F("OVERCLOCK  SC-203", Op.pct(s.overclock()), "%", 0));
+    }
+
+    private static void gauge(Canvas c, float x, float y, float w, Op.F value) {
+        Op.tile(c, x, y, w, 102, value, 28, 46);
     }
 
     public static String cblState(Snapshot s, int i) {
@@ -230,147 +229,183 @@ public final class MonitorScreens {
 
     private static void cbls(Canvas c, float w, float h, Snapshot s, float time, int first) {
         header(c, w, "COMBUSTION LASERS " + (first + 1) + "-" + (first + 4), s, time);
-        ReactorFan.draw(c, 624, 206, 98, lasers(s, first, 4), live(s), true);
-        float fw = (w - 28 - 3 * 12) / 4;
+        ReactorFan.draw(c, w / 2, 184, 82, lasers(s, first, 4), live(s), ReactorFan.Labels.NAMES);
+        float fw = (w - 28 - 3 * 10) / 4;
         boolean live = live(s);
         String[] levels = {"0", "1", "2", "3", "4"};
         for (int k = 0; k < 4; k++) {
             int i = first + k;
-            float x = 14 + k * (fw + 12);
-            float y = 384;
+            float x = 14 + k * (fw + 10);
+            float y = 324;
+            float ix = x + 12;
+            float iw = fw - 24;
             String state = cblState(s, i);
-            int stateCol = cblStateColor(state);
-            Op.fpl(c, x, y, fw, 300, "CBL-" + (i + 1) + "  " + ReactorFan.CODES[i], state, stateCol);
+            Op.fpl(c, x, y, fw, 370, "CBL-" + (i + 1) + "  " + ReactorFan.CODES[i], state, cblStateColor(state));
             double level = s.cblLevel()[i];
-            Op.t(c, "POWER LEVEL", x + 12, y + 58, 12, Op.DIM2);
-            Op.segs(c, x + 12, y + 66, fw - 24, levels, dev.mirny.zarya.panel.PanelDefs.level(level, 5), 22);
+            Op.t(c, "POWER LEVEL", ix, y + 68, 25, Op.TX);
+            Op.segs(c, ix, y + 76, iw + 4, levels, dev.mirny.zarya.panel.PanelDefs.level(level, 5), 32);
             double output = s.tripped(i) || !live ? 0 : ReactorConstants.laserPercent(level);
-            float half = (fw - 36) / 2;
-            Op.field(c, x + 12, y + 118, half, "POWER  XC-" + (120 + i + 1), Op.pct(ReactorConstants.laserPercent(level)), "%", 0);
-            Op.field(c, x + 24 + half, y + 118, half, "OUTPUT  JI-" + (130 + i + 1), Op.pct(output), "%", 0,
-                    output > 0 ? Op.FV : Op.DIM2);
+            float half = (iw - 10) / 2;
+            Op.tile(c, ix, y + 120, half, 82, new Op.F("POWER", Op.pct(ReactorConstants.laserPercent(level)), "%", 0),
+                    "XC-" + (120 + i + 1), 23, 32, 14);
+            Op.tile(c, ix + half + 10, y + 120, half, 82, new Op.F("OUTPUT", Op.pct(output), "%", 0, output > 0 ? Op.FV : Op.DIM2),
+                    "JI-" + (130 + i + 1), 23, 32, 14);
             double pr = s.cbl()[i];
             int pc = s.tripped(i) || pr >= 80 ? Op.AL : pr >= 60 ? Op.WARN : Op.OK;
-            Op.t(c, "CBL PRESSURE  PI-" + (110 + i + 1), x + 12, y + 178, 12, Op.DIM2);
-            Op.lbar(c, x + 12, y + 188, fw - 24, 16, pr / 100, pc, 0.8, 30);
-            Op.t(c, Op.pct(pr) + " %", x + 12, y + 232, 22, pc == Op.OK ? Op.FV : pc);
-            Op.tr(c, "HIGH 80 %", x + fw - 12, y + 232, 12, Op.WARN);
-            Op.hline(c, x + 12, x + fw - 12, y + 248, 1, Op.DIM);
-            cellLine(c, s, 2 * i, x + 12, y + 276, (fw - 36) / 2, false);
-            cellLine(c, s, 2 * i + 1, x + fw - 12, y + 276, (fw - 36) / 2, true);
+            String pressure = Op.pct(pr) + " %";
+            float valueWidth = Op.tr(c, pressure, ix + iw, y + 236, 31, pc == Op.OK ? Op.FV : pc);
+            Op.t(c, "CBL PRESSURE", ix, y + 234, Op.fit(c, "CBL PRESSURE", 25, iw - valueWidth - 12), Op.TX);
+            Op.lbar(c, ix, y + 246, iw, 18, pr / 100, pc, 0.8, 30);
+            Op.t(c, "PI-" + (110 + i + 1), ix, y + 284, 14, Op.DIM2);
+            Op.tr(c, "HIGH 80 %", ix + iw, y + 284, 16, Op.WARN);
+            cellLine(c, s, 2 * i, ix, y + 322, iw);
+            cellLine(c, s, 2 * i + 1, ix, y + 354, iw);
         }
     }
 
-    private static void cellLine(Canvas c, Snapshot s, int port, float x, float base, float room, boolean right) {
+    private static void cellLine(Canvas c, Snapshot s, int port, float x, float base, float w) {
         int kind = s.portCell(port);
-        String side = port % 2 == 0 ? "A" : "B";
-        String text = kind < 0 || kind >= CellType.values().length ? "CELL " + side + "  EMPTY"
-                : "CELL " + side + "  " + CellType.values()[kind].display.toUpperCase(Locale.ROOT) + " " + s.portFuel(port) + "%";
-        int col = kind < 0 || kind >= CELL_COLORS.length ? Op.DIM2 : CELL_COLORS[kind];
-        float px = Op.fit(c, text, 13, room);
-        if (right) Op.tr(c, text, x, base, px, col);
-        else Op.t(c, text, x, base, px, col);
+        boolean open = s.portOpen(port);
+        boolean empty = kind < 0 || kind >= CellType.values().length;
+        String value = open ? "UNLOCKED" : empty ? "EMPTY"
+                : CellType.values()[kind].display.toUpperCase(Locale.ROOT) + " " + s.portFuel(port) + "%";
+        int col = open ? CELL_UNLOCKED : kind < 0 || kind >= CELL_COLORS.length ? Op.DIM2 : CELL_COLORS[kind];
+        Op.row(c, x, base, w, port % 2 == 0 ? "CELL A" : "CELL B", value, col, 23);
     }
 
     private static void cooling(Canvas c, float w, float h, Snapshot s, float time) {
         header(c, w, "REACTOR THERMALS", s, time);
         boolean empty = s.reservoir() <= 0.5;
-        Op.blk(c, 24, 62, 760, 340, "COOLANT PUMPS");
-        float pw = (760 - 28 - 24) / 3F;
+        Op.blk(c, 14, 62, 772, 340, "COOLANT PUMPS", 24);
+        float pw = (756 - 12) / 3F;
         String[] flowSet = {"MIN", "25", "50", "75", "MAX"};
         for (int i = 0; i < 3; i++) {
-            float x = 38 + i * (pw + 12);
-            float y = 98;
+            float x = 22 + i * (pw + 6);
+            float ix = x + 10;
+            float iw = pw - 20;
             boolean broken = s.pumpBroken(i);
             boolean on = s.pumpOn(i) && !broken;
             double flow = on && !empty ? s.pumpLevel()[i] : 0;
             String badge = empty ? "EMPTY" : broken ? "FAULT" : on ? "RUN" : "STOP";
             int bc = empty ? Op.WARN : broken ? Op.AL : on ? Op.OK : Op.DIM;
-            Op.fpl(c, x, y, pw, 292, "PUMP C" + (i + 1), badge, bc);
-            Op.t(c, "FLOW SETTING", x + 12, y + 54, 12, Op.DIM2);
-            Op.segs(c, x + 12, y + 62, pw - 24, flowSet, dev.mirny.zarya.panel.PanelDefs.level(s.pumpLevel()[i], 5), 24);
-            Op.bf(c, x + 12, y + 100, pw - 24, 112, "FLOW  FI-30" + (i + 1), Op.pct(flow), "%", 0, on || empty ? 0 : Op.DIM2, 0);
-            Op.lbar(c, x + 12, y + 226, pw - 24, 18, flow / 100, Op.WATER, -1, 22);
-            Op.t(c, "0", x + 12, y + 266, 11, Op.DIM2);
-            Op.tr(c, "100 %", x + pw - 12, y + 266, 11, Op.DIM2);
+            Op.fpl(c, x, 104, pw, 292, "PUMP C" + (i + 1), badge, bc);
+            Op.t(c, "FLOW SETTING", ix, 170, 23, Op.TX);
+            Op.segs(c, ix, 178, iw + 4, flowSet, dev.mirny.zarya.panel.PanelDefs.level(s.pumpLevel()[i], 5), 36);
+            Op.tile(c, ix, 224, iw, 100, new Op.F("FLOW", Op.pct(flow), "%", 0, on || empty ? 0 : Op.DIM2), null, 28, 54, 0);
+            Op.lbar(c, ix, 334, iw, 24, flow / 100, Op.WATER, -1, 20);
+            Op.t(c, "0", ix, 373, 16, Op.DIM2);
+            Op.tr(c, "100 %", ix + iw, 373, 16, Op.DIM2);
+            Op.t(c, "FI-30" + (i + 1), ix, 390, 15, Op.DIM2);
         }
-        Op.blk(c, 798, 62, 426, 340, "EXHAUST FANS");
-        float fw = (426 - 28 - 12) / 2F;
+        Op.blk(c, 796, 62, 438, 340, "EXHAUST FANS", 26);
         for (int i = 0; i < 6; i++) {
-            float x = 812 + (i % 2) * (fw + 12);
-            float y = 98 + (i / 2) * 98;
+            float x = 808 + (i % 2) * 207;
+            float y = 116 + (i / 2) * 94;
             FanState state = s.fan(i);
             int col = state == FanState.ON ? Op.OK : state == FanState.OFF ? Op.DIM : Op.WARN;
-            Op.box(c, x, y, fw, 86, Op.PAN2, Op.DIM, 1.5F);
-            Op.sq(c, x + 22, y + 43, 10, col);
-            Op.t(c, "FAN " + (i + 1), x + 44, y + 38, 20, Op.TX);
-            Op.t(c, state.display, x + 44, y + 66, Op.fit(c, state.display, 19, fw - 56), col == Op.DIM ? Op.DIM2 : col);
+            Op.box(c, x, y, 199, 86, Op.PAN2, Op.DIM, 1.5F);
+            fan(c, x + 43, y + 43, 33, col, state != FanState.OFF, time, i);
+            Op.t(c, "FAN " + (i + 1), x + 88, y + 38, 29, Op.TX);
+            Op.t(c, state.display, x + 88, y + 72, Op.fit(c, state.display, 30, 104), col == Op.DIM ? Op.DIM2 : col);
         }
         double res = s.reservoir();
         int rs = res < ReactorConstants.RESERVOIR_LOW ? 2 : res < 50 ? 1 : 0;
-        Op.blk(c, 24, 416, 760, 280, "COOLANT RESERVOIR");
-        Op.bf(c, 40, 450, 728, 130, "LEVEL  LI-302", Op.pct(res), "%", rs);
-        Op.lbar(c, 40, 600, 728, 26, res / 100, rs == 2 ? Op.AL : Op.WATER, ReactorConstants.RESERVOIR_LOW / 100, 60);
-        Op.t(c, "EMPTY", 40, 648, 12, Op.DIM2);
-        Op.tr(c, "FULL", 768, 648, 12, Op.DIM2);
-        Op.tc(c, "LOW " + Op.n0(ReactorConstants.RESERVOIR_LOW), 40 + 728 * (float) (ReactorConstants.RESERVOIR_LOW / 100), 648, 12, Op.WARN);
+        float low = (float) (ReactorConstants.RESERVOIR_LOW / 100);
+        flowPanel(c, 14, 772, "COOLANT RESERVOIR", new Op.F("LEVEL", Op.pct(res), "%", rs), "LI-302", res / 100,
+                rs == 2 ? Op.AL : Op.WATER, low, 60, "EMPTY", "FULL", "LOW " + Op.n0(ReactorConstants.RESERVOIR_LOW));
         double net = empty ? 0 : s.coolant();
-        Op.blk(c, 798, 416, 426, 280, "NET COOLANT FLOW");
-        Op.bf(c, 812, 450, 398, 130, "FLOW  FI-300", Op.pct(net), "%", net < 25 ? 1 : 0);
-        Op.lbar(c, 812, 600, 398, 26, net / 100, Op.WATER, 0.25, 40);
-        Op.t(c, "0", 812, 648, 12, Op.DIM2);
-        Op.tr(c, "100 %", 1210, 648, 12, Op.DIM2);
-        Op.tc(c, "LOW 25", 812 + 398 * 0.25F, 648, 12, Op.WARN);
+        flowPanel(c, 796, 438, "NET COOLANT FLOW", new Op.F("FLOW", Op.pct(net), "%", net < 25 ? 1 : 0), "FI-300", net / 100,
+                Op.WATER, 0.25F, 34, "0", "100 %", "LOW 25");
+    }
+
+    private static void flowPanel(Canvas c, float x, float w, String title, Op.F value, String tag, double fraction, int colour,
+                                  float low, int cells, String from, String to, String lowText) {
+        Op.blk(c, x, 412, w, 282, title, 26);
+        float ix = x + 14;
+        float iw = w - 28;
+        Op.tile(c, ix, 462, iw, 110, value, null, 28, 62, 0);
+        Op.lbar(c, ix, 586, iw, 58, fraction, colour, low, cells);
+        Op.t(c, from, ix, 663, 17, Op.DIM2);
+        Op.tc(c, lowText, ix + iw * low, 663, 19, Op.WARN);
+        Op.tr(c, to, ix + iw, 663, 17, Op.DIM2);
+        Op.t(c, tag, ix, 687, 16, Op.DIM2);
+    }
+
+    static void fan(Canvas c, float cx, float cy, float r, int col, boolean turning, float time, int seed) {
+        c.disc(cx, cy, r, Op.DIM);
+        c.disc(cx, cy, r - 4.4F, Op.FBG);
+        float spin = turning ? (time * 240 + seed * 40) % 360 : seed * 40 + 20;
+        for (int b = 0; b < 3; b++) sector(c, cx, cy, 4, r - 8, spin + b * 120, spin + b * 120 + 62, col);
+        c.disc(cx, cy, 6.4F, Op.DIM);
+    }
+
+    private static void sector(Canvas c, float cx, float cy, float r0, float r1, float a0, float a1, int col) {
+        int steps = 8;
+        for (int i = 0; i < steps; i++) {
+            double t0 = Math.toRadians(a0 + (a1 - a0) * i / steps);
+            double t1 = Math.toRadians(a0 + (a1 - a0) * (i + 1) / steps);
+            float dx0 = (float) Math.sin(t0);
+            float dy0 = -(float) Math.cos(t0);
+            float dx1 = (float) Math.sin(t1);
+            float dy1 = -(float) Math.cos(t1);
+            c.quad(cx + dx0 * r0, cy + dy0 * r0, cx + dx0 * r1, cy + dy0 * r1, cx + dx1 * r1, cy + dy1 * r1,
+                    cx + dx1 * r0, cy + dy1 * r0, col);
+        }
     }
 
     private static void auxiliary(Canvas c, float w, float h, Snapshot s, float time) {
         header(c, w, "AUXILIARY SYSTEMS", s, time);
         Phase phase = Phase.values()[s.phase()];
-        Op.blk(c, 24, 62, 600, 634, "FACILITY POWER");
+        Op.blk(c, 14, 60, 608, 636, "FACILITY POWER", 22);
         int pc = DressingScreens.powerColor(s);
-        Op.bf(c, 40, 98, 568, 104, "GRID SOURCE  XI-201", gridState(s), "", 0, pc == RED ? Op.AL : pc == AMBER ? Op.WARN : Op.OK, 0);
+        Op.tile(c, 22, 101, 592, 98, new Op.F("GRID SOURCE", gridState(s), "", 0, pc == RED ? Op.AL : pc == AMBER ? Op.WARN : Op.OK),
+                "XI-201", 28, 46, 0);
         for (int i = 0; i < 2; i++) {
-            float x = 40 + i * 288;
+            float x = 22 + i * 299;
             double f = s.genFuelLevel(i);
             boolean run = s.genRunning(i);
-            Op.fpl(c, x, 222, 280, 206, "GENERATOR " + (char) ('A' + i), run ? "RUNNING" : "STANDBY", run ? Op.OK : Op.DIM);
-            Op.bf(c, x + 12, 264, 256, 96, "FUEL  LI-20" + (5 + i), Op.pct(f * 100), "%", f < 0.2 ? 1 : 0);
-            Op.lbar(c, x + 12, 376, 256, 16, f, Op.WATER, 0.2, 22);
-            Op.t(c, "EMPTY", x + 12, 414, 11, Op.DIM2);
-            Op.tr(c, "FULL", x + 268, 414, 11, Op.DIM2);
+            Op.fpl(c, x, 205, 293, 240, "GENERATOR " + (char) ('A' + i), run ? "RUNNING" : "STANDBY", run ? Op.OK : Op.DIM);
+            Op.tile(c, x + 10, 255, 273, 112, new Op.F("FUEL", Op.pct(f * 100), "%", f < 0.2 ? 1 : 0), null, 27, 56, 0);
+            Op.lbar(c, x + 10, 375, 273, 26, f, Op.WATER, 0.2, 22);
+            Op.t(c, "EMPTY", x + 10, 419, 16, Op.DIM2);
+            Op.tr(c, "FULL", x + 283, 419, 16, Op.DIM2);
+            Op.t(c, "LI-20" + (5 + i), x + 10, 438, 15, Op.DIM2);
         }
         for (int i = 0; i < 2; i++) {
-            float x = 40 + i * 288;
-            String badge = massState(s, i);
+            float x = 22 + i * 299;
             int bc = s.massRebooting(i) ? Op.AL : s.massOn(i) ? Op.OK : Op.DIM;
-            Op.fpl(c, x, 442, 280, 244, "M.A.S.S. RAIL " + (i + 1), badge, bc);
+            Op.fpl(c, x, 449, 293, 240, "M.A.S.S. RAIL " + (i + 1), massState(s, i), bc);
             double stress = s.massStress()[i];
             boolean err = s.massErr(i);
             boolean carrying = s.massCarrying(i);
             int st = err ? 2 : stress >= ReactorConstants.MASS_WARN ? 2 : stress >= 60 ? 1 : 0;
-            Op.bf(c, x + 12, 484, 256, 104, "STRESS  SI-" + (105 + i), err ? "ERR" : Op.pct(stress), "%", st,
-                    carrying || err ? 0 : Op.DIM2, 0);
-            Op.lbar(c, x + 12, 606, 256, 18, err ? 1 : stress / 100, st == 0 ? Op.WATER : Op.state(st),
+            Op.tile(c, x + 10, 499, 273, 112, new Op.F("STRESS", err ? "ERR" : Op.pct(stress), err ? "" : "%", st,
+                    carrying || err ? 0 : Op.DIM2), null, 27, 56, 0);
+            Op.lbar(c, x + 10, 619, 273, 26, err ? 1 : stress / 100, st == 0 ? Op.WATER : Op.state(st),
                     ReactorConstants.MASS_WARN / 100, 22);
-            Op.t(c, "0", x + 12, 652, 11, Op.DIM2);
-            Op.tr(c, "HIGH " + Op.n0(ReactorConstants.MASS_WARN) + " %", x + 268, 652, 11, Op.WARN);
+            Op.t(c, "0", x + 10, 663, 16, Op.DIM2);
+            Op.tr(c, "HIGH " + Op.n0(ReactorConstants.MASS_WARN) + " %", x + 283, 663, 16, Op.WARN);
+            Op.t(c, "SI-" + (105 + i), x + 10, 682, 15, Op.DIM2);
         }
 
-        Op.blk(c, 640, 62, 584, 634, "REACTOR SYSTEMS");
+        float rx = 637;
+        float rw = 588;
+        Op.blk(c, 628, 60, 606, 636, "REACTOR SYSTEMS", 22);
         boolean cooling = s.purgeCooldown() > 0;
-        Op.fpl(c, 656, 98, 552, 146, "ATMOSPHERIC PURGE", null, 0);
-        Op.bf(c, 672, 140, 520, 92, "PURGE  XI-211", cooling ? fmt("%.0f S", Math.ceil(s.purgeCooldown())) : "READY", "",
-                0, cooling ? Op.WARN : Op.OK, 0);
-        Op.bf(c, 656, 262, 268, 104, "REACTOR STATE  XI-210", phase.display, "", 0, phaseOp(phase), 40);
-        Op.bf(c, 940, 262, 268, 104, "NET OUTPUT  JI-202", num(s.powerMw()), "MW", 0);
-        Op.bf(c, 656, 384, 552, 96, "FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0);
-        fuelCells(c, 656, 496, 552, 16, s);
+        Op.tile(c, rx, 101, rw, 98, new Op.F("ATMOSPHERIC PURGE", cooling ? fmt("%.0f S", Math.ceil(s.purgeCooldown())) : "READY",
+                "", 0, cooling ? Op.WARN : Op.OK), "XI-211", 28, 46, 0);
+        Op.tile(c, rx, 205, 289, 112, new Op.F("REACTOR STATE", phase.display, "", 0, phaseOp(phase)), "XI-210", 27, 48, 0);
+        Op.tile(c, rx + 299, 205, 289, 112, new Op.F("NET OUTPUT", num(s.powerMw()), "MW", 0), "JI-202", 27, 48, 0);
+        Op.tile(c, rx, 324, rw, 100, new Op.F("FUEL", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0), null, 28, 52, 0);
+        fuelCells(c, rx, 432, rw, 28, s);
+        Op.t(c, "LI-201", rx, 479, 15, Op.DIM2);
         boolean demand = s.demandMw() > 0;
         String out = demand ? num(s.powerMw()) + " / " + Op.n0(s.demandMw()) : num(s.powerMw());
-        Op.bf(c, 656, 548, 552, 106, demand ? "REACTOR OUTPUT / DEMAND MINIMUM  JI-202" : "REACTOR OUTPUT  JI-202", out, "MW",
-                demand && !s.meetingDemand() ? 1 : 0, demand && s.meetingDemand() ? Op.OK : 0, 0);
+        Op.tile(c, rx, 490, rw, 140, new Op.F(demand ? "REACTOR OUTPUT / DEMAND MINIMUM" : "REACTOR OUTPUT", out, "MW",
+                demand && !s.meetingDemand() ? 1 : 0, demand && s.meetingDemand() ? Op.OK : 0), null, 28, 68, 0);
         double[] band = OutputBand.range(s);
-        Op.lbar(c, 656, 670, 552, 14, OutputBand.fraction(s), s.meetingDemand() ? Op.OK : Op.WARN, band == null ? -1 : band[0], 48);
+        Op.lbar(c, rx, 640, rw, 28, OutputBand.fraction(s), s.meetingDemand() ? Op.OK : Op.WARN, band == null ? -1 : band[0], 48);
+        Op.t(c, "JI-202", rx, 687, 15, Op.DIM2);
     }
 
     private static void fuelCells(Canvas c, float x, float y, float w, float h, Snapshot s) {
@@ -407,13 +442,19 @@ public final class MonitorScreens {
             }
         }
         c.rect(x + 0.2F * w - 1.25F, y - 4, 2.5F, h + 8, Op.WARN);
-        float lx = x;
+        java.util.List<Integer> shown = new java.util.ArrayList<>();
+        float total = 0;
         for (int k = 0; k < count.length; k++) {
             if (count[k] == 0 && !(loaded == 0 && k < 3)) continue;
-            String name = CellType.values()[k].display.toUpperCase(Locale.ROOT);
-            if (lx + 16 + Op.width(c, name, 11) > x + w) break;
-            c.rect(lx, y + 28, 10, 10, CELL_COLORS[k]);
-            lx += 16 + Op.t(c, name, lx + 16, y + 37, 11, Op.DIM2) + 14;
+            float entry = 21 + Op.width(c, CellType.values()[k].display.toUpperCase(Locale.ROOT), 20) + (shown.isEmpty() ? 0 : 16);
+            if (total + entry > w - 90) break;
+            total += entry;
+            shown.add(k);
+        }
+        float lx = x + w - total;
+        for (int k : shown) {
+            c.rect(lx, y + h + 5, 15, 15, CELL_COLORS[k]);
+            lx += 21 + Op.t(c, CellType.values()[k].display.toUpperCase(Locale.ROOT), lx + 21, y + h + 19, 20, Op.TX) + 16;
         }
     }
 
@@ -450,6 +491,7 @@ public final class MonitorScreens {
     }
 
     private static final int[] CELL_COLORS = cellColors();
+    private static final int CELL_UNLOCKED = 0xFFA0102A;
 
     private static int[] cellColors() {
         dev.mirny.zarya.common.CellType[] types = dev.mirny.zarya.common.CellType.values();

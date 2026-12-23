@@ -13,7 +13,7 @@ public final class EvacTiming {
             case BLUE -> 18;
             case AMBER -> 15;
             case RED -> 12;
-            case DELTA, GAMMA, EPSILON, OMEGA -> MINIMUM_MINUTES;
+            case DELTA, GAMMA, EPSILON, OMEGA, ALPHA -> MINIMUM_MINUTES;
         };
     }
 

@@ -149,37 +149,34 @@ public final class MiniScreens {
         Op.F[] f = vitals(s);
         switch (size) {
             case W3H2 -> {
-                float stH = 150;
-                float gH = y1 - y - stH - 12;
-                float lw = 720;
-                Op.grid(c, 14, y, lw, gH, f, 2, 10);
+                float gH = y1 - y;
+                float lw = 740;
                 float rx = 14 + lw + 12;
                 float rw = w - 28 - lw - 12;
-                Op.blk(c, rx, y, rw, gH, "REACTOR");
-                float u = Math.min(78, (gH - 40) / 3.1F);
-                ReactorFan.draw(c, rx + rw / 2, y + 26 + (gH - 26) / 2 + 4, u, MonitorScreens.lasers(s, 0, 8), MonitorScreens.live(s), false);
-                Op.blk(c, 14, y + gH + 12, w - 28, stH, "STATUS");
+                boolean live = MonitorScreens.live(s);
                 int tripped = 0;
                 for (int i = 0; i < ReactorConstants.CBLS; i++) if (s.tripped(i)) tripped++;
-                boolean live = MonitorScreens.live(s);
                 String lasers = tripped > 0 ? tripped + " TRIPPED" : live ? ReactorConstants.CBLS + " / " + ReactorConstants.CBLS : "OFFLINE";
                 int ic = MonitorScreens.integrityColor(s.integrity());
                 double rate = TempRate.rate(s.temp(), time);
-                Op.F[] st = {
-                        new Op.F("STATE", phase.display, "", 0, pc),
-                        new Op.F("MRSA INTEGRITY", s.auxiliaryShielding() ? MonitorScreens.AUXILIARY : Op.pct(s.integrity()) + " %", "", 0,
-                                s.auxiliaryShielding() ? Op.AUX_YELLOW : ic == RED ? Op.AL : ic == AMBER ? Op.WARN : Op.OK),
-                        Op.F.rate("DELTA", rate,
-                                rate >= ReactorTemps.RATE_WARN_K ? Op.WARN : rate <= -ReactorTemps.RATE_WARN_K ? Op.OK : Op.FV),
-                        new Op.F("LASERS", lasers, "", 0, tripped > 0 ? Op.AL : live ? Op.OK : Op.DIM2)};
-                float cw = (w - 28 - 28 - 3 * 14) / 4;
-                for (int i = 0; i < 4; i++) {
-                    Op.bf(c, 28 + i * (cw + 14), y + gH + 44, cw, stH - 58, st[i], 30);
-                }
+                Op.F[] all = java.util.Arrays.copyOf(f, f.length + 4);
+                all[f.length] = new Op.F("STATE", phase.display, "", 0, pc);
+                all[f.length + 1] = new Op.F("MRSA INTEGRITY", s.auxiliaryShielding() ? MonitorScreens.AUXILIARY : Op.pct(s.integrity()),
+                        s.auxiliaryShielding() ? "" : "%", 0,
+                        s.auxiliaryShielding() ? Op.AUX_YELLOW : ic == RED ? Op.AL : ic == AMBER ? Op.WARN : 0);
+                all[f.length + 2] = Op.F.rate("DELTA", rate,
+                        rate >= ReactorTemps.RATE_WARN_K ? Op.WARN : rate <= -ReactorTemps.RATE_WARN_K ? Op.OK : Op.FV);
+                all[f.length + 3] = new Op.F("LASERS", lasers, "", 0, tripped > 0 ? Op.AL : live ? Op.OK : Op.DIM2);
+                float namePx = 27;
+                Op.grid(c, 14, y, lw, gH + Math.max(13, namePx * 0.56F) + 4, all, 2, 12, namePx);
+                Op.blk(c, rx, y, rw, gH, "REACTOR", 26);
+                float u = Math.min(105, (gH - 42) / 3.1F);
+                ReactorFan.draw(c, rx + rw / 2, y + 42 + (gH - 42) / 2, u, MonitorScreens.lasers(s, 0, 8), MonitorScreens.live(s),
+                        ReactorFan.Labels.NONE);
             }
-            case W3H1 -> Op.grid(c, 14, y, w - 28, y1 - y, f, 3, 12);
-            case W2H1 -> Op.grid(c, 14, y, w - 28, y1 - y, java.util.Arrays.copyOf(f, 4), 2, 12);
-            case W1H2 -> Op.grid(c, 14, y, w - 28, y1 - y, java.util.Arrays.copyOf(f, 5), 1, 12);
+            case W3H1 -> Op.grid(c, 14, y, w - 28, y1 - y, f, 3, 12, 27);
+            case W2H1 -> Op.grid(c, 14, y, w - 28, y1 - y, java.util.Arrays.copyOf(f, 4), 2, 12, 27);
+            case W1H2 -> Op.grid(c, 14, y, w - 28, y1 - y, java.util.Arrays.copyOf(f, 5), 1, 12, 23);
         }
     }
 

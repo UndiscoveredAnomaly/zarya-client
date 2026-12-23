@@ -62,11 +62,10 @@ public final class QpuStatusScreen {
             int col = opColour(health, pulled);
             float x = 14 + i * (pw + 12);
             Op.fpl(c, x, y, pw, ph, "QPU " + (i + 1), null, 0);
-            float size = Math.min(pw - 80, ph - 190);
+            float size = Math.min(280, Math.min(pw - 60, ph - 200));
             float cx = x + pw / 2;
-            float cy = y + 36 + (ph - 36 - 70) / 2;
             float x0 = cx - size / 2;
-            float y0 = cy - size / 2;
+            float y0 = y + 100;
             c.rect(x0, y0, size, size, pulled ? Op.DIM : col);
             c.rect(x0 + 10, y0 + 10, size - 20, size - 20, Op.PAN2);
             float cell = (size - 60) / 3;
@@ -77,7 +76,7 @@ public final class QpuStatusScreen {
                 }
             }
             String text = label(health, pulled);
-            Op.tc(c, text, cx, y + ph - 28, Op.fit(c, text, 40, pw - 24), col);
+            Op.tc(c, text, cx, y + ph - 40, Op.fit(c, text, 62, pw - 24), col);
         }
     }
 }

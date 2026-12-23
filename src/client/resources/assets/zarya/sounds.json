@@ -323,6 +323,19 @@
       }
     ]
   },
+  "sfx.ambience_nuke": {
+    "sounds": [
+      "zarya:ambience_nuke"
+    ]
+  },
+  "sfx.ambience_foundation": {
+    "sounds": [
+      {
+        "name": "zarya:ambience_foundation",
+        "volume": 0.3
+      }
+    ]
+  },
   "sfx.power_failure": {
     "sounds": [
       "zarya:power_failure"
@@ -352,6 +365,9 @@
     ]
   },
   "sfx.shift_grade_z": {
+    "sounds": []
+  },
+  "sfx.shift_grade_nuke": {
     "sounds": []
   },
   "sfx.shift_grade_f": {
@@ -605,6 +621,18 @@
       "zarya_ss13:tool/change_jaws"
     ]
   },
+  "sfx.doorjack_spark": {
+    "sounds": [
+      { "name": "zarya_ss13:door/doorjack_spark_1", "attenuation_distance": 4 },
+      { "name": "zarya_ss13:door/doorjack_spark_2", "attenuation_distance": 4 },
+      { "name": "zarya_ss13:door/doorjack_spark_3", "attenuation_distance": 4 }
+    ]
+  },
+  "sfx.doorjack_alert": {
+    "sounds": [
+      { "name": "zarya_ss13:door/doorjack_alert", "attenuation_distance": 6 }
+    ]
+  },
   "tool.sparks": {
     "sounds": [
       "zarya_ss13:tool/sparks4"
@@ -650,6 +678,63 @@
         "name": "zarya:generator_shutdown",
         "attenuation_distance": 40
       }
+    ]
+  },
+  "sfx.alert_alpha": {
+    "sounds": [
+      "zarya_ss13:nuke/delta"
+    ]
+  },
+  "nuke.key": {
+    "sounds": [
+      "zarya_ss13:nuke/terminal_button01",
+      "zarya_ss13:nuke/terminal_button02",
+      "zarya_ss13:nuke/terminal_button03",
+      "zarya_ss13:nuke/terminal_button04",
+      "zarya_ss13:nuke/terminal_button05",
+      "zarya_ss13:nuke/terminal_button06",
+      "zarya_ss13:nuke/terminal_button07",
+      "zarya_ss13:nuke/terminal_button08"
+    ]
+  },
+  "nuke.beep": {
+    "sounds": [
+      "zarya_ss13:nuke/general_beep"
+    ]
+  },
+  "nuke.refused": {
+    "sounds": [
+      "zarya_ss13:nuke/angry_beep"
+    ]
+  },
+  "nuke.confirm": {
+    "sounds": [
+      "zarya_ss13:nuke/confirm_beep"
+    ]
+  },
+  "nuke.disk": {
+    "sounds": [
+      "zarya_ss13:nuke/terminal_insert_disc"
+    ]
+  },
+  "nuke.timer": {
+    "sounds": [
+      "zarya_ss13:nuke/timer"
+    ]
+  },
+  "nuke.alarm": {
+    "sounds": [
+      "zarya_ss13:nuke/alarm_delta"
+    ]
+  },
+  "nuke.zero": {
+    "sounds": [
+      "zarya_ss13:nuke/nuke_alarm"
+    ]
+  },
+  "nuke.countdown": {
+    "sounds": [
+      "zarya_ss13:nuke/delta_countdown"
     ]
   }
 }

@@ -40,6 +40,7 @@ public final class MachineItemRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private static Look look(ItemStack stack) {
+        if (stack.getItem() instanceof dev.mirny.zarya.item.NukeDiskItem) return new Look("nuke_disk", null, null);
         if (stack.getItem() instanceof RepairPartItem item) {
             RepairPart part = item.part();
             return switch (part) {
@@ -66,7 +67,7 @@ public final class MachineItemRenderer extends BlockEntityWithoutLevelRenderer {
         List<Integer> out = new ArrayList<>();
         for (int p = 0; p < model.partNames.length; p++) {
             String name = model.partNames[p];
-            if (look.parts == null ? !broken(name) : look.parts.contains(name)) out.add(p);
+            if (look.parts == null ? !broken(name) && !name.equals("nuke_disk_inserted") : look.parts.contains(name)) out.add(p);
         }
         return out;
     }
@@ -111,6 +112,9 @@ public final class MachineItemRenderer extends BlockEntityWithoutLevelRenderer {
                 VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
                 PanelRenderer.write(vc, pose.last(), data, 0, 0, 0, null, 0, 0, light);
             }
+            String name = model.partNames[p];
+            Labels.item(look.model, name, pose.last(), buffers, light);
+            if (look.channel != null && name.equals("channel")) Labels.item(look.model, "name_" + look.channel, pose.last(), buffers, light);
         }
         pose.popPose();
     }

@@ -45,7 +45,7 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
 
     @Override
     public AABB getRenderBoundingBox(MonitorBE be) {
-        return AABB.INFINITE;
+        return new AABB(be.getBlockPos()).inflate(6);
     }
 
     @Override
@@ -56,6 +56,7 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
     @Override
     public void render(MonitorBE monitor, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
                        int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(monitor))) return;
         Direction facing = monitor.getBlockState().getValue(MonitorBlock.FACING);
         MonitorKind kind = monitor.kind();
         Snapshot raw = ClientState.get();
@@ -80,15 +81,17 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
                 0, -c * UNIT, -s * UNIT, 0,
                 0, -s * UNIT, c * UNIT, 0,
                 -0.5F + BEZEL, -0.5F + down * c, -0.25F + down * s, 1);
-        Painter painter = new Painter(new Matrix4f(cell).mul(plane), buffers, font);
-        if (kind.admin()) {
-            dev.mirny.zarya.client.monitor.AdminScreens.draw(painter, kind, raw, AdminState.get(), ShiftHud.elapsed(), time);
-        } else {
-            MonitorScreens.draw(dev.mirny.zarya.client.monitor.Readouts.canvas(painter, raw), kind, snapshot, time, ClientState.bootAge(),
-                    ClientState.bsodAge(), ClientState.countdown(), ClientState.purgeAge());
-            dev.mirny.zarya.client.monitor.Readouts.glitch(painter, raw, MonitorScreens.W, MonitorScreens.H);
-        }
-        painter.flush();
+        ScreenCache.draw(monitor, cell, plane, buffers, font, painter -> {
+            if (NukeClient.takesOver(raw)) {
+                NukeClient.takeOver(painter, MonitorScreens.W, MonitorScreens.H);
+            } else if (kind.admin()) {
+                dev.mirny.zarya.client.monitor.AdminScreens.draw(painter, kind, raw, AdminState.get(), ShiftHud.elapsed(), time);
+            } else {
+                MonitorScreens.draw(dev.mirny.zarya.client.monitor.Readouts.canvas(painter, raw), kind, snapshot, time, ClientState.bootAge(),
+                        ClientState.bsodAge(), ClientState.countdown(), ClientState.purgeAge());
+                dev.mirny.zarya.client.monitor.Readouts.glitch(painter, raw, MonitorScreens.W, MonitorScreens.H);
+            }
+        });
 
         pose.popPose();
     }
@@ -165,7 +168,13 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
         private final Matrix4f m;
         private final MultiBufferSource buffers;
         private final Font font;
-        private final List<Runnable> texts = new ArrayList<>();
+        private record Text(String text, float x, float y, float scale, int argb) {
+        }
+
+        record Content(float[] shapes, List<?> texts) {
+        }
+
+        private final List<Text> texts = new ArrayList<>();
         private float[] shapes = new float[16384];
         private int size;
         private float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
@@ -224,14 +233,21 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
 
         @Override
         public void text(String text, float x, float y, float scale, int argb) {
-            Matrix4f t = new Matrix4f(m).translate(x, y, 0).scale(scale, scale, 1F);
-            texts.add(() -> font.drawInBatch(text, 0, 0, argb, false, t, buffers, Font.DisplayMode.POLYGON_OFFSET, 0,
-                    LightTexture.FULL_BRIGHT));
+            texts.add(new Text(text, x, y, scale, argb));
         }
 
         @Override
         public float textWidth(String text, float scale) {
             return font.width(text) * scale;
+        }
+
+        boolean matches(Content other) {
+            return other != null && java.util.Arrays.equals(shapes, 0, size, other.shapes(), 0, other.shapes().length)
+                    && texts.equals(other.texts());
+        }
+
+        Content content() {
+            return new Content(java.util.Arrays.copyOf(shapes, size), List.copyOf(texts));
         }
 
         void flush() {
@@ -253,7 +269,11 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
                 }
                 size = 0;
             }
-            texts.forEach(Runnable::run);
+            for (Text text : texts) {
+                Matrix4f t = new Matrix4f(m).translate(text.x(), text.y(), 0).scale(text.scale(), text.scale(), 1F);
+                font.drawInBatch(text.text(), 0, 0, text.argb(), false, t, buffers, Font.DisplayMode.POLYGON_OFFSET, 0,
+                        LightTexture.FULL_BRIGHT);
+            }
             texts.clear();
         }
 

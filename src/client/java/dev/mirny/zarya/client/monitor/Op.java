@@ -117,23 +117,10 @@ final class Op {
         c.rect(cx - r, cy - r, 2 * r, 2 * r, col);
     }
 
-    static void blk(Canvas c, float x, float y, float w, float h, String title) {
-        box(c, x, y, w, h, PAN, DIM, 1.5F);
-        box(c, x, y, w, 26, HDR, DIM, 1.5F);
-        t(c, title, x + 10, y + 18, 13, LINE);
-    }
-
-    static void blk24(Canvas c, float x, float y, float w, float h, String title) {
-        box(c, x, y, w, h, PAN, DIM, 1.5F);
-        box(c, x, y, w, 24, HDR, DIM, 1.5F);
-        t(c, title, x + 10, y + 17, 13, LINE);
-    }
-
     static void blk(Canvas c, float x, float y, float w, float h, String title, float px) {
-        float hh = px * 2;
         box(c, x, y, w, h, PAN, DIM, 1.5F);
-        box(c, x, y, w, hh, HDR, DIM, 1.5F);
-        t(c, title, x + px * 0.75F, y + hh / 2 + px * 0.35F, px, LINE);
+        box(c, x, y, w, px * 1.6F, HDR, DIM, 1.5F);
+        t(c, title, x + 12, y + px * 1.15F, fit(c, title, px, w - 24), LINE);
     }
 
     static void bar(Canvas c, float w, float hh, String title, float px, String status, int statusCol) {
@@ -148,48 +135,55 @@ final class Op {
 
     static void fpl(Canvas c, float x, float y, float w, float h, String title, String badge, int badgeCol) {
         box(c, x, y, w, h, PAN, DIM, 1.5F);
-        box(c, x, y, w, 32, HDR, DIM, 1.5F);
-        float bw = badge == null || badge.isEmpty() ? 0 : Math.max(width(c, badge, 13) + 20, 40);
-        t(c, title, x + 12, y + 22, fit(c, title, 17, w - 30 - bw), TX);
-        if (bw > 0) badge(c, x + w - bw - 8, y + 5, bw, 22, badge, badgeCol);
+        box(c, x, y, w, 42, HDR, DIM, 1.5F);
+        float bw = badge == null || badge.isEmpty() ? 0 : Math.min(w * 0.5F, width(c, badge, 18) + 18);
+        t(c, title, x + 12, y + 29, fit(c, title, 25, w - 30 - bw), TX);
+        if (bw > 0) badge(c, x + w - bw - 8, y + 8, bw, 26, badge, badgeCol);
     }
 
     static void badge(Canvas c, float x, float y, float w, float h, String text, int col) {
         c.rect(x, y, w, h, col);
-        tc(c, text, x + w / 2, y + h / 2 + 4.5F, fit(c, text, 13, w - 8), col == DIM || col == AL ? TX : BADGE_INK);
+        tc(c, text, x + w / 2, y + 19, fit(c, text, 18, w - 8), col == DIM || col == AL ? TX : BADGE_INK);
     }
 
     static int state(int st) {
         return st == 2 ? AL : st == 1 ? WARN : OK;
     }
 
-    static void field(Canvas c, float x, float y, float w, String label, String val, String unit, int st) {
-        t(c, label, x, y - 6, fit(c, label, 12, w), DIM2);
-        int bc = st != 0 ? state(st) : DIM;
-        box(c, x, y, w, 30, st == 2 ? AL : FBG, bc, st != 0 ? 2 : 1.5F);
-        int fc = st == 2 ? WHITE : st == 1 ? WARN : FV;
-        float uw = unit.isEmpty() ? 0 : width(c, unit, 12) + 6;
-        if (!unit.isEmpty()) tr(c, unit, x + w - 8, y + 22, 12, st == 2 ? WHITE : DIM2);
-        tr(c, val, x + w - 8 - uw, y + 23, fit(c, val, 21, w - 16 - uw), fc);
+    static void field(Canvas c, float x, float y, float w, float h, String val, String unit, int st, int col, float px) {
+        box(c, x, y, w, h, st == 2 ? AL : FBG, st != 0 ? state(st) : DIM, st != 0 ? 2.5F : 1.5F);
+        int fc = st == 2 ? WHITE : col != 0 ? col : st == 1 ? WARN : FV;
+        float size = px > 0 ? px : h * 0.66F;
+        float upx = Math.max(15, size * 0.45F);
+        float uw = unit.isEmpty() ? 0 : width(c, unit, upx) + 10;
+        size = fit(c, val, size, w - uw - 24);
+        float base = y + h / 2 + size * 0.36F;
+        if (!unit.isEmpty()) tr(c, unit, x + w - 10, base, upx, st == 2 ? WHITE : DIM2);
+        tr(c, val, x + w - 10 - uw, base, size, fc);
     }
 
-    static void field(Canvas c, float x, float y, float w, String label, String val, String unit, int st, int col) {
-        t(c, label, x, y - 6, fit(c, label, 12, w), DIM2);
-        box(c, x, y, w, 30, FBG, st != 0 ? state(st) : DIM, st != 0 ? 2 : 1.5F);
-        float uw = unit.isEmpty() ? 0 : width(c, unit, 12) + 6;
-        if (!unit.isEmpty()) tr(c, unit, x + w - 8, y + 22, 12, DIM2);
-        tr(c, val, x + w - 8 - uw, y + 23, fit(c, val, 21, w - 16 - uw), col);
+    static void tile(Canvas c, float x, float y, float w, float h, F f, String tag, float namePx, float valPx, float tagPx) {
+        String name = f.name();
+        float np = fit(c, name, namePx, w);
+        float tp = tag == null ? 0 : tagPx > 0 ? tagPx : Math.max(13, np * 0.56F);
+        t(c, name, x, y + np * 0.72F, np, TX);
+        float fy = y + np * 0.72F + 8;
+        float fh = h - (fy - y) - (tag == null ? 0 : tp + 4);
+        if (f.kelvin != null || f.rate != null) {
+            float px = valPx > 0 ? valPx : fh * 0.66F;
+            float upx = Math.max(15, px * 0.45F);
+            ReactorTemps.Fit fits = (v, u) -> width(c, v, px * 0.85F)
+                    <= w - (u.isEmpty() ? 0 : width(c, u, upx) + 10) - 16;
+            ReactorTemps.Text text = f.rate != null ? ReactorTemps.formatRate(f.rate, fits) : ReactorTemps.format(f.kelvin, fits);
+            field(c, x, fy, w, fh, text.value(), text.unit(), f.st, f.col, px);
+        } else {
+            field(c, x, fy, w, fh, f.val, f.unit, f.st, f.col, valPx);
+        }
+        if (tag != null && !tag.isEmpty()) t(c, tag, x, y + h, fit(c, tag, tp, w), DIM2);
     }
 
-    static void fieldTemp(Canvas c, float x, float y, float w, String label, double kelvin, int st) {
-        t(c, label, x, y - 6, fit(c, label, 12, w), DIM2);
-        box(c, x, y, w, 30, st == 2 ? AL : FBG, st != 0 ? state(st) : DIM, st != 0 ? 2 : 1.5F);
-        int fc = st == 2 ? WHITE : st == 1 ? WARN : FV;
-        ReactorTemps.Text tf = ReactorTemps.format(kelvin, (v, u) -> width(c, v, 21)
-                + (u.isEmpty() ? 0 : width(c, u, 12) + 6) <= w - 16);
-        float uw = tf.unit().isEmpty() ? 0 : width(c, tf.unit(), 12) + 6;
-        if (!tf.unit().isEmpty()) tr(c, tf.unit(), x + w - 8, y + 22, 12, st == 2 ? WHITE : DIM2);
-        tr(c, tf.value(), x + w - 8 - uw, y + 23, fit(c, tf.value(), 21, w - 16 - uw), fc);
+    static void tile(Canvas c, float x, float y, float w, float h, F f, float namePx, float valPx) {
+        tile(c, x, y, w, h, f, f.tag(), namePx, valPx, 0);
     }
 
     static ReactorTemps.Text temp(Canvas c, double kelvin, float px, float maxW) {
@@ -198,27 +192,6 @@ final class Op {
 
     static ReactorTemps.Text rate(Canvas c, double rate, float px, float maxW) {
         return ReactorTemps.formatRate(rate, (v, u) -> width(c, u.isEmpty() ? v : v + " " + u, px) <= maxW);
-    }
-
-    static void bf(Canvas c, float x, float y, float w, float h, String label, String val, String unit, int st) {
-        bf(c, x, y, w, h, label, val, unit, st, 0, 0);
-    }
-
-    static void bf(Canvas c, float x, float y, float w, float h, String label, String val, String unit, int st, int col,
-                   float fs) {
-        boolean tag = label != null && !label.isEmpty();
-        float by = y + (tag ? 20 : 0);
-        float bh = h - (tag ? 20 : 0);
-        if (tag) t(c, label, x, y + 13, fit(c, label, 13, w), DIM2);
-        box(c, x, by, w, bh, st == 2 ? AL : FBG, st != 0 ? state(st) : DIM, st != 0 ? 2.5F : 1.5F);
-        int fc = col != 0 ? col : st == 2 ? WHITE : st == 1 ? WARN : FV;
-        float px = fs > 0 ? fs : Math.min(bh * 0.58F, 76);
-        float upx = Math.max(13, Math.min(px, 40) * 0.32F);
-        float uw = unit.isEmpty() ? 12 : width(c, unit, upx) + 22;
-        px = fit(c, val, px, w - uw - 16);
-        float base = by + bh / 2 + px * 0.35F;
-        tr(c, val, x + w - uw, base, px, fc);
-        if (!unit.isEmpty()) tr(c, unit, x + w - 12, base, upx, DIM2);
     }
 
     static void lbar(Canvas c, float x, float y, float w, float h, double f, int col, double lim, int n) {
@@ -239,22 +212,29 @@ final class Op {
         float cw = w / labels.length;
         for (int i = 0; i < labels.length; i++) {
             boolean on = i == sel;
-            box(c, x + i * cw, y, cw - 3, h, on ? BTN_ON : FBG, on ? LINE : DIM, 1.5F);
-            tc(c, labels[i], x + i * cw + cw / 2 - 1.5F, y + h - 7, fit(c, labels[i], 12, cw - 8), on ? TX : DIM2);
+            box(c, x + i * cw, y, cw - 4, h, on ? BTN_ON : FBG, on ? LINE : DIM, 1.5F);
+            float px = fit(c, labels[i], h * 0.56F, cw - 14);
+            tc(c, labels[i], x + i * cw + cw / 2 - 2, y + h / 2 + px * 0.36F, px, on ? TX : DIM2);
         }
     }
 
-    static void rowF(Canvas c, float x, float y, float w, String label, String val, int col, float sz) {
-        t(c, label, x, y, Math.round(sz * 0.72F), DIM2);
-        tr(c, val, x + w, y, fit(c, val, sz, w * 0.6F), col);
+    static void row(Canvas c, float x, float y, float w, String label, String val, int col, float px) {
+        row(c, x, y, w, label, val, col, px, 0);
+    }
+
+    static void row(Canvas c, float x, float y, float w, String label, String val, int col, float px, int lamp) {
+        float lx = x;
+        if (lamp != 0) {
+            c.rect(x, y - px * 0.6F, px * 0.5F, px * 0.5F, lamp);
+            lx += px * 0.5F + 10;
+        }
+        float lw = t(c, label, lx, y, px * 0.9F, TX);
+        tr(c, val, x + w, y, fit(c, val, px, w - lw - (lx - x) - 14), col);
         hline(c, x, x + w, y + 9, 1, DIM);
     }
 
-    static void rowL(Canvas c, float x, float y, float w, String label, String val, int col, float sz) {
-        sq(c, x + 9, y - 7, 8, col == DIM2 || col == TX ? DIM : col);
-        float lw = t(c, label, x + 28, y, Math.round(sz * 0.72F), DIM2);
-        tr(c, val, x + w, y, fit(c, val, sz, w - 40 - lw), col);
-        hline(c, x, x + w, y + 10, 1, DIM);
+    static int lamp(int col) {
+        return col == DIM2 || col == TX ? DIM : col;
     }
 
     static void stripes(Canvas c, float x, float y, float w, float h) {
@@ -292,47 +272,54 @@ final class Op {
     static float chrome(Canvas c, float w, float h, String title, AlertCode code, String status, int statusCol,
                         String foot, boolean footer) {
         boolean tight = w < 500;
-        float hh = tight ? 104 : h >= 700 && w >= 700 ? 44 : 34;
+        float hh = tight ? 108 : h >= 700 && w >= 700 ? 52 : 44;
         c.rect(0, 0, w, hh, HDR);
         hline(c, 0, w, hh, 1.5F, LINE);
         if (tight) {
-            String[] words = title.split(" ");
+            String[] words = title.split(" +");
             int half = (words.length + 1) / 2;
             String a = String.join(" ", java.util.Arrays.copyOfRange(words, 0, half));
             String b = String.join(" ", java.util.Arrays.copyOfRange(words, half, words.length));
-            t(c, a, 12, 32, fit(c, a, 24, w - 24 - (status == null ? 0 : 90)), TX);
-            t(c, b, 12, 60, fit(c, b, 24, w - 24), TX);
-            if (status != null) tr(c, status, w - 12, 30, fit(c, status, 15, 86), statusCol);
-            if (code != null) codeChip(c, 12, 70, w - 24, 26, code, false, 16);
+            float px = Math.min(fit(c, a, 27, w - 24), fit(c, b, 27, status == null ? w - 24 : w - 130));
+            t(c, a, 12, 30, px, TX);
+            t(c, b, 12, 60, px, TX);
+            if (status != null) tr(c, status, w - 12, 60, fit(c, status, 20, 100), statusCol);
+            if (code != null) codeChip(c, 12, 70, w - 24, 30, code, false, 21);
         } else {
-            float tw = t(c, title, 14, hh * 0.7F, fit(c, title, hh * 0.5F, w * 0.48F), TX);
+            float tw = t(c, title, 14, hh / 2 + fit(c, title, hh * 0.58F, w * 0.48F) * 0.36F,
+                    fit(c, title, hh * 0.58F, w * 0.48F), TX);
             float right = w - 10;
             if (code != null) {
-                String txt = w < 800 ? "CODE " + code.word() : "CODE " + code.word() + "   " + code.strip();
-                float sz = hh * 0.36F;
+                boolean full = w >= 800;
+                String txt = full ? "CODE " + code.word() + "   " + code.strip() : "CODE " + code.word();
+                float sz = hh * 0.42F;
                 float cw = width(c, txt, sz) + 26;
-                codeChip(c, w - cw - 10, hh * 0.16F, cw, hh * 0.68F, code, w >= 800, sz);
+                codeChip(c, w - cw - 10, hh * 0.14F, cw, hh * 0.72F, code, full, sz);
                 right = w - cw - 24;
             }
             if (status != null) {
-                float room = right - (14 + tw + 20);
-                if (room > 30) tr(c, status, right, hh * 0.66F, fit(c, status, hh * 0.4F, room), statusCol);
+                float room = right - tw - 34;
+                if (room > 30) tr(c, status, right, hh / 2 + hh * 0.17F, fit(c, status, hh * 0.48F, room), statusCol);
             }
         }
         if (footer && h >= 500) {
             c.rect(0, h - 34, w, 34, HDR);
             hline(c, 0, w, h - 34, 1.5F, LINE);
-            String f = tight ? foot.split(" - ")[0] : foot;
-            float lampX = tight ? w - 14 : w - 128;
-            t(c, f, 14, h - 12, fit(c, f, tight ? 11 : 14, lampX - 30), DIM2);
-            sq(c, lampX, h - 17, 5, OK);
-            if (!tight) tr(c, "DATUM LINK", w - 14, h - 12, 13, DIM2);
+            if (tight) {
+                String f = foot.split(" - ")[0];
+                t(c, f, 14, h - 11, fit(c, f, 18, w - 50), DIM2);
+                sq(c, w - 19, h - 17, 5, OK);
+            } else {
+                t(c, foot, 14, h - 11, fit(c, foot, 18, w - 190), DIM2);
+                sq(c, w - 137, h - 17, 5, OK);
+                tr(c, "DATUM LINK", w - 14, h - 11, 17, DIM2);
+            }
         }
-        return hh + 14;
+        return hh + 10;
     }
 
     static float bottom(float h, boolean footer) {
-        return footer && h >= 500 ? h - 34 - 12 : h - 8;
+        return footer && h >= 500 ? h - 44 : h - 10;
     }
 
     static String n0(double v) {
@@ -352,6 +339,16 @@ final class Op {
             this(label, val, unit, st, col, null, null);
         }
 
+        String name() {
+            int cut = label.indexOf("  ");
+            return cut < 0 ? label : label.substring(0, cut);
+        }
+
+        String tag() {
+            int cut = label.indexOf("  ");
+            return cut < 0 ? null : label.substring(cut + 2);
+        }
+
         static F temp(String label, double kelvin, int st) {
             return new F(label, null, "K", st, 0, kelvin, null);
         }
@@ -361,47 +358,27 @@ final class Op {
         }
     }
 
-    private static void bfTemp(Canvas c, float x, float y, float w, float h, String label, Double kelvin, Double rate,
-                               int st, int col, float fs) {
-        boolean tag = label != null && !label.isEmpty();
-        float by = y + (tag ? 20 : 0);
-        float bh = h - (tag ? 20 : 0);
-        if (tag) t(c, label, x, y + 13, fit(c, label, 13, w), DIM2);
-        box(c, x, by, w, bh, st == 2 ? AL : FBG, st != 0 ? state(st) : DIM, st != 0 ? 2.5F : 1.5F);
-        int fc = col != 0 ? col : st == 2 ? WHITE : st == 1 ? WARN : FV;
-        float px = fs > 0 ? fs : Math.min(bh * 0.58F, 76);
-        float upx = Math.max(13, Math.min(px, 40) * 0.32F);
-        float valuePx = px;
-        float unitPx = upx;
-        ReactorTemps.Fit fit = (v, u) -> width(c, v, valuePx)
-                <= w - (u.isEmpty() ? 12 : width(c, u, unitPx) + 22) - 16;
-        ReactorTemps.Text t = rate != null
-                ? ReactorTemps.formatRate(rate, fit)
-                : ReactorTemps.format(kelvin, fit);
-        float uw = t.unit().isEmpty() ? 12 : width(c, t.unit(), upx) + 22;
-        px = fit(c, t.value(), px, w - uw - 16);
-        float base = by + bh / 2 + px * 0.35F;
-        tr(c, t.value(), x + w - uw, base, px, fc);
-        if (!t.unit().isEmpty()) tr(c, t.unit(), x + w - 12, base, upx, DIM2);
-    }
-
-    static void bf(Canvas c, float x, float y, float w, float h, F f, float fs) {
-        if (f.kelvin != null || f.rate != null) {
-            bfTemp(c, x, y, w, h, f.label, f.kelvin, f.rate, f.st, f.col, fs);
-        } else {
-            bf(c, x, y, w, h, f.label, f.val, f.unit, f.st, f.col, fs);
-        }
-    }
-
     static void grid(Canvas c, float x, float y, float w, float h, F[] items, int cols, float gap) {
+        grid(c, x, y, w, h, items, cols, gap, 0);
+    }
+
+    static void grid(Canvas c, float x, float y, float w, float h, F[] items, int cols, float gap, float namePx) {
         int rows = (items.length + cols - 1) / cols;
-        float rh = (h - (rows - 1) * gap) / rows;
+        float slot = (h - (rows - 1) * gap) / rows;
+        float rowGap = Math.min(8, slot * 0.05F);
+        float rh = (h - (rows - 1) * (gap + rowGap)) / rows;
         float cw = (w - (cols - 1) * gap) / cols;
+        float np = namePx > 0 ? namePx : Math.max(20, Math.min(32, rh * 0.23F));
+        boolean tagged = false;
+        for (F f : items) {
+            np = fit(c, f.name(), np, cw);
+            tagged |= f.tag() != null;
+        }
+        float vp = Math.min(np * 2, rh * 0.42F);
         for (int i = 0; i < items.length; i++) {
             F f = items[i];
-            float fx = x + (i % cols) * (cw + gap);
-            float fy = y + (i / cols) * (rh + gap);
-            bf(c, fx, fy, cw, rh, f, Math.min(rh * 0.5F, 64));
+            String tag = f.tag() != null ? f.tag() : tagged ? "" : null;
+            tile(c, x + (i % cols) * (cw + gap), y + (i / cols) * (rh + gap + rowGap), cw, rh, f, tag, np, vp, 0);
         }
     }
 

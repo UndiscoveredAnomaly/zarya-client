@@ -81,7 +81,8 @@ public class RackRenderer implements BlockEntityRenderer<RackBE> {
         boolean working = !kind.burning() || RackFire.lightsOn(pos, RackFire.sinceP3(snapshot, ClientState.p4Clock()), seconds);
         boolean lamps = working && withinRange(blockPos);
         boolean covers = !working && overlay.coverPart.length > 0;
-        if (!lamps && !covers && !kind.screen()) return;
+        boolean labels = Labels.has(kind.model()) && !ViewCull.hidden(getRenderBoundingBox(rack));
+        if (!lamps && !covers && !labels && !kind.screen()) return;
         if (lamps) work(rack, overlay, snapshot, seconds, pos);
 
         Direction facing = rack.getBlockState().getValue(RackBlock.FACING);
@@ -114,6 +115,8 @@ public class RackRenderer implements BlockEntityRenderer<RackBE> {
             }
         }
 
+        if (labels) Labels.draw(kind.model(), "static", pose.last(), buffers, light(level, blockPos));
+
         if (kind.screen()) {
             Matrix4f plane = new Matrix4f(
                     -UNIT, 0, 0, 0,
@@ -121,7 +124,8 @@ public class RackRenderer implements BlockEntityRenderer<RackBE> {
                     0, 0, -UNIT, 0,
                     GLASS_LEFT, GLASS_TOP, GLASS_Z, 1);
             MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(plane), buffers, font);
-            RackScreen.draw(painter, snapshot, AnimClock.screenSeconds(level.getGameTime(), partialTick), ClientState.bootAge(), ClientState.bsodAge(), pos);
+            if (NukeClient.takesOver(snapshot)) NukeClient.takeOver(painter, RackScreen.W, RackScreen.H);
+            else RackScreen.draw(painter, snapshot, AnimClock.screenSeconds(level.getGameTime(), partialTick), ClientState.bootAge(), ClientState.bsodAge(), pos);
             painter.flush();
         }
         pose.popPose();

@@ -117,8 +117,8 @@ public final class SynthScreens {
         int bc = done ? Op.OK : Op.DIM2;
         Op.box(c, 14, y, w - 28, 110, Op.PAN, bc, 3);
         c.rect(14, y, 14, 110, bc);
-        Op.t(c, stage, 46, y + 64, Op.fit(c, stage, 58, w * 0.55F), bc);
-        Op.tr(c, lattice ? "LATTICE" : "FIELD COIL", w - 34, y + 66, 26, Op.LINE);
+        Op.t(c, stage, 46, y + 80, Op.fit(c, stage, 70, w * 0.55F), bc);
+        Op.tr(c, lattice ? "LATTICE" : "FIELD COIL", w - 34, y + 76, 42, Op.LINE);
         boolean loading = v.qpu() || !v.qcc();
         String door = v.door() >= 1 ? "OPEN" : v.door() <= 0 ? "SEALED" : String.format(Locale.ROOT, "%d%%", (int) (v.door() * 100));
         String[] names = {"POWER", "QCC", "DOOR", "CHAMBER"};
@@ -132,8 +132,8 @@ public final class SynthScreens {
             float x = 14 + i * (fw + 12);
             int col = ok[i] ? Op.OK : Op.AL;
             Op.fpl(c, x, iy, fw, ih, names[i], null, 0);
-            c.rect(x + fw / 2 - 30, iy + 56, 60, 60, col);
-            Op.tc(c, vals[i], x + fw / 2, iy + 200, Op.fit(c, vals[i], 44, fw - 24), col);
+            c.rect(x + fw / 2 - 36, iy + 66, 72, 72, col);
+            Op.tc(c, vals[i], x + fw / 2, iy + 214, Op.fit(c, vals[i], 52, fw - 24), col);
         }
         String hint;
         int tone;
@@ -154,9 +154,9 @@ public final class SynthScreens {
             tone = Op.OK;
         }
         float ny = iy + ih + 12;
-        Op.blk(c, 14, ny, w - 28, y1 - ny, "NEXT STEP");
-        float px = Op.fit(c, hint, 54, w - 80);
-        Op.tc(c, hint, w / 2, ny + 26 + (y1 - ny - 26) / 2 + px * 0.35F, px, tone);
+        Op.blk(c, 14, ny, w - 28, y1 - ny, "NEXT STEP", 28);
+        float px = Op.fit(c, hint, 62, w - 80);
+        Op.tc(c, hint, w / 2, ny + 44 + (y1 - ny - 44) / 2 + px * 0.35F, px, tone);
     }
 
     private static float check(Canvas c, float x, float y, String label, boolean ok, String good, String bad) {

@@ -2,7 +2,8 @@ package dev.mirny.zarya.client;
 
 import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.zone.ZoneKind;
-import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
@@ -19,8 +20,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public final class ZoneAmbience {
     private static final float VOLUME = 0.5F;
 
-    private static final Map<ZoneKind, DeferredHolder<SoundEvent, SoundEvent>> SOUNDS = new EnumMap<>(ZoneKind.class);
-    private static final Map<ZoneKind, Loop> LOOPS = new EnumMap<>(ZoneKind.class);
+    private static final Map<DeferredHolder<SoundEvent, SoundEvent>, EnumSet<ZoneKind>> SOUNDS = new LinkedHashMap<>();
+    private static final Map<DeferredHolder<SoundEvent, SoundEvent>, Loop> LOOPS = new LinkedHashMap<>();
     private static final MaintenancePlaylist PLAYLIST = new MaintenancePlaylist(new Random());
     private static Track track;
     private static float trackFade;
@@ -28,8 +29,10 @@ public final class ZoneAmbience {
     private static ClientLevel level;
 
     static {
-        SOUNDS.put(ZoneKind.SERVER_ROOM, ModSounds.AMBIENCE_SERVER_ROOM);
-        SOUNDS.put(ZoneKind.ENGINEERING, ModSounds.AMBIENCE_ENGINEERING);
+        SOUNDS.put(ModSounds.AMBIENCE_SERVER_ROOM, EnumSet.of(ZoneKind.SERVER_ROOM));
+        SOUNDS.put(ModSounds.AMBIENCE_ENGINEERING, EnumSet.of(ZoneKind.ENGINEERING));
+        SOUNDS.put(ModSounds.AMBIENCE_NUKE, EnumSet.of(ZoneKind.NUKE, ZoneKind.PRE_NUKE));
+        SOUNDS.put(ModSounds.AMBIENCE_FOUNDATION, EnumSet.of(ZoneKind.FOUNDATION));
     }
 
     private ZoneAmbience() {
@@ -124,8 +127,8 @@ public final class ZoneAmbience {
         }
         var sounds = mc.getSoundManager();
         tickMaintenance(sounds);
-        for (Map.Entry<ZoneKind, DeferredHolder<SoundEvent, SoundEvent>> e : SOUNDS.entrySet()) {
-            boolean inZone = ClientZones.in(e.getKey());
+        for (Map.Entry<DeferredHolder<SoundEvent, SoundEvent>, EnumSet<ZoneKind>> e : SOUNDS.entrySet()) {
+            boolean inZone = e.getValue().stream().anyMatch(ClientZones::in);
             Loop loop = LOOPS.get(e.getKey());
             if (loop != null && !sounds.isActive(loop)) {
                 LOOPS.remove(e.getKey());
@@ -133,7 +136,7 @@ public final class ZoneAmbience {
             }
             if (loop == null) {
                 if (!inZone) continue;
-                loop = new Loop(e.getValue().get());
+                loop = new Loop(e.getKey().get());
                 LOOPS.put(e.getKey(), loop);
                 sounds.play(loop);
             }

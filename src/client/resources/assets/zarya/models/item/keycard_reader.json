@@ -1,5 +1,5 @@
 {
-  "parent": "zarya:block/keycard_reader_off",
+  "parent": "zarya:block/keycard_reader_closed",
   "display": {
     "gui": {
       "rotation": [

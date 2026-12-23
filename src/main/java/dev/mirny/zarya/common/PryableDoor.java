@@ -11,4 +11,6 @@ public interface PryableDoor {
     boolean zarya$handOpens(Level level, BlockPos root);
 
     void zarya$force(Level level, BlockPos root, Player player);
+
+    void zarya$close(Level level, BlockPos root);
 }

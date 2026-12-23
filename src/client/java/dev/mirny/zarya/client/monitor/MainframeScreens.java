@@ -70,7 +70,7 @@ public final class MainframeScreens {
         float y = Op.chrome(c, w, h, "MAINFRAME STATUS", s.alertCode(), down ? "FAILING" : "ONLINE", down ? Op.AL : Op.OK,
                 RackScreen.log(s, (long) Math.floor(time / 2.4), pos), true);
         float y1 = Op.bottom(h, true);
-        float lh = 118;
+        float lh = 104;
         float ah = y1 - y - lh - 12;
         double[] load = new double[8];
         double mean = 0;
@@ -78,18 +78,17 @@ public final class MainframeScreens {
             load[i] = MainframeLive.load(i, s, elapsed, time);
             mean += load[i] / 8;
         }
-        float aw = w * 0.58F;
-        Op.blk(c, 14, y, aw, ah, "PROCESSOR ARRAY");
-        float cw = (aw - 28 - 3 * 10) / 4;
-        float chh = (ah - 40 - 10) / 2;
+        float aw = 640;
+        Op.blk(c, 14, y, aw, ah, "PROCESSOR ARRAY", 26);
+        float cw = (aw - 58) / 4;
+        float chh = (ah - 66) / 2;
         for (int i = 0; i < 8; i++) {
             float x = 28 + (i % 4) * (cw + 10);
-            float yy = y + 34 + (i / 4) * (chh + 10);
+            float yy = y + 52 + (i / 4) * (chh + 10);
             Op.box(c, x, yy, cw, chh, Op.PAN2, Op.DIM, 1.5F);
-            Op.t(c, "P" + (i + 1), x + 12, yy + 24, 16, Op.DIM2);
-            String v = Math.round(load[i] * 100) + "%";
-            Op.tr(c, v, x + cw - 12, yy + chh / 2 + 14, Op.fit(c, v, Math.min(48, chh * 0.4F), cw - 24), Op.FV);
-            Op.lbar(c, x + 12, yy + chh - 30, cw - 24, 14, Math.min(1, load[i]), levelColor(load[i]), -1, 16);
+            Op.t(c, "P" + (i + 1), x + 12, yy + 34, 30, Op.TX);
+            Op.field(c, x + 8, yy + chh / 2 - 32, cw - 16, 64, Math.round(load[i] * 100) + "%", "", 0, 0, 48);
+            Op.lbar(c, x + 10, yy + chh - 38, cw - 20, 28, Math.min(1, load[i]), levelColor(load[i]), -1, 12);
         }
 
         double seed = RackFire.unit(pos, 40) * 100;
@@ -102,13 +101,13 @@ public final class MainframeScreens {
         String[] label = {"MEMORY", "STORAGE", "I/O", "NETWORK"};
         float rx = 14 + aw + 14;
         float rw = w - 14 - rx;
-        Op.blk(c, rx, y, rw, ah, "RESOURCES");
-        float rh = (ah - 40) / 4;
+        Op.blk(c, rx, y, rw, ah, "RESOURCES", 26);
+        float rh = (ah - 46) / 4;
         for (int i = 0; i < 4; i++) {
-            float yy = y + 34 + i * rh;
-            Op.t(c, label[i], rx + 14, yy + 22, 14, Op.DIM2);
-            Op.tr(c, Math.round(value[i] * 100) + "%", rx + rw - 14, yy + rh * 0.55F, Math.min(46, rh * 0.5F), Op.FV);
-            Op.lbar(c, rx + 14, yy + rh - 34, rw - 28, 16, value[i], levelColor(value[i]), -1, 30);
+            float yy = y + 44 + i * rh;
+            Op.t(c, label[i], rx + 14, yy + 34, 32, Op.TX);
+            Op.field(c, rx + rw - 134, yy + 4, 120, 48, Math.round(value[i] * 100) + "%", "", 0, 0, 38);
+            Op.lbar(c, rx + 14, yy + 62, rw - 28, 28, value[i], levelColor(value[i]), -1, 30);
         }
 
         float ly = y + ah + 12;
@@ -123,11 +122,11 @@ public final class MainframeScreens {
         for (int i = 0; i < 5; i++) {
             float x = 14 + i * (tw + 10);
             Op.box(c, x, ly, tw, lh, Op.PAN, Op.DIM, 1.5F);
-            Op.t(c, name[i], x + 12, ly + 24, 14, Op.DIM2);
+            Op.t(c, name[i], x + 12, ly + 36, 30, Op.TX);
             boolean lamp = colour[i] != Op.TX;
-            if (lamp) Op.sq(c, x + 22, ly + lh - 34, 8, colour[i] == Op.DIM2 ? Op.DIM : colour[i]);
-            float vx = x + (lamp ? 42 : 12);
-            Op.t(c, state[i], vx, ly + lh - 26, Op.fit(c, state[i], 26, x + tw - 10 - vx), colour[i]);
+            if (lamp) c.rect(x + 12, ly + 64, 16, 16, Op.lamp(colour[i]));
+            float vx = x + (lamp ? 36 : 12);
+            Op.t(c, state[i], vx, ly + 84, Op.fit(c, state[i], lamp ? 31 : 33, x + tw - 10 - vx), colour[i]);
         }
     }
 
@@ -141,31 +140,30 @@ public final class MainframeScreens {
                 ? "ALL SAFETY INTERLOCKS HOLDING." : "SAFETY INTERLOCK FAULT.";
         float y = Op.chrome(c, w, h, "SAFETY AND NETWORK", s.alertCode(), state, stateColor, foot, true);
         float y1 = Op.bottom(h, true);
-        float nh = 210;
+        float nh = 200;
         float ih = y1 - y - nh - 12;
-        Op.blk(c, 14, y, w - 28, ih, "SAFETY INTERLOCKS");
+        Op.blk(c, 14, y, w - 28, ih, "SAFETY INTERLOCKS", 26);
         float tw = (w - 28 - 28 - 3 * 12) / 4;
-        float th = (ih - 40 - 12) / 2;
+        float th = (ih - 74) / 2;
         for (int i = 0; i < MainframeLive.INTERLOCKS; i++) {
             float x = 28 + (i % 4) * (tw + 12);
-            float yy = y + 34 + (i / 4) * (th + 12);
+            float yy = y + 52 + (i / 4) * (th + 10);
             boolean ok = MainframeLive.lamp("mf_si_" + (i + 1) + "_ok", s, elapsed, time);
             boolean fault = MainframeLive.lamp("mf_si_" + (i + 1) + "_fault", s, elapsed, time);
             int colour = ok ? Op.OK : fault ? Op.AL : Op.DIM;
             Op.box(c, x, yy, tw, th, Op.PAN2, Op.DIM, 1.5F);
             c.rect(x, yy, 10, th, colour);
             String n = MainframeLive.INTERLOCK_NAMES[i];
-            Op.t(c, n, x + 24, yy + 28, Op.fit(c, n, 16, tw - 34), ok || fault ? Op.TX : Op.DIM2);
+            Op.t(c, n, x + 22, yy + 38, Op.fit(c, n, 28, tw - 30), ok || fault ? Op.TX : Op.DIM2);
             String v = ok ? "HOLDING" : fault ? "FAULT" : "---";
-            Op.t(c, v, x + 24, yy + th - 22, Op.fit(c, v, 26, tw - 34), colour == Op.DIM ? Op.DIM2 : colour);
+            Op.t(c, v, x + 22, yy + th - 22, Op.fit(c, v, 48, tw - 34), colour == Op.DIM ? Op.DIM2 : colour);
         }
         float ny = y + ih + 12;
-        Op.blk(c, 14, ny, w - 28, nh, "FACILITY NETWORK");
+        Op.blk(c, 14, ny, w - 28, nh, "FACILITY NETWORK", 26);
         String[] id = {"datum", "aeas", "node"};
         String[] label = {"DATUM LINK", "AEAS LINK", "TELECOM NODE", "RCMS LINK"};
-        float nw = (w - 28 - 28 - 3 * 12) / 4;
         for (int i = 0; i < 4; i++) {
-            float x = 28 + i * (nw + 12);
+            float x = 28 + i * (tw + 12);
             String word;
             int col;
             if (i < 3) {
@@ -176,15 +174,15 @@ public final class MainframeScreens {
                 word = cut ? "SEVERED" : "CONNECTED";
                 col = cut ? Op.AL : Op.OK;
             }
-            Op.box(c, x, ny + 34, nw, nh - 46, Op.PAN2, Op.DIM, 1.5F);
-            Op.t(c, label[i], x + 14, ny + 58, Op.fit(c, label[i], 15, nw - 28), Op.DIM2);
-            Op.t(c, word, x + 14, ny + 96, Op.fit(c, word, 30, nw - 28), col);
+            Op.box(c, x, ny + 50, tw, nh - 60, Op.PAN2, Op.DIM, 1.5F);
+            Op.t(c, label[i], x + 14, ny + 82, Op.fit(c, label[i], 30, tw - 28), Op.TX);
+            Op.t(c, word, x + 14, ny + 132, Op.fit(c, word, 42, tw - 28), col);
             if (i < 3) {
-                float seg = (nw - 28) / 12;
+                float seg = (tw - 28) / 12;
                 for (int k = 0; k < 12; k++) {
                     boolean on = MainframeLive.lamp("mf_net_" + id[i] + "_" + k, s, elapsed, time);
-                    if (on) c.rect(x + 14 + k * seg, ny + nh - 44, seg - 2.5F, 12, col);
-                    else Op.box(c, x + 14 + k * seg, ny + nh - 44, seg - 2.5F, 12, Op.PAN2, Op.DIM, 1);
+                    if (on) c.rect(x + 14 + k * seg, ny + nh - 44, seg - 2.5F, 24, col);
+                    else Op.box(c, x + 14 + k * seg, ny + nh - 44, seg - 2.5F, 24, Op.PAN2, Op.DIM, 1);
                 }
             }
         }

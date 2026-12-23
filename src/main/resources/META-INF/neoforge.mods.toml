@@ -36,7 +36,7 @@ side = "BOTH"
 [[dependencies.zarya]]
 modId = "figura"
 type = "required"
-versionRange = "[0.1.6,0.2)"
+versionRange = "[0.1.6,0.1.7)"
 ordering = "NONE"
 side = "CLIENT"
 

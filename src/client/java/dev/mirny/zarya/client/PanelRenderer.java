@@ -48,18 +48,16 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
     }
 
     @Override
-    public boolean shouldRenderOffScreen(ConsoleBE be) {
-        return true;
-    }
-
-    @Override
     public AABB getRenderBoundingBox(ConsoleBE be) {
-        return AABB.INFINITE;
+        PanelDef def = be.def();
+        Direction facing = be.getBlockState().getValue(ConsoleBlock.FACING);
+        net.minecraft.core.BlockPos far = be.getBlockPos().relative(ConsoleBlock.rightOf(facing), def.width() - 1).above(def.height() - 1);
+        return new AABB(be.getBlockPos()).minmax(new AABB(far)).inflate(1);
     }
 
     @Override
     public int getViewDistance() {
-        return 512;
+        return 96;
     }
 
     private static int deckLight(Level level, ConsoleBE console) {
@@ -118,15 +116,23 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         pose.translate(1.0 - def.width(), 0, 0);
         pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
 
+        int fixed = model.part("static");
         for (int t = 0; t < model.textures.length; t++) {
+            if (!moves(model, fixed, t)) continue;
             VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(model.textures[t]));
             int quadLight = model.emissive[t] ? LightTexture.FULL_BRIGHT : light;
             for (int p = 0; p < parts; p++) {
+                if (p == fixed) continue;
                 float[] data = model.parts[p][t];
                 float[] o = offsets[p];
                 write(vc, pose.last(), data, o == null ? 0 : o[0], o == null ? 0 : o[1], o == null ? 0 : o[2], turns[p],
                         lit[p] == null ? 0 : lit[p][0], lit[p] == null ? 0 : lit[p][1], quadLight);
             }
+        }
+        for (int p = 0; p < parts; p++) {
+            float[] o = offsets[p];
+            Labels.draw(def.id(), model.partNames[p], pose.last(), buffers, light,
+                    o == null ? 0 : o[0], o == null ? 0 : o[1], o == null ? 0 : o[2]);
         }
         if (def == PanelDefs.OVERCLOCK && withinRange(console.getBlockPos())) {
             Matrix4f plane = new Matrix4f(
@@ -135,10 +141,18 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
                     0, 0, -SCREEN_UNIT, 0,
                     SCREEN_LEFT, SCREEN_TOP, SCREEN_Z, 1);
             MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(plane), buffers, font);
-            OverclockScreen.draw(painter, snapshot, AnimClock.screenSeconds(now, partialTick));
+            if (NukeClient.takesOver(snapshot)) NukeClient.takeOver(painter, OverclockScreen.W, OverclockScreen.H);
+            else OverclockScreen.draw(painter, snapshot, AnimClock.screenSeconds(now, partialTick));
             painter.flush();
         }
         pose.popPose();
+    }
+
+    private static boolean moves(PanelModel model, int fixed, int texture) {
+        for (int p = 0; p < model.partNames.length; p++) {
+            if (p != fixed && model.parts[p][texture].length > 0) return true;
+        }
+        return false;
     }
 
     private static boolean withinRange(net.minecraft.core.BlockPos pos) {

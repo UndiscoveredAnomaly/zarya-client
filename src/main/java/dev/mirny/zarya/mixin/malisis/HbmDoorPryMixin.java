@@ -44,4 +44,9 @@ public abstract class HbmDoorPryMixin implements PryableDoor {
     public void zarya$force(Level level, BlockPos root, Player player) {
         setDoorOpen(level, root, true, player);
     }
+
+    @Override
+    public void zarya$close(Level level, BlockPos root) {
+        setDoorOpen(level, root, false, null);
+    }
 }

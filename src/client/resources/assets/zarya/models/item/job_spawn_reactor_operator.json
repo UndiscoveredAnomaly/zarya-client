@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "zarya:block/job_spawn"
+    "layer0": "zarya_ss13:block/job_spawn/reactor_operator"
   }
 }

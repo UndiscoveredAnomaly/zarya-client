@@ -78,6 +78,18 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void followSound(net.minecraft.resources.ResourceLocation sound, net.minecraft.sounds.SoundSource source, float volume) {
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(sound,
+                source, volume, 1.0F, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom(), false, 0,
+                net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE, 0, 0, 0, true));
+    }
+
+    @Override
+    public void nuke(dev.mirny.zarya.common.NukeView view) {
+        NukeClient.accept(view);
+    }
+
+    @Override
     public void cyclotron(dev.mirny.zarya.common.CyclotronView view) {
         CyclotronState.set(view);
     }
@@ -241,12 +253,23 @@ public final class ClientLogicImpl implements ClientLogic {
             GeneratorSounds.tick(machine);
             return;
         }
-        if (machine.kind() != dev.mirny.zarya.block.MachineKind.COOLANT_PIPE || machine.hidden("pipe_cracked") || !machine.running()) return;
+        boolean upright = machine.kind() == dev.mirny.zarya.block.MachineKind.COOLANT_PIPE_VERTICAL;
+        if (!upright && machine.kind() != dev.mirny.zarya.block.MachineKind.COOLANT_PIPE || machine.hidden("pipe_cracked") || !machine.running()) return;
         net.minecraft.world.level.Level level = machine.getLevel();
         if (level == null) return;
         dev.mirny.zarya.block.MachineShape shape = machine.kind().shape();
         int quarter = dev.mirny.zarya.block.MachineBlock.quarter(machine.getBlockState());
-        CoolantJet.spray(level, machine.getBlockPos(), shape, quarter);
+        CoolantJet.spray(level, machine.getBlockPos(), shape, quarter, upright);
         CoolantSpraySound.keep(machine);
+    }
+
+    @Override
+    public void cblEmitterTick(dev.mirny.zarya.block.CblEmitterBE be) {
+        CblEmitterRenderer.tick(be);
+    }
+
+    @Override
+    public void mrsaTick(dev.mirny.zarya.block.MrsaBE be) {
+        MrsaRenderer.tick(be);
     }
 }

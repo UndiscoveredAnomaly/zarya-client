@@ -57,8 +57,8 @@ final class DatumTerminalScreen {
                 "PRESSURE", String.format(Locale.ROOT, "%,.0f KPA", s.pressure()), TerminalText.WHITE);
         table(c, row++, x, origin, scale, "STRESS", String.format(Locale.ROOT, "%.0f %%", s.stress()), stressColour(s.stress()),
                 "INTEGRITY", String.format(Locale.ROOT, "%.0f %%", s.integrity()), TerminalText.WHITE);
-        table(c, row++, x, origin, scale, "FUEL", String.format(Locale.ROOT, "%.0f %%", s.fuel()),
-                s.fuel() < 20 ? TerminalText.AMBER : TerminalText.GREEN,
+        table(c, row++, x, origin, scale, "FUEL", Double.isNaN(s.fuel()) ? "ERR" : String.format(Locale.ROOT, "%.0f %%", s.fuel()),
+                Double.isNaN(s.fuel()) || s.fuel() < 20 ? TerminalText.AMBER : TerminalText.GREEN,
                 "COOLANT", String.format(Locale.ROOT, "%.0f %%", s.coolant()), TerminalText.WHITE);
         String mass = String.format(Locale.ROOT, "R1 %.0f%%  R2 %.0f%%", s.massLevel()[0], s.massLevel()[1]);
         table(c, row++, x, origin, scale, "M.A.S.S.", mass, TerminalText.WHITE,

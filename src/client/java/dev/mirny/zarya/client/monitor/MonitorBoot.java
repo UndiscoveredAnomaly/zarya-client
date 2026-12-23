@@ -6,6 +6,7 @@ import dev.mirny.zarya.common.ReactorConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntToDoubleFunction;
 
 final class MonitorBoot {
     private static final int BLACK = 0xFF010305;
@@ -23,11 +24,12 @@ final class MonitorBoot {
     private static final float TOP = 10;
     private static final float STAMP_WIDTH = 58;
     private static final float MINI_SCALE = 1F;
+    private static final float SMALL_SCALE = 0.6F;
     private static final float MINI_LINE = 10.5F;
     private static final float MINI_STAMP_WIDTH = 46;
     private static final double HOLD = 0.9;
 
-    private record Line(String text, String status, int color, int statusColor) {
+    record Line(String text, String status, int color, int statusColor) {
     }
 
     private static final List<Line>[] LOGS = buildLogs(false);
@@ -65,6 +67,23 @@ final class MonitorBoot {
         drawLog(c, MAINFRAME_LOG, age, w, h, scale, MINI_LINE * scale, scale >= 1 ? MINI_STAMP_WIDTH : 0, h >= 150);
     }
 
+    static void drawTimed(Canvas c, List<Line> log, IntToDoubleFunction at, float age, int w, int h) {
+        if (w >= MonitorScreens.W) {
+            drawLog(c, log, at, age, w, h, SCALE, LINE, STAMP_WIDTH, true);
+        } else if (w >= 300) {
+            drawLog(c, log, at, age, w, h, MINI_SCALE, MINI_LINE, MINI_STAMP_WIDTH, true);
+        } else {
+            float scale = w < 230 && h < 150 ? SMALL_SCALE : MINI_SCALE;
+            drawLog(c, log, at, age, w, h, scale, MINI_LINE * scale, 0, false);
+        }
+    }
+
+    static float charsAcross(int w, int h) {
+        float scale = w >= MonitorScreens.W ? SCALE : w < 230 && h < 150 ? SMALL_SCALE : MINI_SCALE;
+        float stamp = w >= MonitorScreens.W ? STAMP_WIDTH : w >= 300 ? MINI_STAMP_WIDTH : 0;
+        return (w - LEFT - RIGHT_EDGE - stamp) / (6 * scale);
+    }
+
     private static List<Line> mainframeLog() {
         List<Line> log = new ArrayList<>();
         head(log, "DATUM MAINFRAME  v7.3.0");
@@ -86,6 +105,12 @@ final class MonitorBoot {
 
     private static void drawLog(Canvas c, List<Line> log, float age, int w, int h, float scale, float lineHeight,
                                 float stampWidth, boolean fastfetch) {
+        double span = ReactorConstants.BOOT_LENGTH - HOLD - 0.1;
+        drawLog(c, log, i -> arrival(i, log.size(), span), age, w, h, scale, lineHeight, stampWidth, fastfetch);
+    }
+
+    private static void drawLog(Canvas c, List<Line> log, IntToDoubleFunction at, float age, int w, int h, float scale,
+                                float lineHeight, float stampWidth, boolean fastfetch) {
         c.layer(0);
         c.rect(0, 0, w, h, BLACK);
         float top = TOP;
@@ -97,10 +122,9 @@ final class MonitorBoot {
         }
         int total = log.size();
 
-        double span = ReactorConstants.BOOT_LENGTH - HOLD - 0.1;
         int shown = 0;
         for (int i = 0; i < total; i++) {
-            if (age >= arrival(i, total, span)) shown = i + 1;
+            if (age >= at.applyAsDouble(i)) shown = i + 1;
         }
 
         int rows = (int) ((h - top - 8) / lineHeight);
@@ -109,7 +133,7 @@ final class MonitorBoot {
         for (int i = first; i < shown; i++) {
             Line line = log.get(i);
             float y = top + (i - first) * lineHeight;
-            double t = arrival(i, total, span);
+            double t = at.applyAsDouble(i);
             if (stampWidth > 0) c.text(String.format(Locale.ROOT, "[%5.2f]", t), LEFT, y, scale, STAMP);
             c.text(line.text, LEFT + stampWidth, y, scale, line.color);
             if (line.status != null) c.textRight(line.status, w - RIGHT_EDGE, y, scale, line.statusColor);

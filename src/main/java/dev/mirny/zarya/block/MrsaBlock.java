@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.common.ServerLogic;
+import dev.mirny.zarya.common.ClientLogic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -131,7 +132,9 @@ public class MrsaBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ZaryaMod.MRSA_BE.get(), MrsaBE::serverTick);
+        return level.isClientSide
+                ? createTickerHelper(type, ZaryaMod.MRSA_BE.get(), (lv, p, st, be) -> ClientLogic.get().mrsaTick(be))
+                : createTickerHelper(type, ZaryaMod.MRSA_BE.get(), MrsaBE::serverTick);
     }
 
     @Override

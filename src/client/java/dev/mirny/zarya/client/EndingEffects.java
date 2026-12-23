@@ -34,6 +34,8 @@ public final class EndingEffects {
     }
 
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
+        int blast = NukeClient.blastColour();
+        if (blast != 0) graphics.fill(RenderType.guiOverlay(), 0, 0, graphics.guiWidth(), graphics.guiHeight(), blast);
         double alpha = black();
         if (alpha <= 0.004) return;
         int a = (int) Math.round(Math.min(1, alpha) * 255);

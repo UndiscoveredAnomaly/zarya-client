@@ -72,30 +72,30 @@ public final class CoolantScreen {
             Op.grid(c, 14, y, w - 28, y1 - y, items, cols, 10);
             return;
         }
-        float rh = 130;
-        Op.blk(c, 14, y, w - 28, rh, "RESERVOIR LEVEL");
-        Op.bf(c, 28, y + 36, 360, rh - 48, "", Op.pct(level * 100), "%", ls, ls == 0 ? Op.WATER : 0, 0);
-        Op.lbar(c, 404, y + 48, w - 28 - 404 - 14, rh - 72, level, ls == 2 ? Op.AL : Op.WATER, ReactorConstants.RESERVOIR_LOW / 100, 52);
-        Op.t(c, "0", 404, y + rh - 10, 12, Op.DIM2);
-        Op.tr(c, "100", w - 28, y + rh - 10, 12, Op.DIM2);
+        float rh = 180;
+        Op.blk(c, 14, y, w - 28, rh, "RESERVOIR LEVEL", 30);
+        Op.field(c, 28, y + 62, 240, 104, Op.pct(level * 100), "%", ls, ls == 0 ? Op.WATER : 0, 66);
+        Op.lbar(c, 286, y + 66, w - 28 - 286, 66, level, ls == 2 ? Op.AL : Op.WATER, ReactorConstants.RESERVOIR_LOW / 100, 52);
+        Op.t(c, "0", 286, y + 164, 20, Op.DIM2);
+        Op.tr(c, "100", w - 28, y + 164, 20, Op.DIM2);
         float y2 = y + rh + 12;
         float bh = y1 - y2;
         float cw = (w - 28 - 12) / 2;
         for (int col = 0; col < 2; col++) {
             float x = 14 + col * (cw + 12);
-            Op.blk(c, x, y2, cw, bh, col == 0 ? "FEED PUMPS" : "MAIN PUMPS");
+            Op.blk(c, x, y2, cw, bh, col == 0 ? "FEED PUMPS" : "MAIN PUMPS", 28);
             int n = col == 0 ? ReactorConstants.RESERVOIR_PUMPS : ReactorConstants.PUMPS;
-            float ph = (bh - 40) / n;
+            float ph = (bh - 60) / n;
             for (int i = 0; i < n; i++) {
                 Pump p = col == 0 ? feed(s, i) : main(s, i);
-                float yy = y2 + 32 + i * ph;
-                float mid = yy + (ph - 8) / 2;
+                float yy = y2 + 54 + i * ph;
                 Op.box(c, x + 10, yy, cw - 20, ph - 8, Op.PAN2, Op.DIM, 1.5F);
-                Op.t(c, (col == 0 ? "P-20" : "P-10") + (i + 1), x + 24, mid + 10, 26, Op.TX);
-                Op.sq(c, x + 128, mid, 9, p.colour);
-                Op.t(c, p.state, x + 146, mid + 7, Op.fit(c, p.state, 20, 84), p.colour);
-                Op.lbar(c, x + 236, mid - 12, cw - 20 - 236 - 70, 24, p.flow, p.colour == Op.OK ? Op.WATER : p.colour, -1, 22);
-                Op.tr(c, Op.pct(p.flow * 100) + "%", x + cw - 24, mid + 10, 22, Op.FV);
+                c.rect(x + 10, yy, 10, ph - 8, p.colour);
+                float nw = Op.t(c, (col == 0 ? "P-20" : "P-10") + (i + 1), x + 34, yy + 36, 36, Op.TX);
+                String flow = Op.pct(p.flow * 100) + " %";
+                float vw = Op.tr(c, flow, x + cw - 24, yy + 36, 36, Op.FV);
+                Op.t(c, p.state, x + 56 + nw, yy + 36, Op.fit(c, p.state, 36, cw - 20 - 70 - nw - vw), p.colour);
+                Op.lbar(c, x + 34, yy + ph - 38, cw - 58, 22, p.flow, p.colour == Op.OK ? Op.WATER : p.colour, -1, 32);
             }
         }
     }

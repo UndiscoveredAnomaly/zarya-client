@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
-    private final Map<MrsaBE, Double> lastStartup = new WeakHashMap<>();
+    private static final Map<MrsaBE, Double> lastStartup = new WeakHashMap<>();
 
     private static final String MODEL = "mrsa_array";
     private static final String[] STRIP_OFF = new String[MrsaStrips.COUNT];
@@ -50,7 +50,7 @@ public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
 
     @Override
     public AABB getRenderBoundingBox(MrsaBE be) {
-        return AABB.INFINITE;
+        return new AABB(be.getBlockPos()).inflate(Math.max(MrsaShapes.WIDTH, MrsaShapes.HEIGHT));
     }
 
     @Override
@@ -64,8 +64,21 @@ public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
         return LightTexture.pack(Math.max(LightTexture.block(packed), MIN_BLOCK_LIGHT), LightTexture.sky(packed));
     }
 
+    static void tick(MrsaBE be) {
+        Level level = be.getLevel();
+        if (level == null || !(be.getBlockState().getBlock() instanceof MrsaBlock block)) return;
+        double startupAge = ClientState.startupAge();
+        Double before = lastStartup.put(be, startupAge);
+        double at = StartupTimeline.mrsaAt(block.index());
+        if (before != null && before >= 0 && before < at && startupAge >= at && startupAge - at < 2) {
+            BlockPos p = be.getBlockPos();
+            level.playLocalSound(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, ModSounds.BREAKER_COMPLETED.get(), SoundSource.BLOCKS, 2.0F, 0.6F, false);
+        }
+    }
+
     @Override
     public void render(MrsaBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int unused, int overlay) {
+        if (ViewCull.hidden(getRenderBoundingBox(be))) return;
         Level level = be.getLevel();
         if (level == null) return;
         PanelModel model = PanelModel.get(MODEL);
@@ -77,12 +90,6 @@ public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
         int parts = model.partNames.length;
         int array = ((MrsaBlock) be.getBlockState().getBlock()).index();
         double startupAge = ClientState.startupAge();
-        Double before = lastStartup.put(be, startupAge);
-        double at = StartupTimeline.mrsaAt(array);
-        if (before != null && before >= 0 && before < at && startupAge >= at && startupAge - at < 2) {
-            BlockPos p = be.getBlockPos();
-            level.playLocalSound(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, ModSounds.BREAKER_COMPLETED.get(), SoundSource.BLOCKS, 2.0F, 0.6F, false);
-        }
         MrsaLook look = MrsaLook.forArray(MrsaLook.now(), ClientState.get(), array, startupAge);
         double stripAge = ClientState.purgeAge() >= 0 ? Double.NEGATIVE_INFINITY : ClientState.p4Clock();
         boolean[] show = new boolean[parts];

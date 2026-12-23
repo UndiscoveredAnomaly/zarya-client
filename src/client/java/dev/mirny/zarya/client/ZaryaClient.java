@@ -45,11 +45,25 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.TARTARUS_SEAL_BE.get(), TartarusSealRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.HOLOGRAM_BE.get(), HologramRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_REPAIR_BE.get(), CyclotronRepairRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_WINDOW_BE.get(), CyclotronWindowRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SYNTH_BE.get(), SynthRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.MACHINE_BE.get(), MachineRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void registerShaders(net.neoforged.neoforge.client.event.RegisterShadersEvent event) throws java.io.IOException {
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "label"),
+                    com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
+                    shader -> ZaryaRenderTypes.labelShader = shader);
+        }
+
+        @SubscribeEvent
+        public static void registerTooltips(net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent event) {
+            event.register(DoorjackTooltip.Bar.class, DoorjackTooltip.ClientBar::new);
         }
 
         @SubscribeEvent
@@ -110,7 +124,10 @@ public class ZaryaClient {
             ZaryaMod.REPAIR_PARTS.values().forEach(item -> machineItems.add(item.get()));
             machineItems.add(ZaryaMod.TRANSFORMER_ITEM.get());
             machineItems.add(ZaryaMod.COOLANT_PIPE_ITEM.get());
+            machineItems.add(ZaryaMod.COOLANT_PIPE_VERTICAL_ITEM.get());
             machineItems.add(ZaryaMod.HARD_DISK.get());
+            machineItems.add(ZaryaMod.SELF_DESTRUCT_ITEM.get());
+            machineItems.add(ZaryaMod.NUKE_DISK.get());
             machineItems.add(ZaryaMod.CYCLOTRON_PART_ITEMS.get(dev.mirny.zarya.common.CyclotronParts.Kind.RF_DRIVE).get());
             machineItems.add(ZaryaMod.SPENT_RF_DRIVE.get());
             machineItems.add(ZaryaMod.SPENT_TRANSFORMER_PART.get());
@@ -124,6 +141,7 @@ public class ZaryaClient {
         public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
             event.register(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "rack"), RackGeometry.LOADER);
             event.register(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "machine"), MachineGeometry.LOADER);
+            event.register(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "console"), ConsoleGeometry.LOADER);
         }
 
         @SubscribeEvent
@@ -155,6 +173,8 @@ public class ZaryaClient {
         public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
             event.registerReloadListener((ResourceManagerReloadListener) manager -> {
                 PanelModel.clear();
+                Labels.clear();
+                ScreenCache.clear();
                 RackOverlay.clear();
                 Glow.reset();
                 BeaconLights.reset();
@@ -174,6 +194,7 @@ public class ZaryaClient {
             BuildRights.reset();
             MusicManager.reset();
             AlarmManager.reset();
+            NukeClient.reset();
             ReactorHum.reset();
             ZoneAmbience.reset();
             CollapseCreaks.reset();
@@ -191,6 +212,12 @@ public class ZaryaClient {
             SealState.reset();
             SynthSounds.reset();
             CyclotronEffects.reset();
+        }
+
+        @SubscribeEvent
+        public static void onTooltip(net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents event) {
+            DoorjackTooltip.gather(event);
+            HeadsetTooltip.gather(event);
         }
 
         @SubscribeEvent

@@ -90,6 +90,8 @@ public final class ModSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_SERVER_ROOM = sound("sfx.ambience_server_room");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_ENGINEERING = sound("sfx.ambience_engineering");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_NUKE = sound("sfx.ambience_nuke");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENCE_FOUNDATION = sound("sfx.ambience_foundation");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_MUSIC = sound("music.cyclotron");
     public static final DeferredHolder<SoundEvent, SoundEvent> CYCLOTRON_STARTUP = sound("sfx.cyclotron_startup");
@@ -123,7 +125,7 @@ public final class ModSounds {
 
     static {
         for (dev.mirny.zarya.common.Grade g : dev.mirny.zarya.common.Grade.values()) {
-            GRADE.put(g, sound("sfx.shift_grade_" + g.letter.toLowerCase(java.util.Locale.ROOT)));
+            GRADE.put(g, sound("sfx.shift_grade_" + g.key));
         }
     }
 
@@ -153,8 +155,21 @@ public final class ModSounds {
     }
 
     public static final java.util.Map<String, DeferredHolder<SoundEvent, SoundEvent>> TOOLS = new java.util.HashMap<>();
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_COUNTDOWN_MUSIC = sound("music.nuke_countdown");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_RUNNING_OUT_MUSIC = sound("music.nuke_running_out");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_KEY = sound("nuke.key");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_BEEP = sound("nuke.beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_REFUSED = sound("nuke.refused");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_CONFIRM = sound("nuke.confirm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_DISK = sound("nuke.disk");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_TIMER = sound("nuke.timer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_ALARM = sound("nuke.alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_ZERO = sound("nuke.zero");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_COUNTDOWN = sound("nuke.countdown");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_PRY_GROAN = sound("sfx.door_pry_groan");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_FORCED = sound("sfx.door_forced");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOORJACK_SPARK = sound("sfx.doorjack_spark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOORJACK_ALERT = sound("sfx.doorjack_alert");
     public static final DeferredHolder<SoundEvent, SoundEvent> COOLANT_SPRAY = sound("sfx.coolant_spray");
     public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_STARTUP = sound("sfx.generator_startup");
     public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_LOOP = sound("sfx.generator_loop");

@@ -62,6 +62,12 @@ public enum SignalKind {
     ALERT_GAMMA("alert_gamma", "Alert Code Gamma"),
     ALERT_EPSILON("alert_epsilon", "Alert Code Epsilon"),
     ALERT_OMEGA("alert_omega", "Alert Code Omega"),
+    ALERT_ALPHA("alert_alpha", "Alert Code Alpha"),
+
+    NUKE_ARMED("nuke_armed", "Nuke Armed"),
+    NUKE_LOCKED("nuke_locked", "Nuke Disarm Locked"),
+    NUKE_ZERO("nuke_zero", "Nuke Countdown Zero"),
+    NUKE_INTRUSION("nuke_intrusion", "Nuke Intrusion"),
 
     CYCLOTRON_WARNING("cyclotron_warning", "Cyclotron Warning"),
     CYCLOTRON_STARTING("cyclotron_starting", "Cyclotron Starting"),

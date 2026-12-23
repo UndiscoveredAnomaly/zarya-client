@@ -4,6 +4,7 @@ public final class CblBeam {
     public static final int STEPS = 14;
     private static final double S = Math.sqrt(0.5);
     public static final int PLANES = 3;
+    private static final double MODEL_REACH = 8;
 
     public static final double[][] LAYERS = {
             {70, 150, 0.16},
@@ -12,6 +13,23 @@ public final class CblBeam {
     };
 
     private CblBeam() {
+    }
+
+    public static double reach(double scale) {
+        double ring = ringRadius(1, 1) + RING_WIDTH / 2;
+        double ribbon = Math.max(LAYERS[0][0], LAYERS[0][1]) / 2;
+        return Math.max(ring, ribbon) * scale / 16;
+    }
+
+    public static double[] bounds(int stepX, int stepZ, boolean above, double scale) {
+        double margin = Math.max(MODEL_REACH, reach(scale) + 1);
+        double[] to = {stepX * STEPS, above ? -STEPS : STEPS, stepZ * STEPS};
+        double[] out = new double[6];
+        for (int axis = 0; axis < 3; axis++) {
+            out[axis] = Math.min(0, to[axis]) - margin;
+            out[axis + 3] = Math.max(0, to[axis]) + 1 + margin;
+        }
+        return out;
     }
 
     public static double[] lens(boolean above) {

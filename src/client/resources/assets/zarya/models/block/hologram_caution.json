@@ -1,0 +1,205 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "sign": "zarya:block/crossing_hologram_caution",
+    "particle": "zarya:block/crossing_post"
+  },
+  "elements": [
+    {
+      "name": "left_light",
+      "from": [
+        30,
+        4,
+        -0.02
+      ],
+      "to": [
+        31,
+        12,
+        3.02
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            2.0
+          ],
+          "texture": "#sign"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            2.0
+          ],
+          "texture": "#sign"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "name": "right_light",
+      "from": [
+        -15,
+        4,
+        -0.02
+      ],
+      "to": [
+        -14,
+        12,
+        3.02
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            2.0
+          ],
+          "texture": "#sign"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            2.0
+          ],
+          "texture": "#sign"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "name": "left_light_side",
+      "from": [
+        31.5,
+        4,
+        1
+      ],
+      "to": [
+        32,
+        12,
+        2
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            2.0
+          ],
+          "texture": "#sign"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "name": "right_light_side",
+      "from": [
+        -16,
+        4,
+        1
+      ],
+      "to": [
+        -15.5,
+        12,
+        2
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            2.0
+          ],
+          "texture": "#sign"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "name": "sheet",
+      "from": [
+        -13,
+        2,
+        1
+      ],
+      "to": [
+        29,
+        14,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            10.5,
+            3.0
+          ],
+          "texture": "#sign"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            10.5,
+            3.0
+          ],
+          "texture": "#sign"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            3.5,
+            10.5,
+            3.75
+          ],
+          "texture": "#sign"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            3.5,
+            10.5,
+            3.75
+          ],
+          "texture": "#sign"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

@@ -30,7 +30,10 @@ public enum ZoneKind {
     QPU_SYNTHESIZER("qpu_synthesizer", "QPU Synthesizer", 0x39E07A),
     TARTARUS_SEAL("tartarus_seal", "Tartarus Seal", 0xD1495B),
     DEPARTURES("departures", "Departures", 0x4FD1C5),
-    EVACUATED("evacuated", "Evacuated", 0x9AE66E);
+    EVACUATED("evacuated", "Evacuated", 0x9AE66E),
+    NUKE("nuke", "Nuke", 0xF4C20D),
+    FOUNDATION("foundation", "Foundation", 0x7A6248),
+    PRE_NUKE("pre_nuke", "Pre-Nuke", 0xB89A3C);
 
     public final String id;
     public final String display;

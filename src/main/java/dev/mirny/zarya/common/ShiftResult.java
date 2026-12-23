@@ -7,6 +7,10 @@ public record ShiftResult(int number, Grade grade, long total, long budget, List
     public record Line(String id, String label, long dollars) {
     }
 
+    public ShiftResult withGrade(Grade other) {
+        return new ShiftResult(number, other, total, budget, lines);
+    }
+
     public long sum() {
         long sum = 0;
         for (Line line : lines) sum += line.dollars;

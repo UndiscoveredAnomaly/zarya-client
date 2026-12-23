@@ -21,9 +21,9 @@ final class CoolantJet {
     private CoolantJet() {
     }
 
-    static void spray(Level level, BlockPos anchor, MachineShape shape, int quarter) {
+    static void spray(Level level, BlockPos anchor, MachineShape shape, int quarter, boolean upright) {
         double[] out = shape.direction(0, 0, -1, 4 - quarter);
-        double[] along = shape.direction(1, 0, 0, 4 - quarter);
+        double[] along = upright ? new double[]{0, 1, 0} : shape.direction(1, 0, 0, 4 - quarter);
         RandomSource random = level.random;
         int leak = 0;
         for (double[] point : shape.points().values()) {
@@ -38,12 +38,12 @@ final class CoolantJet {
                 double speed = SPEED * (0.7 + random.nextDouble() * 0.6);
                 add(ParticleTypes.SPLASH, x, y, z,
                         (out[0] + along[0] * fan) * speed + random.nextGaussian() * SPREAD * 0.4,
-                        lift + random.nextGaussian() * SPREAD * 0.6,
+                        lift + along[1] * fan * speed + random.nextGaussian() * SPREAD * 0.6,
                         (out[2] + along[2] * fan) * speed + random.nextGaussian() * SPREAD * 0.4, 1.7F, RED, GREEN, BLUE);
             }
             if (random.nextInt(4) == 0) {
                 double speed = SPEED * 0.45;
-                add(ParticleTypes.POOF, x, y, z, out[0] * speed + along[0] * fan * speed, lift * 0.3, out[2] * speed + along[2] * fan * speed, 0.35F, MIST, 0.98F, BLUE);
+                add(ParticleTypes.POOF, x, y, z, out[0] * speed + along[0] * fan * speed, lift * 0.3 + along[1] * fan * speed, out[2] * speed + along[2] * fan * speed, 0.35F, MIST, 0.98F, BLUE);
             }
         }
     }
