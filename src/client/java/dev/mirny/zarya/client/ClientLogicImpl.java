@@ -63,6 +63,26 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void knockdown(int ticks) {
+        KnockdownClient.start(ticks);
+    }
+
+    @Override
+    public void auroraState(boolean active) {
+        GrabClient.strong(active);
+    }
+
+    @Override
+    public void neckBreak(int holderId, int victimId) {
+        LimpClient.start(holderId, victimId);
+    }
+
+    @Override
+    public void bodyShape(dev.mirny.zarya.net.BodyShapePayload payload) {
+        ShapeClient.received(payload);
+    }
+
+    @Override
     public void shockwave() {
         Shockwaves.trigger();
     }
@@ -229,6 +249,11 @@ public final class ClientLogicImpl implements ClientLogic {
     @Override
     public void inspectReply(dev.mirny.zarya.access.InspectData data) {
         InspectHud.show(data);
+    }
+
+    @Override
+    public void radioBypass(boolean on) {
+        dev.mirny.zarya.client.chat.RadioBypass.set(on);
     }
 
     @Override

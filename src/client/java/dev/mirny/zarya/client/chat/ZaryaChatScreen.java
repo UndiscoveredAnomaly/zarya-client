@@ -1,14 +1,9 @@
 package dev.mirny.zarya.client.chat;
 
-import dev.mirny.zarya.common.chat.ChatCategory;
 import dev.mirny.zarya.mixin.client.ChatScreenAccessor;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
@@ -21,7 +16,6 @@ public final class ZaryaChatScreen extends ChatScreen {
     private static final int INPUT_HEIGHT = 24;
     private static final int PAD = 12;
     private static final int LINE = 10;
-    private static final int SCROLL_STEP = 30;
     private static final int PANEL_BG = 0xD6030509;
     private static final int BORDER = 0x2EFFFFFF;
     private static final int RULE = 0x33FFFFFF;
@@ -29,14 +23,7 @@ public final class ZaryaChatScreen extends ChatScreen {
     private static final int LABEL = 0xFF8F8A80;
     private static final int BAR = 0xFFFFFFFF;
 
-    private record Line(FormattedCharSequence text, float scale, int height, boolean bar) {
-    }
-
-    private final List<Line> lines = new ArrayList<>();
-    private int contentHeight;
-    private int builtRevision = -1;
-    private int builtWidth = -1;
-    private int scroll;
+    private final ChatLogView log = new ChatLogView(entry -> true);
     private int px;
     private int py;
     private int pw;
@@ -60,6 +47,7 @@ public final class ZaryaChatScreen extends ChatScreen {
         input.setBordered(false);
         input.setHeight(12);
         input.setY(py + ph - INPUT_HEIGHT + (INPUT_HEIGHT - 12) / 2);
+        log.frame(new ChatLogView.Frame(px, logTop(), px + pw, logBottom(), px + PAD, pw - 2 * PAD - 6, 1F, LINE, 1, 5, 1));
     }
 
     private int logTop() {
@@ -70,49 +58,17 @@ public final class ZaryaChatScreen extends ChatScreen {
         return py + ph - INPUT_HEIGHT - 4;
     }
 
-    private int innerWidth() {
-        return pw - 2 * PAD - 6;
-    }
-
-    private void rebuild() {
-        int revision = ChatLog.revision();
-        int inner = innerWidth();
-        if (revision == builtRevision && inner == builtWidth) return;
-        builtRevision = revision;
-        builtWidth = inner;
-        lines.clear();
-        contentHeight = 0;
-        Font font = this.font;
-        for (ChatEntry entry : ChatLog.snapshot()) {
-            float scale = entry.loud() ? ChatLook.LOUD_SCALE : 1F;
-            int rowHeight = Math.round(LINE * scale);
-            boolean bar = entry.category() == ChatCategory.DATUM;
-            for (FormattedCharSequence seq : font.split(ChatText.build(entry, true), Math.round(inner / scale))) {
-                lines.add(new Line(seq, scale, rowHeight, bar));
-                contentHeight += rowHeight;
-            }
-            contentHeight += 1;
-            lines.add(new Line(FormattedCharSequence.EMPTY, 1F, 1, false));
-        }
-    }
-
-    private int maxScroll() {
-        return Math.max(0, contentHeight - (logBottom() - logTop()));
-    }
-
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        rebuild();
-        scroll = Mth.clamp(scroll, 0, maxScroll());
         g.fill(px, py, px + pw, py + ph, PANEL_BG);
         g.fill(px, py, px + pw, py + 1, BORDER);
         g.fill(px, py + ph - 1, px + pw, py + ph, BORDER);
         g.fill(px, py, px + 1, py + ph, BORDER);
         g.fill(px + pw - 1, py, px + pw, py + ph, BORDER);
         drawTab(g);
-        drawLog(g);
+        log.render(g, font);
         drawInputRow(g, mouseX, mouseY, partialTick);
-        Style hover = styleAt(mouseX, mouseY);
+        Style hover = log.styleAt(font, mouseX, mouseY);
         if (hover != null && hover.getHoverEvent() != null) g.renderComponentHoverEffect(font, hover, mouseX, mouseY);
     }
 
@@ -127,34 +83,6 @@ public final class ZaryaChatScreen extends ChatScreen {
         int w = Math.round(font.width(label) * 0.85F);
         g.fill(px + PAD, py + TAB_HEIGHT - 2, px + PAD + w, py + TAB_HEIGHT - 1, BAR);
         g.fill(px, py + TAB_HEIGHT - 1, px + pw, py + TAB_HEIGHT, RULE);
-    }
-
-    private void drawLog(GuiGraphics g) {
-        int top = logTop();
-        int bottom = logBottom();
-        g.enableScissor(px, top, px + pw, bottom);
-        int y = bottom - contentHeight + scroll;
-        for (Line line : lines) {
-            if (y + line.height() >= top && y <= bottom && line.text() != FormattedCharSequence.EMPTY) {
-                if (line.bar()) g.fill(px + PAD - 5, y, px + PAD - 4, y + line.height(), BAR);
-                g.pose().pushPose();
-                g.pose().translate(px + PAD, y, 0);
-                g.pose().scale(line.scale(), line.scale(), 1F);
-                g.drawString(font, line.text(), 0, 0, WHITE, true);
-                g.pose().popPose();
-            }
-            y += line.height();
-        }
-        g.disableScissor();
-        int max = maxScroll();
-        if (max > 0) {
-            int track = bottom - top;
-            int thumb = Math.max(12, track * track / (track + max));
-            int thumbTop = top + (track - thumb) * (max - scroll) / max;
-            int x = px + pw - 5;
-            g.fill(x, top, x + 2, bottom, 0x1AFFFFFF);
-            g.fill(x, thumbTop, x + 2, thumbTop + thumb, 0x8CFFFFFF);
-        }
     }
 
     private void drawInputRow(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -184,27 +112,10 @@ public final class ZaryaChatScreen extends ChatScreen {
         ((ChatScreenAccessor) (Object) this).zarya$suggestions().render(g, mouseX, mouseY);
     }
 
-    private Style styleAt(double mouseX, double mouseY) {
-        int top = logTop();
-        int bottom = logBottom();
-        if (mouseX < px || mouseX > px + pw || mouseY < top || mouseY > bottom) return null;
-        int y = bottom - contentHeight + scroll;
-        for (Line line : lines) {
-            if (mouseY >= y && mouseY < y + line.height()) {
-                if (line.text() == FormattedCharSequence.EMPTY) return null;
-                int x = (int) Math.floor((mouseX - (px + PAD)) / line.scale());
-                if (x < 0) return null;
-                return font.getSplitter().componentStyleAtWidth(line.text(), x);
-            }
-            y += line.height();
-        }
-        return null;
-    }
-
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            Style style = styleAt(mouseX, mouseY);
+            Style style = log.styleAt(font, mouseX, mouseY);
             if (style != null && style.getClickEvent() != null && handleComponentClicked(style)) return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -214,18 +125,18 @@ public final class ZaryaChatScreen extends ChatScreen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         double step = Mth.clamp(scrollY, -1.0, 1.0);
         if (((ChatScreenAccessor) (Object) this).zarya$suggestions().mouseScrolled(step)) return true;
-        scroll = Mth.clamp(scroll + (int) Math.round(step * SCROLL_STEP), 0, maxScroll());
+        log.scrollNotches(step);
         return true;
     }
 
     @Override
     public boolean keyPressed(int key, int scancode, int modifiers) {
         if (key == GLFW.GLFW_KEY_PAGE_UP) {
-            scroll = Mth.clamp(scroll + (logBottom() - logTop()) - LINE, 0, maxScroll());
+            log.page(1);
             return true;
         }
         if (key == GLFW.GLFW_KEY_PAGE_DOWN) {
-            scroll = Mth.clamp(scroll - (logBottom() - logTop()) + LINE, 0, maxScroll());
+            log.page(-1);
             return true;
         }
         return super.keyPressed(key, scancode, modifiers);

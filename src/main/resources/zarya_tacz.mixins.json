@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.mirny.zarya.mixin.server.tacz",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "dev.mirny.zarya.common.TaczMixinPlugin",
+  "server": [
+    "BulletHitMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

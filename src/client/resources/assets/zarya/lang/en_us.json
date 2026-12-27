@@ -284,6 +284,8 @@
   "block.zarya.coolant_tilted": "Coolant Reservoir Screen (3x2, Tilted)",
   "death.attack.spaghettified": "%1$s was spaghettified",
   "death.attack.spaghettified.player": "%2$s served %1$s al dente",
+  "death.attack.neck_snapped": "%1$s's neck was snapped by %2$s",
+  "death.attack.neck_snapped.player": "%1$s's neck was snapped by %2$s",
   "death.attack.vaporized": "%1$s was vaporized into a cloud of atoms",
   "death.attack.vaporized.player": "%1$s was redistributed across the room by %2$s",
   "block.zarya.switchgear_primary": "PRIMARY Grid Switchgear",

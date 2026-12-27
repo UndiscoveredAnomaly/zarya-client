@@ -306,6 +306,12 @@ public interface ServerLogic {
     default void inspectRequest(IPayloadContext context, int targetId, boolean full) {
     }
 
+    default void grabAction(IPayloadContext context, int action, int targetId) {
+    }
+
+    default void bodyShape(IPayloadContext context, dev.mirny.zarya.net.BodyShapePayload payload) {
+    }
+
     default InteractionResult crossingPick(net.minecraft.world.item.context.UseOnContext context) {
         return InteractionResult.PASS;
     }

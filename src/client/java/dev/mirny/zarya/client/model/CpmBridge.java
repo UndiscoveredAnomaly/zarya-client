@@ -1,5 +1,6 @@
 package dev.mirny.zarya.client.model;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import dev.mirny.zarya.common.CpmBlob;
 import dev.mirny.zarya.common.ModelEntry;
@@ -14,6 +15,7 @@ import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,15 +25,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 
 public final class CpmBridge {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String[] LOADERS = {"git", "gh", "p", "pb", "ms"};
     private static final long RESOURCE_WAIT_MS = 15000;
-    private static final long REQUEST_RETRY_MS = 8000;
+    private static final long REQUEST_RETRY_MS = 30000;
+    private static final int CHECK_TICKS = 20;
     private static final int REQUEST_TRIES = 4;
 
     private record Wanted(String hash, long sentAt, int tries, String sleeperName) {
@@ -40,9 +44,11 @@ public final class CpmBridge {
     private static final Map<String, CompletableFuture<byte[]>> RESOURCES = new ConcurrentHashMap<>();
     private static final Map<UUID, Wanted> WANTED = new HashMap<>();
     private static final Map<UUID, String> HAVE = new HashMap<>();
-    private static final Map<UUID, String> LINKS = new HashMap<>();
+    private static final Map<UUID, byte[]> GIVEN = new HashMap<>();
     private static final Map<UUID, String> SLEEPERS = new HashMap<>();
-    private static String lastName;
+    private static String sentHash;
+    private static byte[] sentData;
+    private static int ticks;
 
     private CpmBridge() {
     }
@@ -55,59 +61,63 @@ public final class CpmBridge {
         List<String> names = new ArrayList<>();
         Path root = directory();
         if (!Files.isDirectory(root)) return names;
-        try (Stream<Path> files = Files.walk(root, 4)) {
-            files.filter(Files::isRegularFile).forEach(file -> {
-                String fileName = file.getFileName().toString();
-                if (!fileName.endsWith(".cpmmodel") || fileName.startsWith(".")) return;
-                String relative = root.relativize(file).toString().replace(File.separatorChar, '/');
-                names.add(relative.substring(0, relative.length() - ".cpmmodel".length()));
-            });
-        } catch (IOException e) {
-            return names;
+        for (Path file : FolderScan.files(root, 4)) {
+            String fileName = file.getFileName().toString();
+            if (!fileName.endsWith(".cpmmodel") || fileName.startsWith(".")) continue;
+            String relative = root.relativize(file).toString().replace(File.separatorChar, '/');
+            names.add(relative.substring(0, relative.length() - ".cpmmodel".length()));
         }
         names.sort(String.CASE_INSENSITIVE_ORDER);
         return names;
     }
 
-    public static String lastName() {
-        return lastName;
-    }
-
-    public static void use(String name) {
+    static boolean use(String choice, String name) {
         Path root = directory().toAbsolutePath().normalize();
         Path file = root.resolve(name + ".cpmmodel").normalize();
         if (!file.startsWith(root) || !Files.isRegularFile(file)) {
-            ModelClient.say("There is no CPM model called '" + name + "'. Try /model list.");
-            return;
+            ModelClient.say("There is no CPM model called '" + name + "'.");
+            return false;
         }
         if (!ModelClient.connected()) {
             ModelClient.say("Join the server first.");
-            return;
+            return false;
         }
         byte[] blob;
-        String link;
-        byte[] overflow;
         try {
             Class<?> type = Class.forName("com.tom.cpm.shared.io.ModelFile");
             Object model = type.getMethod("load", File.class).invoke(null, file.toFile());
             byte[] dataBlock = (byte[]) type.getMethod("getDataBlock").invoke(model);
-            overflow = (byte[]) field(type, model, "overflowLocal");
+            byte[] overflow = (byte[]) field(type, model, "overflowLocal");
             Object linkObject = field(type, model, "link");
-            link = linkObject == null ? "" : linkObject.toString();
+            String link = linkObject == null ? "" : linkObject.toString();
             blob = CpmBlob.encode(dataBlock, overflow == null ? new byte[0] : overflow, link);
         } catch (ReflectiveOperationException | RuntimeException | IOException e) {
             LOGGER.error("Could not read the CPM model {}", name, e);
             ModelClient.say("The model '" + name + "' could not be read.");
-            return;
+            return false;
         }
         if (blob.length > ModelLimits.MAX_CPM) {
             ModelClient.say("Model '" + name + "' is " + (blob.length / 1024) + " KB; the limit is " + (ModelLimits.MAX_CPM / 1024) + " KB.");
-            return;
+            return false;
         }
-        lastName = name;
-        if (overflow != null && overflow.length > 0) offer(link, overflow);
-        ModelClient.say("Uploading model '" + name + "'...");
-        ModelClient.upload(ModelKind.CPM, name, blob);
+        ModelClient.loaded(choice, ModelKind.CPM, name, blob);
+        return true;
+    }
+
+    static void sent(String hash, byte[] data) {
+        sentHash = hash;
+        sentData = data;
+    }
+
+    public static void exportTooBig(Object gui, String reason, int size) {
+        String text = reason.equals("model")
+                ? "This model is " + (size / 1024) + " KB. The limit is " + (ModelLimits.MAX_CPM_DATA_BLOCK / 1024) + " KB."
+                : "This model is too big for this export type.";
+        try {
+            Class.forName("com.tom.cpl.gui.UI").getMethod("displayMessagePopup", String.class, String.class).invoke(gui, "Model too big", text);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOGGER.error("Could not show that a CPM export is too big", e);
+        }
     }
 
     private static Object field(Class<?> type, Object model, String name) throws ReflectiveOperationException {
@@ -177,16 +187,12 @@ public final class CpmBridge {
     }
 
     private static void offer(String link, byte[] overflow) {
-        CompletableFuture<byte[]> pending = RESOURCES.get(link);
-        if (pending != null && !pending.isDone()) pending.complete(overflow);
+        CompletableFuture<byte[]> known = RESOURCES.get(link);
+        if (known != null && known.isDone() && Arrays.equals(known.getNow(null), overflow)) return;
+        if (known != null && !known.isDone()) known.complete(overflow);
         else RESOURCES.put(link, CompletableFuture.completedFuture(overflow));
-    }
-
-    private static void expect(String link) {
-        RESOURCES.put(link, new CompletableFuture<>());
         try {
-            Object access = Class.forName("com.tom.cpm.shared.MinecraftClientAccess").getMethod("get").invoke(null);
-            Object loader = access.getClass().getMethod("getDefinitionLoader").invoke(access);
+            Object loader = loader();
             Field field = Class.forName("com.tom.cpm.shared.definition.ModelDefinitionLoader").getDeclaredField("linkCache");
             field.setAccessible(true);
             Object key = Class.forName("com.tom.cpm.shared.definition.Link").getConstructor(String.class).newInstance(link);
@@ -200,8 +206,11 @@ public final class CpmBridge {
         UUID owner = entry.player();
         if (!ModelLimits.validHash(entry.hash())) return;
         if (entry.hash().equals(HAVE.get(owner))) return;
-        String old = LINKS.get(owner);
-        if (old != null) expect(old);
+        if (entry.hash().equals(sentHash) && owner.equals(ModelClient.localId())) {
+            WANTED.remove(owner);
+            wear(owner, sentHash, sentData);
+            return;
+        }
         WANTED.put(owner, new Wanted(entry.hash(), System.currentTimeMillis(), 1, null));
         ModelClient.request(owner, entry.hash());
     }
@@ -222,11 +231,19 @@ public final class CpmBridge {
                 SLEEPERS.put(owner, give(owner, wanted.sleeperName(), blob.dataBlock()) ? hash : "!" + hash);
                 return;
             }
+        } catch (IOException e) {
+            ModelClient.say("A player's model could not be read.");
+            return;
+        }
+        wear(owner, hash, data);
+    }
+
+    private static void wear(UUID owner, String hash, byte[] data) {
+        try {
+            CpmBlob blob = CpmBlob.decode(data);
+            if (blob.overflow().length > 0) offer(blob.link(), blob.overflow());
             HAVE.put(owner, hash);
-            if (blob.overflow().length > 0) {
-                LINKS.put(owner, blob.link());
-                offer(blob.link(), blob.overflow());
-            }
+            if (give(owner, "player", blob.dataBlock())) GIVEN.put(owner, blob.dataBlock());
         } catch (IOException e) {
             ModelClient.say("A player's model could not be read.");
         }
@@ -234,6 +251,7 @@ public final class CpmBridge {
 
     public static boolean sleeperReady(UUID owner, String name, String hash) {
         if (!ModelLimits.validHash(hash)) return false;
+        if (GIVEN.containsKey(owner) && hash.equals(HAVE.get(owner))) return true;
         String state = SLEEPERS.get(owner);
         if (hash.equals(state)) return true;
         if (state != null && state.endsWith(hash)) return false;
@@ -245,18 +263,43 @@ public final class CpmBridge {
 
     private static boolean give(UUID owner, String name, byte[] dataBlock) {
         try {
-            Object access = Class.forName("com.tom.cpm.shared.MinecraftClientAccess").getMethod("get").invoke(null);
-            Object loader = access.getClass().getMethod("getDefinitionLoader").invoke(access);
-            Object profile = new com.mojang.authlib.GameProfile(owner, name);
-            Class.forName("com.tom.cpm.shared.definition.ModelDefinitionLoader").getMethod("setModel", Object.class, byte[].class, boolean.class).invoke(loader, profile, dataBlock, true);
+            Class.forName("com.tom.cpm.shared.definition.ModelDefinitionLoader").getMethod("setModel", Object.class, byte[].class, boolean.class)
+                    .invoke(loader(), profile(owner, name), dataBlock, dataBlock != null);
             return true;
         } catch (ReflectiveOperationException | RuntimeException e) {
-            LOGGER.warn("Could not give CPM the model of the sleeping body of {}", name, e);
+            LOGGER.warn("Could not give CPM the model of {}", owner, e);
             return false;
         }
     }
 
+    private static Object loader() throws ReflectiveOperationException {
+        Object access = Class.forName("com.tom.cpm.shared.MinecraftClientAccess").getMethod("get").invoke(null);
+        return access.getClass().getMethod("getDefinitionLoader").invoke(access);
+    }
+
+    private static GameProfile profile(UUID owner, String name) {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.level == null ? null : mc.level.getPlayerByUUID(owner);
+        if (player != null) return player.getGameProfile();
+        PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(owner);
+        return info != null ? info.getProfile() : new GameProfile(owner, name);
+    }
+
+    private static void giveAgain() {
+        for (Map.Entry<UUID, byte[]> e : new ArrayList<>(GIVEN.entrySet())) {
+            try {
+                Object held = Class.forName("com.tom.cpm.shared.definition.ModelDefinitionLoader").getMethod("getModel", Object.class)
+                        .invoke(loader(), profile(e.getKey(), "player"));
+                if (held == null && !give(e.getKey(), "player", e.getValue())) GIVEN.remove(e.getKey());
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                LOGGER.warn("Could not check the CPM model of {}", e.getKey(), ex);
+                GIVEN.remove(e.getKey());
+            }
+        }
+    }
+
     public static void tick() {
+        if (++ticks % CHECK_TICKS == 0) giveAgain();
         if (WANTED.isEmpty()) return;
         long now = System.currentTimeMillis();
         for (Map.Entry<UUID, Wanted> e : new ArrayList<>(WANTED.entrySet())) {
@@ -274,12 +317,17 @@ public final class CpmBridge {
     public static void forget(UUID owner) {
         WANTED.remove(owner);
         HAVE.remove(owner);
+        if (GIVEN.remove(owner) == null) return;
+        SLEEPERS.remove(owner);
+        give(owner, "player", null);
     }
 
     public static void reset() {
         WANTED.clear();
         HAVE.clear();
-        LINKS.clear();
+        GIVEN.clear();
+        sentHash = null;
+        sentData = null;
         SLEEPERS.clear();
         RESOURCES.clear();
     }

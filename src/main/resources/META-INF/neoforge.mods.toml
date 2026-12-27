@@ -60,6 +60,9 @@ config = "zarya_cpm.mixins.json"
 config = "zarya_malisis.mixins.json"
 
 [[mixins]]
+config = "zarya_tacz.mixins.json"
+
+[[mixins]]
 config = "zarya_effortless.mixins.json"
 
 [[mixins]]

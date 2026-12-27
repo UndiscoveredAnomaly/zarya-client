@@ -1,8 +1,10 @@
 package dev.mirny.zarya.client.model;
 
 import dev.mirny.zarya.common.ModelEntry;
+import dev.mirny.zarya.common.ModelHash;
 import dev.mirny.zarya.common.ModelKind;
 import dev.mirny.zarya.common.ModelLimits;
+import dev.mirny.zarya.common.ModelNames;
 import dev.mirny.zarya.net.ModelChangedPayload;
 import dev.mirny.zarya.net.ModelChunkPayload;
 import dev.mirny.zarya.net.ModelDataPayload;
@@ -19,7 +21,51 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class ModelClient {
     private static final Map<UUID, ModelEntry> ROSTER = new ConcurrentHashMap<>();
+    private static final ModelPicker PICKER = new ModelPicker(new PickerActions());
     private static int nextTransfer = 1;
+
+    private static final class PickerActions implements ModelPicker.Actions {
+        @Override
+        public String worn() {
+            return own().hash();
+        }
+
+        @Override
+        public void load(String choice) {
+            if (!ModelClientCommands.load(choice)) PICKER.loadFailed();
+        }
+
+        @Override
+        public void abandon() {
+            if (FiguraSupport.present()) FiguraBridge.restore();
+            apply(own());
+        }
+
+        @Override
+        public void keep(ModelPicker.Upload upload, boolean asked) {
+            if (upload.kind() == ModelKind.FIGURA) FiguraBridge.kept(upload.hash());
+            if (asked) say("Model '" + upload.name() + "' has not changed.");
+        }
+
+        @Override
+        public void send(ModelPicker.Upload upload) {
+            if (upload.kind() == ModelKind.FIGURA) FiguraBridge.sent();
+            else CpmBridge.sent(upload.hash(), upload.data());
+            say("Uploading model '" + upload.name() + "'...");
+            upload(upload.kind(), ModelNames.fit(upload.name(), ModelLimits.MAX_NAME), upload.data());
+        }
+
+        @Override
+        public void clear() {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) mc.player.connection.sendCommand("model clear");
+        }
+
+        @Override
+        public void noAnswer() {
+            say("The server did not answer.");
+        }
+    }
 
     private ModelClient() {
     }
@@ -35,6 +81,7 @@ public final class ModelClient {
             ModelEntry entry = changed.entry();
             if (entry.kind() == ModelKind.NONE) ROSTER.remove(entry.player());
             else ROSTER.put(entry.player(), entry);
+            if (entry.player().equals(localId())) answered(entry);
             apply(entry);
         } else if (payload instanceof ModelDataPayload data) {
             ModelEntry owner = ROSTER.get(data.owner());
@@ -48,6 +95,45 @@ public final class ModelClient {
         }
     }
 
+    private static void answered(ModelEntry entry) {
+        ModelPicker.Answer answer = PICKER.answered(entry.hash(), System.currentTimeMillis());
+        if (!FiguraSupport.present()) return;
+        if (answer == ModelPicker.Answer.REFUSED) FiguraBridge.restore();
+        else if (answer == ModelPicker.Answer.ACCEPTED && entry.kind() == ModelKind.FIGURA) FiguraBridge.accepted(entry.hash());
+    }
+
+    public static void pick(String choice, boolean clicked) {
+        if (connected()) PICKER.want(choice, clicked);
+    }
+
+    public static boolean picking() {
+        return PICKER.busy();
+    }
+
+    public static String wearing() {
+        return PICKER.wearing();
+    }
+
+    public static String takeRefused() {
+        return PICKER.takeRefused();
+    }
+
+    static boolean reload() {
+        return PICKER.reload();
+    }
+
+    static void loaded(String choice, ModelKind kind, String name, byte[] data) {
+        PICKER.loaded(new ModelPicker.Upload(choice, kind, name, ModelHash.sha256(data), data), System.currentTimeMillis());
+    }
+
+    static void loadFailed() {
+        PICKER.loadFailed();
+    }
+
+    static boolean offer(String choice, ModelKind kind, String name, byte[] data) {
+        return PICKER.offer(new ModelPicker.Upload(choice, kind, name, ModelHash.sha256(data), data), System.currentTimeMillis());
+    }
+
     private static void apply(ModelEntry entry) {
         if (entry.kind() == ModelKind.CPM) CpmBridge.show(entry);
         else CpmBridge.forget(entry.player());
@@ -58,6 +144,12 @@ public final class ModelClient {
 
     public static ModelEntry entryOf(UUID player) {
         return ROSTER.get(player);
+    }
+
+    private static ModelEntry own() {
+        UUID id = localId();
+        ModelEntry entry = ROSTER.get(id);
+        return entry != null ? entry : ModelEntry.none(id);
     }
 
     public static UUID localId() {
@@ -78,7 +170,7 @@ public final class ModelClient {
         PacketDistributor.sendToServer(new ModelRequestPayload(owner, hash));
     }
 
-    public static void upload(ModelKind kind, String name, byte[] data) {
+    private static void upload(ModelKind kind, String name, byte[] data) {
         int transfer = nextTransfer++;
         int offset = 0;
         while (offset < data.length) {
@@ -94,9 +186,11 @@ public final class ModelClient {
         DetailSettings.applyDefaults();
         CpmBridge.tick();
         if (FiguraSupport.present()) FiguraBridge.tick();
+        PICKER.tick(System.currentTimeMillis());
     }
 
     public static void reset() {
+        PICKER.reset();
         ROSTER.clear();
         CpmBridge.reset();
         if (FiguraSupport.present()) FiguraBridge.reset();

@@ -24,7 +24,7 @@ public record CharacterPayload(int active, List<String> names, String name, int 
         buf.writeVarInt(p.age);
         buf.writeUtf(p.pronouns, 48);
         buf.writeUtf(p.description, 1024);
-        buf.writeUtf(p.model, 96);
+        buf.writeUtf(p.model, dev.mirny.zarya.access.CharacterSlot.MODEL_MAX);
         buf.writeUtf(p.message, 160);
     }
 
@@ -33,7 +33,7 @@ public record CharacterPayload(int active, List<String> names, String name, int 
         int n = buf.readVarInt();
         List<String> names = new ArrayList<>(n);
         for (int i = 0; i < n; i++) names.add(buf.readUtf(48));
-        return new CharacterPayload(active, names, buf.readUtf(48), buf.readVarInt(), buf.readUtf(48), buf.readUtf(1024), buf.readUtf(96), buf.readUtf(160));
+        return new CharacterPayload(active, names, buf.readUtf(48), buf.readVarInt(), buf.readUtf(48), buf.readUtf(1024), buf.readUtf(dev.mirny.zarya.access.CharacterSlot.MODEL_MAX), buf.readUtf(160));
     }
 
     @Override

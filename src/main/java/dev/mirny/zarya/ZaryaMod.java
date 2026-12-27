@@ -1077,6 +1077,11 @@ public class ZaryaMod {
         registrar.playToClient(dev.mirny.zarya.net.SynthPayload.TYPE, dev.mirny.zarya.net.SynthPayload.CODEC, dev.mirny.zarya.net.SynthPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronDosePayload.TYPE, dev.mirny.zarya.net.CyclotronDosePayload.CODEC, dev.mirny.zarya.net.CyclotronDosePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.PullPayload.TYPE, dev.mirny.zarya.net.PullPayload.CODEC, dev.mirny.zarya.net.PullPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.KnockdownPayload.TYPE, dev.mirny.zarya.net.KnockdownPayload.CODEC, dev.mirny.zarya.net.KnockdownPayload::handle);
+        registrar.playBidirectional(dev.mirny.zarya.net.BodyShapePayload.TYPE, dev.mirny.zarya.net.BodyShapePayload.CODEC, dev.mirny.zarya.net.BodyShapePayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.NeckBreakPayload.TYPE, dev.mirny.zarya.net.NeckBreakPayload.CODEC, dev.mirny.zarya.net.NeckBreakPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.AuroraStatePayload.TYPE, dev.mirny.zarya.net.AuroraStatePayload.CODEC, dev.mirny.zarya.net.AuroraStatePayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.GrabActionPayload.TYPE, dev.mirny.zarya.net.GrabActionPayload.CODEC, dev.mirny.zarya.net.GrabActionPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShockwavePayload.TYPE, dev.mirny.zarya.net.ShockwavePayload.CODEC, dev.mirny.zarya.net.ShockwavePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ButtonConfigOpenPayload.TYPE, dev.mirny.zarya.net.ButtonConfigOpenPayload.CODEC, dev.mirny.zarya.net.ButtonConfigOpenPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ReaderConfigOpenPayload.TYPE, dev.mirny.zarya.net.ReaderConfigOpenPayload.CODEC, dev.mirny.zarya.net.ReaderConfigOpenPayload::handle);
@@ -1090,6 +1095,7 @@ public class ZaryaMod {
         registrar.playToClient(dev.mirny.zarya.net.AlarmPayload.TYPE, dev.mirny.zarya.net.AlarmPayload.CODEC, dev.mirny.zarya.net.AlarmPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.IntercomSpeakPayload.TYPE, dev.mirny.zarya.net.IntercomSpeakPayload.CODEC, dev.mirny.zarya.net.IntercomSpeakPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ChatLinePayload.TYPE, dev.mirny.zarya.net.ChatLinePayload.CODEC, dev.mirny.zarya.net.ChatLinePayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.RadioBypassPayload.TYPE, dev.mirny.zarya.net.RadioBypassPayload.CODEC, dev.mirny.zarya.net.RadioBypassPayload::handle);
         registrar.configurationToClient(dev.mirny.zarya.net.AuthHelloPayload.TYPE, dev.mirny.zarya.net.AuthHelloPayload.CODEC, dev.mirny.zarya.net.AuthHelloPayload::handle);
         registrar.configurationToServer(dev.mirny.zarya.net.AuthKeyPayload.TYPE, dev.mirny.zarya.net.AuthKeyPayload.CODEC, dev.mirny.zarya.net.AuthKeyPayload::handle);
         registrar.configurationToServer(dev.mirny.zarya.net.AuthSubmitPayload.TYPE, dev.mirny.zarya.net.AuthSubmitPayload.CODEC, dev.mirny.zarya.net.AuthSubmitPayload::handle);

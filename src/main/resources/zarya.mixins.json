@@ -5,7 +5,9 @@
   "plugin": "dev.mirny.zarya.common.CoreMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "InventoryMenuMixin"
+    "InventoryMenuMixin",
+    "PlayerHoldMixin",
+    "ProjectileUtilMixin"
   ],
   "client": [
     "client.ConnectScreenMixin",
@@ -28,6 +30,11 @@
     "client.ServerBlockListMixin",
     "client.BuildRightsMixin",
     "client.LevelRendererAccessor",
+    "client.SoundBufferAccessor",
+    "client.HumanoidModelLimpMixin",
+    "client.VillagerModelLimpMixin",
+    "client.LivingRendererLimpMixin",
+    "client.PlayerRendererLimpMixin",
     "client.ViewAreaAccessor"
   ],
   "server": [

@@ -4,7 +4,7 @@ public final class ModelLimits {
     public static final int CHUNK_SIZE = 30000;
     public static final int MAX_FIGURA = 256 * 1024;
     public static final int MAX_CPM = 256 * 1024;
-    public static final int MAX_CPM_DATA_BLOCK = 32 * 1024;
+    public static final int MAX_CPM_DATA_BLOCK = MAX_CPM - 64;
     public static final int MAX_LINK = 255;
     public static final int MAX_DATA_PAYLOAD = 1024 * 1024;
     public static final int MAX_NAME = 64;

@@ -648,6 +648,26 @@
       "zarya_ss13:door/airlock_forced"
     ]
   },
+  "sfx.neck_grab": {
+    "sounds": [
+      "zarya_ss13:grab/grab"
+    ]
+  },
+  "sfx.neck_throw": {
+    "sounds": [
+      "zarya_ss13:grab/grab"
+    ]
+  },
+  "sfx.neck_twist": {
+    "sounds": [
+      "zarya_ss13:grab/grab"
+    ]
+  },
+  "sfx.neck_snap": {
+    "sounds": [
+      "zarya_ss13:grab/neck_snap"
+    ]
+  },
   "sfx.coolant_spray": {
     "sounds": [
       {

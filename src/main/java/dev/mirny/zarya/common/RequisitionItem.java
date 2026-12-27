@@ -14,9 +14,9 @@ public enum RequisitionItem {
     OIL_FILTERS("Generator Oil Filter", "OIL FILTER", 4, 400),
     STARTER_MOTORS("Starter Motor", "STARTER", 1, 900),
     TURBOCHARGERS("Turbocharger", "TURBO", 1, 1400),
-    FUSES("Comms Server Fuse", "FUSE", 4, 200),
-    CABLE_COILS("Cable Coil", "CABLE", 8, 200),
-    READER_BOARDS("Reader Board", "RDR BOARD", 2, 200);
+    FUSES("Comms Server Fuse", "FUSE", 4, 400),
+    CABLE_COILS("Cable Coil", "CABLE", 8, 400),
+    READER_BOARDS("Reader Board", "RDR BOARD", 2, 400);
 
     public final String name;
     public final String shortName;

@@ -3,8 +3,8 @@ package dev.mirny.zarya.common;
 public enum CrateStamp {
     NONE, GRANTED, DENIED;
 
-    public static final int SALE = 200;
-    public static final int SALE_CHECKED = 400;
+    public static final int SALE = 100;
+    public static final int SALE_CHECKED = 200;
 
     public static CrateStamp byOrdinal(int i) {
         CrateStamp[] all = values();

@@ -1,5 +1,6 @@
 package dev.mirny.zarya.client.menu;
 
+import dev.mirny.zarya.client.model.ModelClient;
 import dev.mirny.zarya.client.model.ModelClientCommands;
 import dev.mirny.zarya.net.CharacterActionPayload;
 import dev.mirny.zarya.net.CharacterPayload;
@@ -24,8 +25,6 @@ public final class CharacterScreen extends Screen {
     private static final int SLOT_ROWS = 12;
     private static final int MODEL_ROWS = 5;
 
-    private static String applied;
-
     private enum Field { NONE, NAME, AGE, PRONOUNS, DESCRIPTION }
 
     record Box(int x, int y, int w, int h) {
@@ -42,6 +41,8 @@ public final class CharacterScreen extends Screen {
     private Field focus = Field.NONE;
     private int loadedActive = -2;
     private String model = "";
+    private String clicked;
+    private String beforeClick;
     private int slotScroll;
     private int modelScroll;
     private long armedAt = -1;
@@ -66,6 +67,8 @@ public final class CharacterScreen extends Screen {
 
     @Override
     protected void init() {
+        ModelClientCommands.refreshChoices();
+        ModelClient.takeRefused();
         PacketDistributor.sendToServer(CharacterActionPayload.of(CharacterActionPayload.Action.REFRESH, 0));
         load();
     }
@@ -94,17 +97,37 @@ public final class CharacterScreen extends Screen {
                 description.clear();
                 model = "";
             }
-            applyModel(model);
+            clicked = null;
+            ModelClient.pick(model, false);
         }
     }
 
-    private static void applyModel(String wanted) {
-        if (wanted.equals(applied == null ? "" : applied)) return;
-        applied = wanted;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-        if (wanted.isEmpty()) mc.player.connection.sendCommand("model clear");
-        else ModelClientCommands.apply(wanted);
+    private void pick(String choice) {
+        String wanted = model.equals(choice) ? "" : choice;
+        if (wanted.length() > dev.mirny.zarya.access.CharacterSlot.MODEL_MAX) {
+            message = "That model name is too long";
+            return;
+        }
+        message = "";
+        if (clicked == null) beforeClick = model;
+        clicked = wanted;
+        model = wanted;
+        ModelClient.pick(model, true);
+        commit();
+    }
+
+    private void checkRefused() {
+        if (ModelClient.picking()) return;
+        String refused = ModelClient.takeRefused();
+        if (refused != null) {
+            message = "Model not changed";
+            if (refused.equals(clicked) && active()) {
+                String wearing = ModelClient.wearing();
+                model = wearing != null ? wearing : beforeClick;
+                commit();
+            }
+        }
+        clicked = null;
     }
 
     private float s() {
@@ -192,10 +215,7 @@ public final class CharacterScreen extends Screen {
             List<String> choices = ModelClientCommands.choices();
             int row = (int) ((my - modelsBox.y()) / (modelsBox.h() / MODEL_ROWS)) + modelScroll;
             if (row >= 0 && row < choices.size()) {
-                String picked = choices.get(row);
-                model = model.equals(picked) ? "" : picked;
-                applyModel(model);
-                commit();
+                pick(choices.get(row));
             }
         } else if (editorBox.has(mx, my)) {
             commit();
@@ -286,6 +306,7 @@ public final class CharacterScreen extends Screen {
         renderBackground(g, mx, my, partial);
         layout();
         load();
+        checkRefused();
         float s = s();
         CharacterPayload p = CharacterState.get();
         boolean on = active();

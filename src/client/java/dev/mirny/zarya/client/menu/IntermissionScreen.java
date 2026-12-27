@@ -1,12 +1,7 @@
 package dev.mirny.zarya.client.menu;
 
-import dev.mirny.zarya.client.chat.ChatEntry;
-import dev.mirny.zarya.client.chat.ChatLog;
-import dev.mirny.zarya.common.chat.ChatCategory;
 import dev.mirny.zarya.net.IntermissionActionPayload;
 import dev.mirny.zarya.net.IntermissionPayload;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,15 +9,14 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.lwjgl.glfw.GLFW;
 
 public final class IntermissionScreen extends Screen {
     private static final int WHITE = 0xFFF1EDE6;
     private static final int GREY = 0xFF8F8A80;
     private static final int BUTTON = 0xFFD9D4CB;
     private static final int DIM = 0xFF55524C;
-    private static final int CHAT_MAX = 300;
 
     private static boolean joinRequested;
 
@@ -39,8 +33,7 @@ public final class IntermissionScreen extends Screen {
 
     private enum Id { CHARACTER, JOBS, READY, SYNDICATE, OPTIONS, DISCONNECT }
 
-    private final TextModel input = new TextModel(CHAT_MAX, c -> c >= 32 && c != 127);
-    private boolean typing;
+    private final LobbyChatBox chat = new LobbyChatBox();
     private IntermissionScreen.Box chatBox = new Box(0, 0, 0, 0);
     private final java.util.Map<Id, Box> buttons = new java.util.EnumMap<>(Id.class);
     private Box inputBox = new Box(0, 0, 0, 0);
@@ -75,6 +68,7 @@ public final class IntermissionScreen extends Screen {
 
     @Override
     protected void init() {
+        chat.init(minecraft, font);
         PacketDistributor.sendToServer(new IntermissionActionPayload(IntermissionActionPayload.Action.REFRESH, "", 0));
         PacketDistributor.sendToServer(dev.mirny.zarya.net.CharacterActionPayload.of(dev.mirny.zarya.net.CharacterActionPayload.Action.REFRESH, 0));
     }
@@ -94,6 +88,7 @@ public final class IntermissionScreen extends Screen {
         int chatX = width - Math.round(48 * s) - chatW;
         chatBox = new Box(chatX, Math.round(336 * s), chatW, Math.round(560 * s));
         inputBox = new Box(chatX, Math.round(910 * s), chatW, Math.round(44 * s));
+        chat.layout(s, chatBox, inputBox, font);
     }
 
     private boolean enabled(Id id) {
@@ -127,43 +122,42 @@ public final class IntermissionScreen extends Screen {
         }
     }
 
-    private void send() {
-        String text = input.text().strip();
-        input.clear();
-        if (text.isEmpty() || minecraft == null || minecraft.player == null) return;
-        if (text.startsWith("/")) minecraft.player.connection.sendCommand(text.substring(1));
-        else minecraft.player.connection.sendChat("[ " + text);
-    }
-
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
+        layout();
+        if (chat.mouseClicked(mx, my, b)) return true;
         if (b == 0) {
-            layout();
-            typing = inputBox.has(mx, my);
             for (var e : buttons.entrySet()) {
                 if (e.getValue().has(mx, my) && enabled(e.getKey())) {
                     press(e.getKey());
                     return true;
                 }
             }
-            if (typing) return true;
+            Style style = chat.styleAt(font, mx, my);
+            if (style != null && style.getClickEvent() != null && handleComponentClicked(style)) return true;
         }
         return super.mouseClicked(mx, my, b);
     }
 
     @Override
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+        return chat.mouseScrolled(mx, my, scrollY) || super.mouseScrolled(mx, my, scrollX, scrollY);
+    }
+
+    @Override
+    protected void insertText(String text, boolean overwrite) {
+        chat.insert(text, overwrite);
+    }
+
+    @Override
     public boolean charTyped(char c, int mods) {
-        if (typing) {
-            input.insert(String.valueOf(c));
-            return true;
-        }
+        if (chat.typing()) return chat.charTyped(c, mods);
         if (c == 't' || c == 'T') {
-            typing = true;
+            chat.startTyping("");
             return true;
         }
         if (c == '/') {
-            typing = true;
-            input.insert("/");
+            chat.startTyping("/");
             return true;
         }
         return super.charTyped(c, mods);
@@ -171,26 +165,7 @@ public final class IntermissionScreen extends Screen {
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (!typing) return super.keyPressed(key, scan, mods);
-        switch (key) {
-            case GLFW.GLFW_KEY_ESCAPE -> typing = false;
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
-                send();
-                typing = false;
-            }
-            case GLFW.GLFW_KEY_BACKSPACE -> input.backspace();
-            case GLFW.GLFW_KEY_DELETE -> input.delete();
-            case GLFW.GLFW_KEY_LEFT -> input.left();
-            case GLFW.GLFW_KEY_RIGHT -> input.right();
-            case GLFW.GLFW_KEY_HOME -> input.home();
-            case GLFW.GLFW_KEY_END -> input.end();
-            case GLFW.GLFW_KEY_V -> {
-                if (hasControlDown()) input.insert(Minecraft.getInstance().keyboardHandler.getClipboard().replaceAll("[\\r\\n\\t]+", " "));
-            }
-            default -> {
-            }
-        }
-        return true;
+        return chat.keyPressed(key, scan, mods) || super.keyPressed(key, scan, mods);
     }
 
     @Override
@@ -212,6 +187,9 @@ public final class IntermissionScreen extends Screen {
         for (var e : buttons.entrySet()) drawButton(g, s, e.getKey(), e.getValue(), mx, my, d);
         drawReady(g, s, d);
         drawChat(g, s);
+        chat.render(g, font, mx, my, partial);
+        Style hover = chat.styleAt(font, mx, my);
+        if (hover != null && hover.getHoverEvent() != null) g.renderComponentHoverEffect(font, hover, mx, my);
     }
 
     private void drawSub(GuiGraphics g, float s, int shift, int crew, int ready) {
@@ -308,45 +286,11 @@ public final class IntermissionScreen extends Screen {
     private void drawChat(GuiGraphics g, float s) {
         Box c = chatBox;
         MenuText.draw(g, "LOBBY CHAT", c.x() + 4 * s, 310 * s, 17 * s, 0.18f, WHITE);
-        String hint = typing ? "ENTER TO SEND" : "PRESS T OR / TO TYPE";
+        String hint = chat.typing() ? "ENTER TO SEND" : "PRESS T OR / TO TYPE";
         MenuText.draw(g, hint, c.x() + c.w() - MenuText.width(hint, 11 * s, 0.14f), 306 * s, 11 * s, 0.14f, 0xFFA9A399);
         g.fill(c.x(), Math.round(324 * s), c.x() + c.w(), Math.round(324 * s) + 1, 0x80FFFFFF);
         box(g, c);
-        float scale = Math.max(0.7f, 15 * s / 9f);
-        int pad = Math.round(16 * s);
-        List<net.minecraft.util.FormattedCharSequence> lines = new ArrayList<>();
-        List<ChatEntry> all = ChatLog.snapshot();
-        for (int i = Math.max(0, all.size() - 80); i < all.size(); i++) {
-            ChatEntry e = all.get(i);
-            if (e.category() != ChatCategory.OOC) continue;
-            lines.addAll(font.split(Component.literal("(OOC) " + e.speaker() + ": " + e.text()), Math.round((c.w() - 2 * pad) / scale)));
-        }
-        int lineH = Math.round(12 * scale + 2);
-        int fit = Math.max(1, (c.h() - 2 * pad) / lineH);
-        int from = Math.max(0, lines.size() - fit);
-        g.pose().pushPose();
-        g.pose().translate(c.x() + pad, c.y() + c.h() - pad - (lines.size() - from) * lineH, 0);
-        g.pose().scale(scale, scale, 1f);
-        for (int i = from; i < lines.size(); i++) g.drawString(font, lines.get(i), 0, (i - from) * Math.round(lineH / scale), 0xFFB7B2A8, false);
-        g.pose().popPose();
-        Box in = inputBox;
-        box(g, in);
-        String shown = input.text();
-        String placeholder = "Type a message";
-        float em = 15 * s;
-        float base = in.y() + in.h() / 2f + MenuText.CAP_HEIGHT * em / 2f;
-        if (shown.isEmpty() && !typing) {
-            MenuText.draw(g, placeholder, in.x() + 18 * s, base, em, 0.04f, GREY);
-        } else {
-            float room = in.w() - 36 * s;
-            String tail = shown;
-            while (tail.length() > 1 && MenuText.width(tail, em, 0.04f) > room) tail = tail.substring(1);
-            MenuText.draw(g, tail, in.x() + 18 * s, base, em, 0.04f, WHITE);
-            if (typing && (System.currentTimeMillis() / 530) % 2 == 0) {
-                int cx = Math.round(in.x() + 18 * s + MenuText.width(tail, em, 0.04f));
-                g.fill(cx, in.y() + Math.round(10 * s), cx + 2, in.y() + in.h() - Math.round(10 * s), 0xFFFFFFFF);
-            }
-        }
+        box(g, inputBox);
     }
 
     private static void box(GuiGraphics g, Box b) {

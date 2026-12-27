@@ -5,7 +5,11 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "dev.mirny.zarya.common.CpmMixinPlugin",
   "client": [
-    "client.cpm.CpmMojangApiMixin"
+    "client.cpm.CpmMojangApiMixin",
+    "client.cpm.CpmModelPacketMixin",
+    "client.cpm.CpmModelSendMixin",
+    "client.cpm.CpmExportSizeMixin",
+    "client.cpm.CpmExportOverflowMixin"
   ],
   "server": [
     "server.cpm.CpmSetSkinMixin"

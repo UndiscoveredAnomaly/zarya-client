@@ -47,6 +47,18 @@ public interface ClientLogic {
     default void pull(double x, double y, double z, double limit) {
     }
 
+    default void knockdown(int ticks) {
+    }
+
+    default void auroraState(boolean active) {
+    }
+
+    default void neckBreak(int holderId, int victimId) {
+    }
+
+    default void bodyShape(dev.mirny.zarya.net.BodyShapePayload payload) {
+    }
+
     default void commsView(net.minecraft.core.BlockPos pos, boolean open, dev.mirny.zarya.comms.CommsView view) {
     }
 
@@ -88,6 +100,9 @@ public interface ClientLogic {
     }
 
     default void admin(AdminView view) {
+    }
+
+    default void radioBypass(boolean on) {
     }
 
     default void chatLine(int category, int channel, String speaker, String tag, String text, boolean loud) {

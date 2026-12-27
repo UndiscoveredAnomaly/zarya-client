@@ -22,9 +22,9 @@ public record CharacterActionPayload(Action action, int slot, String name, int a
                 buf.writeVarInt(p.age);
                 buf.writeUtf(p.pronouns, 64);
                 buf.writeUtf(p.description, 1024);
-                buf.writeUtf(p.model, 96);
+                buf.writeUtf(p.model, dev.mirny.zarya.access.CharacterSlot.MODEL_MAX);
             },
-            buf -> new CharacterActionPayload(buf.readEnum(Action.class), buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readUtf(64), buf.readUtf(1024), buf.readUtf(96)));
+            buf -> new CharacterActionPayload(buf.readEnum(Action.class), buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readUtf(64), buf.readUtf(1024), buf.readUtf(dev.mirny.zarya.access.CharacterSlot.MODEL_MAX)));
 
     public static CharacterActionPayload of(Action action, int slot) {
         return new CharacterActionPayload(action, slot, "", 30, "", "", "");

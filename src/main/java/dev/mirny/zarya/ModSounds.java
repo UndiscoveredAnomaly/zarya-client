@@ -168,6 +168,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_COUNTDOWN = sound("nuke.countdown");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_PRY_GROAN = sound("sfx.door_pry_groan");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_FORCED = sound("sfx.door_forced");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NECK_GRAB = sound("sfx.neck_grab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NECK_THROW = sound("sfx.neck_throw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NECK_TWIST = sound("sfx.neck_twist");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NECK_SNAP = sound("sfx.neck_snap");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOORJACK_SPARK = sound("sfx.doorjack_spark");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOORJACK_ALERT = sound("sfx.doorjack_alert");
     public static final DeferredHolder<SoundEvent, SoundEvent> COOLANT_SPRAY = sound("sfx.coolant_spray");

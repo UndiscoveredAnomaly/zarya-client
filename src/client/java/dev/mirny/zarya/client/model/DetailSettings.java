@@ -14,7 +14,7 @@ public final class DetailSettings {
     public static void applyDefaults() {
         if (defaultsChecked) return;
         defaultsChecked = true;
-        if (!ZaryaClientConfig.cpmDetailDefaulted() && setCpm(DetailLevel.FULL)) ZaryaClientConfig.markCpmDetailDefaulted();
+        if (!cpmChosen()) setCpm(DetailLevel.FULL);
         if (FiguraSupport.present() && !ZaryaClientConfig.figuraDetailDefaulted()) {
             FiguraBridge.setPermissionLevel(DetailLevel.FULL.figuraLevel());
             ZaryaClientConfig.markFiguraDetailDefaulted();
@@ -27,10 +27,20 @@ public final class DetailSettings {
         return true;
     }
 
+    private static boolean cpmChosen() {
+        try {
+            Object settings = cpmSettings();
+            return (boolean) settings.getClass().getMethod("hasEntry", String.class).invoke(settings, CPM_PROFILE_KEY);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return true;
+        }
+    }
+
     private static boolean setCpm(DetailLevel level) {
         try {
             Object config = cpmConfig();
-            config.getClass().getMethod("setString", String.class, String.class).invoke(config, CPM_PROFILE_KEY, level.cpmProfile());
+            Object settings = cpmSettings();
+            settings.getClass().getMethod("setString", String.class, String.class).invoke(settings, CPM_PROFILE_KEY, level.cpmProfile());
             config.getClass().getMethod("save").invoke(config);
             Object access = Class.forName("com.tom.cpm.shared.MinecraftClientAccess").getMethod("get").invoke(null);
             Object loader = access.getClass().getMethod("getDefinitionLoader").invoke(access);
@@ -44,8 +54,8 @@ public final class DetailSettings {
     public static String describe() {
         String profile;
         try {
-            Object config = cpmConfig();
-            profile = (String) config.getClass().getMethod("getString", String.class, String.class).invoke(config, CPM_PROFILE_KEY, "medium");
+            Object settings = cpmSettings();
+            profile = (String) settings.getClass().getMethod("getString", String.class, String.class).invoke(settings, CPM_PROFILE_KEY, "medium");
         } catch (ReflectiveOperationException | RuntimeException e) {
             return "unknown";
         }
@@ -55,6 +65,11 @@ public final class DetailSettings {
         }
         DetailLevel level = DetailLevel.of(profile, FiguraBridge.permissionLevel());
         return level == null ? "custom" : level.label();
+    }
+
+    private static Object cpmSettings() throws ReflectiveOperationException {
+        Object config = cpmConfig();
+        return config.getClass().getMethod("getEntry", String.class).invoke(config, "globalSettings");
     }
 
     private static Object cpmConfig() throws ReflectiveOperationException {

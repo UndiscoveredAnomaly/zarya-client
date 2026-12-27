@@ -45,7 +45,6 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.TARTARUS_SEAL_BE.get(), TartarusSealRenderer::new);
-            event.registerBlockEntityRenderer(ZaryaMod.HOLOGRAM_BE.get(), HologramRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_REPAIR_BE.get(), CyclotronRepairRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_WINDOW_BE.get(), CyclotronWindowRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
@@ -192,6 +191,7 @@ public class ZaryaClient {
         public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientState.reset();
             BuildRights.reset();
+            dev.mirny.zarya.client.chat.RadioBypass.set(false);
             MusicManager.reset();
             AlarmManager.reset();
             NukeClient.reset();

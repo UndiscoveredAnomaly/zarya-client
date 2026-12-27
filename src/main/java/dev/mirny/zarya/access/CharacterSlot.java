@@ -7,7 +7,7 @@ public final class CharacterSlot {
     public static final int AGE_MAX = 99;
     public static final int PRONOUNS_MAX = 24;
     public static final int DESCRIPTION_MAX = 800;
-    public static final int MODEL_MAX = 80;
+    public static final int MODEL_MAX = 255;
 
     public String name = "";
     public int age = 30;
