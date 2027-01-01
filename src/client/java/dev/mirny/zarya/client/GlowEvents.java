@@ -28,6 +28,7 @@ public final class GlowEvents {
             Glow.run(event.getModelViewMatrix(), event.getProjectionMatrix());
             Lens.run(event.getModelViewMatrix(), event.getProjectionMatrix());
             Glow.runLate(event.getModelViewMatrix(), event.getProjectionMatrix());
+            ChamberProbe.run();
         }
     }
 }

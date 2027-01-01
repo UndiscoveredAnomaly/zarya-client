@@ -1,0 +1,270 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/chem/hypospray_cmo"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "zarya:vial": 0.015625
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_sterile_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.03125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_sterile_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.046875
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_generic_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.0625
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_generic_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.078125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_brute_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.09375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_brute_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.109375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_burn_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_burn_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.140625
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_toxin_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.15625
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_toxin_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.171875
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_oxyloss_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.1875
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_oxyloss_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.203125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_crit_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.21875
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_crit_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.234375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_buff_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.25
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_buff_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.265625
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_sterile_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.28125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_sterile_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.296875
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_generic_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.3125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_generic_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.328125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_brute_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.34375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_brute_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.359375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_burn_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_burn_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.390625
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_toxin_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.40625
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_toxin_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.421875
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_oxyloss_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.4375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_oxyloss_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.453125
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_crit_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.46875
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_crit_full"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.484375
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_buff_empty"
+    },
+    {
+      "predicate": {
+        "zarya:vial": 0.5
+      },
+      "model": "zarya:item/hypo_style/hypospray_cmo_large_buff_full"
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        72.47,
+        90.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        -1.21,
+        4.49
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        72.47,
+        -90.0,
+        -0.0
+      ],
+      "translation": [
+        0.0,
+        -1.21,
+        4.49
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -180.0,
+        69.38,
+        -174.25
+      ],
+      "translation": [
+        1.36,
+        2.96,
+        1.75
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -180.0,
+        -69.38,
+        174.25
+      ],
+      "translation": [
+        1.36,
+        2.96,
+        1.75
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

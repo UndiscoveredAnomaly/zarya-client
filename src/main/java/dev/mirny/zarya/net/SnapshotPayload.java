@@ -30,8 +30,6 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         buf.writeDouble(s.fuel());
         buf.writeDouble(s.coolant());
         buf.writeDouble(s.reservoir());
-        buf.writeDouble(s.overclock());
-        buf.writeDouble(s.overclockRamp());
         buf.writeDouble(s.cblPower());
         buf.writeDouble(s.powerMw());
         buf.writeDouble(s.purgeCooldown());
@@ -58,14 +56,11 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         buf.writeVarInt(s.genBits());
         for (int i = 0; i < ReactorConstants.GENERATORS; i++) buf.writeDouble(s.genSpeed()[i]);
         for (int i = 0; i < ReactorConstants.VENTS; i++) buf.writeDouble(s.ventSpeed()[i]);
-        buf.writeVarInt(s.massBits());
-        for (int i = 0; i < ReactorConstants.MASS_RAILS; i++) buf.writeDouble(s.massLevel()[i]);
-        for (int i = 0; i < ReactorConstants.MASS_RAILS; i++) buf.writeDouble(s.massStress()[i]);
-        for (int i = 0; i < ReactorConstants.MASS_RAILS; i++) buf.writeDouble(s.massReboot()[i]);
+        buf.writeBoolean(s.massOn());
+        buf.writeDouble(s.massLevel());
+        buf.writeDouble(s.massStress());
         buf.writeVarInt(s.cblPurgeBits());
         for (int i = 0; i < ReactorConstants.CBLS; i++) buf.writeDouble(s.cblCooldown()[i]);
-        buf.writeBoolean(s.prep());
-        buf.writeDouble(s.startupAge());
         for (int k = 0; k < ReactorConstants.FUEL_PORTS; k++) buf.writeVarInt(s.ports()[k]);
         buf.writeDouble(s.evacAge());
         buf.writeDouble(s.shutdownAge());
@@ -83,6 +78,7 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         buf.writeDouble(s.qpuGlitchAge());
         buf.writeDouble(s.evacDepartAt());
         buf.writeBoolean(s.evacTransfer());
+        buf.writeBoolean(s.mrsaMusic());
     }
 
     private static SnapshotPayload read(FriendlyByteBuf buf) {
@@ -97,8 +93,6 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         double fuel = buf.readDouble();
         double coolant = buf.readDouble();
         double reservoir = buf.readDouble();
-        double overclock = buf.readDouble();
-        double overclockRamp = buf.readDouble();
         double cblPower = buf.readDouble();
         double powerMw = buf.readDouble();
         double purgeCooldown = buf.readDouble();
@@ -131,18 +125,12 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         for (int i = 0; i < genSpeed.length; i++) genSpeed[i] = buf.readDouble();
         double[] ventSpeed = new double[ReactorConstants.VENTS];
         for (int i = 0; i < ventSpeed.length; i++) ventSpeed[i] = buf.readDouble();
-        int massBits = buf.readVarInt();
-        double[] massLevel = new double[ReactorConstants.MASS_RAILS];
-        for (int i = 0; i < massLevel.length; i++) massLevel[i] = buf.readDouble();
-        double[] massStress = new double[ReactorConstants.MASS_RAILS];
-        for (int i = 0; i < massStress.length; i++) massStress[i] = buf.readDouble();
-        double[] massReboot = new double[ReactorConstants.MASS_RAILS];
-        for (int i = 0; i < massReboot.length; i++) massReboot[i] = buf.readDouble();
+        boolean massOn = buf.readBoolean();
+        double massLevel = buf.readDouble();
+        double massStress = buf.readDouble();
         int cblPurgeBits = buf.readVarInt();
         double[] cblCooldown = new double[ReactorConstants.CBLS];
         for (int i = 0; i < cblCooldown.length; i++) cblCooldown[i] = buf.readDouble();
-        boolean prep = buf.readBoolean();
-        double startupAge = buf.readDouble();
         int[] ports = new int[ReactorConstants.FUEL_PORTS];
         for (int p = 0; p < ports.length; p++) ports[p] = buf.readVarInt();
         double evacAge = buf.readDouble();
@@ -162,12 +150,13 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         double qpuGlitchAge = buf.readDouble();
         double evacDepartAt = buf.readDouble();
         boolean evacTransfer = buf.readBoolean();
+        boolean mrsaMusic = buf.readBoolean();
         return new SnapshotPayload(new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity,
-                fuel, coolant, reservoir, overclock, overclockRamp, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen,
+                fuel, coolant, reservoir, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen,
                 codeYellow, ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed,
-                massBits, massLevel, massStress, massReboot, cblPurgeBits, cblCooldown, prep, startupAge, ports, evacAge, shutdownAge, shutdownResult,
-                alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed, qpuGlitchAge, evacDepartAt, evacTransfer));
+                massOn, massLevel, massStress, cblPurgeBits, cblCooldown, ports, evacAge, shutdownAge, shutdownResult,
+                alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed, qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic));
     }
 
     @Override

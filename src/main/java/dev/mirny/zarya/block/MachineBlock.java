@@ -161,6 +161,7 @@ public class MachineBlock extends BaseEntityBlock {
                     BlockState there = level.getBlockState(p);
                     if (there.is(this) && there.getValue(cell) == n) level.removeBlock(p, false);
                 }
+                if (level.getBlockEntity(pos) instanceof StorageBE storage) net.minecraft.world.Containers.dropContents(level, pos, storage.items());
                 if (!level.isClientSide) ServerLogic.get().machineRemoved(level, anchor);
             } else if (level.getBlockState(anchor).is(this)) {
                 level.destroyBlock(anchor, true);
@@ -186,6 +187,11 @@ public class MachineBlock extends BaseEntityBlock {
     private VoxelShape shapeOf(int index, int quarter) {
         double[] b = index < kind.shape().size() ? kind.shape().box(index) : null;
         if (b == null) return Shapes.block();
+        double[] also = kind.shape().also(index);
+        return also == null ? turned(b, quarter) : Shapes.or(turned(b, quarter), turned(also, quarter));
+    }
+
+    private static VoxelShape turned(double[] b, int quarter) {
         int[] a = MrsaFootprint.turn((int) b[0] - 8, (int) b[2] - 8, quarter);
         int[] c = MrsaFootprint.turn((int) b[3] - 8, (int) b[5] - 8, quarter);
         return Block.box(Math.min(a[0], c[0]) + 8, b[1], Math.min(a[1], c[1]) + 8, Math.max(a[0], c[0]) + 8, b[4], Math.max(a[1], c[1]) + 8);
@@ -193,7 +199,7 @@ public class MachineBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(cell) == kind.shape().anchor() ? new MachineBE(pos, state) : null;
+        return state.getValue(cell) == kind.shape().anchor() ? MachineBE.create(pos, state) : null;
     }
 
     @Override
@@ -228,6 +234,7 @@ public class MachineBlock extends BaseEntityBlock {
 
     protected boolean handles(ItemStack stack) {
         if (kind == MachineKind.SELF_DESTRUCT && stack.getItem() instanceof dev.mirny.zarya.item.NukeDiskItem) return true;
+        if (kind.medical()) return !(stack.getItem() instanceof dev.mirny.zarya.item.DebugScrewdriverItem);
         return stack.getItem() instanceof dev.mirny.zarya.item.ToolItem || stack.getItem() instanceof dev.mirny.zarya.item.RepairPartItem
                 || stack.is(dev.mirny.zarya.ZaryaMod.SPENT_TRANSFORMER_PART.get());
     }

@@ -30,6 +30,7 @@ import java.util.Locale;
 import java.util.Set;
 
 final class IdPages {
+    private static final int TRIM_ROWS = 12;
     private static final List<IdJob> TRIM_ORDER = new ArrayList<>(Arrays.asList(IdJob.values()));
 
     static {
@@ -82,7 +83,7 @@ final class IdPages {
 
     private static Set<AccessFlag> trimFlags(IdCardData d) {
         if (d == null) return EnumSet.noneOf(AccessFlag.class);
-        return d.trimJob().map(IdJob::defaultFlags).orElseGet(() -> EnumSet.noneOf(AccessFlag.class));
+        return d.trimFlags();
     }
 
     private static void box(Canvas c, float x, float y, boolean on, boolean live) {
@@ -208,17 +209,17 @@ final class IdPages {
         IdJob selected = m.selTrim >= 0 && m.selTrim < IdJob.values().length ? IdJob.values()[m.selTrim] : current != null ? current : TRIM_ORDER.get(0);
         for (int i = 0; i < TRIM_ORDER.size(); i++) {
             IdJob j = TRIM_ORDER.get(i);
-            float x = 5 + (i / 11) * 66;
-            float y = 14 + (i % 11) * 7.7F;
+            float x = 5 + (i / TRIM_ROWS) * 66;
+            float y = 14 + (i % TRIM_ROWS) * 7F;
             boolean ok = IdCardRules.canTrim(tier, j.tier());
             boolean sel = j == selected;
-            boolean hot = ok && ui != null && ui.hover(x, y, 64, 7.1F);
-            c.rect(x, y, 64, 7.1F, sel ? HOVER : hot ? HOVER : PAN);
-            CommsPages.outline(c, x, y, 64, 7.1F, sel ? LINE : DIM);
-            c.rect(x + 2, y + 1.7F, 4, 4, 0xFF000000 | j.department().rgb());
+            boolean hot = ok && ui != null && ui.hover(x, y, 64, 6.5F);
+            c.rect(x, y, 64, 6.5F, sel ? HOVER : hot ? HOVER : PAN);
+            CommsPages.outline(c, x, y, 64, 6.5F, sel ? LINE : DIM);
+            c.rect(x + 2, y + 1.25F, 4, 4, 0xFF000000 | j.department().rgb());
             float k = fit(c, j.displayName(), 0.5F, 54);
-            CommsPages.text(c, j.displayName(), x + 9, y + (7.1F - 8 * k) / 2 + 0.5F, k, ok ? TX : DIM2);
-            if (ui != null && ok) ui.add("trim:" + j.ordinal(), x, y, 64, 7.1F);
+            CommsPages.text(c, j.displayName(), x + 9, y + (6.5F - 8 * k) / 2 + 0.5F, k, ok ? TX : DIM2);
+            if (ui != null && ok) ui.add("trim:" + j.ordinal(), x, y, 64, 6.5F);
         }
         label(c, "ID CARD", 141, 13.5F);
         row(c, 141, 19, 78, 9, describe(card, "NO CARD"), card == null);

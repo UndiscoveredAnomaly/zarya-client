@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.mirny.zarya.ClientState;
-import dev.mirny.zarya.client.monitor.OverclockScreen;
 import dev.mirny.zarya.block.ConsoleBE;
 import dev.mirny.zarya.block.ConsoleBlock;
 import dev.mirny.zarya.panel.Control;
@@ -16,8 +15,6 @@ import dev.mirny.zarya.panel.PanelDef;
 import dev.mirny.zarya.panel.PanelDefs;
 import dev.mirny.zarya.panel.PanelLive;
 import dev.mirny.zarya.common.Snapshot;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -26,25 +23,15 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
 
 public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
     private static final int MIN_BLOCK_LIGHT = 9;
     private static final float PRESS_DEPTH = 0.12F;
 
-    private static final float SCREEN_LEFT = 12.0F;
-    private static final float SCREEN_TOP = 28.4F;
-    private static final float SCREEN_Z = 9.2657F - 0.23F;
-    private static final float SCREEN_UNIT = 8.0F / OverclockScreen.W;
-    private static final double SCREEN_RANGE = 48;
-
-    private final Font font;
-
     public PanelRenderer(BlockEntityRendererProvider.Context context) {
-        this.font = context.getFont();
     }
 
     @Override
@@ -71,6 +58,13 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         Level level = console.getLevel();
         if (level == null) return;
         PanelDef def = console.def();
+        if (def.station() != null) {
+            pose.pushPose();
+            frame(pose, console.getBlockState().getValue(ConsoleBlock.FACING), def.width());
+            StationRenderer.draw(console, pose.last(), buffers, deckLight(level, console), level.getGameTime(), AnimClock.seconds(level.getGameTime(), partialTick));
+            pose.popPose();
+            return;
+        }
         PanelModel model = PanelModel.get(def.id());
         if (model == null) return;
         Direction facing = console.getBlockState().getValue(ConsoleBlock.FACING);
@@ -110,11 +104,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         }
 
         pose.pushPose();
-        pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(180F - facing.toYRot()));
-        pose.translate(-0.5, -0.5, -0.5);
-        pose.translate(1.0 - def.width(), 0, 0);
-        pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
+        frame(pose, facing, def.width());
 
         int fixed = model.part("static");
         for (int t = 0; t < model.textures.length; t++) {
@@ -134,18 +124,22 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
             Labels.draw(def.id(), model.partNames[p], pose.last(), buffers, light,
                     o == null ? 0 : o[0], o == null ? 0 : o[1], o == null ? 0 : o[2]);
         }
-        if (def == PanelDefs.OVERCLOCK && withinRange(console.getBlockPos())) {
-            Matrix4f plane = new Matrix4f(
-                    -SCREEN_UNIT, 0, 0, 0,
-                    0, -SCREEN_UNIT, 0, 0,
-                    0, 0, -SCREEN_UNIT, 0,
-                    SCREEN_LEFT, SCREEN_TOP, SCREEN_Z, 1);
-            MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(plane), buffers, font);
-            if (NukeClient.takesOver(snapshot)) NukeClient.takeOver(painter, OverclockScreen.W, OverclockScreen.H);
-            else OverclockScreen.draw(painter, snapshot, AnimClock.screenSeconds(now, partialTick));
-            painter.flush();
-        }
         pose.popPose();
+    }
+
+    static Vec3 world(ConsoleBE console, float x, float y, float z) {
+        PoseStack pose = new PoseStack();
+        frame(pose, console.getBlockState().getValue(ConsoleBlock.FACING), console.def().width());
+        org.joml.Vector3f at = pose.last().pose().transformPosition(new org.joml.Vector3f(x, y, z));
+        return Vec3.atLowerCornerOf(console.getBlockPos()).add(at.x, at.y, at.z);
+    }
+
+    private static void frame(PoseStack pose, Direction facing, int width) {
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees(180F - facing.toYRot()));
+        pose.translate(-0.5, -0.5, -0.5);
+        pose.translate(1.0 - width, 0, 0);
+        pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
     }
 
     private static boolean moves(PanelModel model, int fixed, int texture) {
@@ -155,14 +149,6 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
         return false;
     }
 
-    private static boolean withinRange(net.minecraft.core.BlockPos pos) {
-        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        double dx = pos.getX() + 0.5 - eye.x;
-        double dy = pos.getY() + 1.0 - eye.y;
-        double dz = pos.getZ() + 0.5 - eye.z;
-        return dx * dx + dy * dy + dz * dz <= SCREEN_RANGE * SCREEN_RANGE;
-    }
-
     private static float[] offset(Control c, int index, ConsoleBE console, Snapshot snapshot, long now) {
         if (c.kind() == Control.Kind.SLIDER) {
             int notch = c.bind() == Control.Bind.SYNTH_POWER ? SynthState.get().power() : PanelDefs.notch(c, snapshot);
@@ -170,8 +156,7 @@ public class PanelRenderer implements BlockEntityRenderer<ConsoleBE> {
             float db = c.handleB(notch) - c.handleB(c.rest());
             return new float[]{0, Deck.SIN * db, Deck.COS * db};
         }
-        boolean down = console.isPressed(index, now)
-                || (c.bind() == Control.Bind.MASS_POWER && snapshot.massOn(c.arg()));
+        boolean down = console.isPressed(index, now);
         float d = down ? -PRESS_DEPTH : 0;
         return new float[]{0, Deck.COS * d, -Deck.SIN * d};
     }

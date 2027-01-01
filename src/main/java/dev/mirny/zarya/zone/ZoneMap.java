@@ -72,6 +72,14 @@ public final class ZoneMap {
         return false;
     }
 
+    public ZoneKind smallestAt(String dimension, int x, int y, int z) {
+        Entry best = null;
+        for (Entry entry : entries()) {
+            if (entry.box().contains(dimension, x, y, z) && (best == null || entry.box().volume() < best.box().volume())) best = entry;
+        }
+        return best == null ? null : best.kind();
+    }
+
     public EnumSet<ZoneKind> kindsAt(String dimension, int x, int y, int z) {
         EnumSet<ZoneKind> out = EnumSet.noneOf(ZoneKind.class);
         for (Map.Entry<ZoneKind, List<ZoneBox>> e : boxes.entrySet()) {

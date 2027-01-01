@@ -108,7 +108,10 @@ public enum MiniMonitorVariant {
     SYNTH_FIELD_TILTED("synth_field_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.SYNTH_FIELD),
     SYNTH_LATTICE_PANEL("synth_lattice_panel", MiniMonitorSize.W3H2, false, false, MiniMonitorContent.SYNTH_LATTICE),
     SYNTH_LATTICE_PANEL_OFFSET("synth_lattice_panel_offset", MiniMonitorSize.W3H2, false, true, MiniMonitorContent.SYNTH_LATTICE),
-    SYNTH_LATTICE_TILTED("synth_lattice_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.SYNTH_LATTICE);
+    SYNTH_LATTICE_TILTED("synth_lattice_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.SYNTH_LATTICE),
+    CREW_PANEL("crew_panel", MiniMonitorSize.W3H2, false, false, MiniMonitorContent.CREW),
+    CREW_PANEL_OFFSET("crew_panel_offset", MiniMonitorSize.W3H2, false, true, MiniMonitorContent.CREW),
+    CREW_TILTED("crew_tilted", MiniMonitorSize.W3H2, true, false, MiniMonitorContent.CREW);
 
     public static final double SLAB = 0.5;
     public static final double TILT_DEGREES = MonitorKind.TILT_DEGREES;

@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "zarya:models/block/core_column_upper.obj",
+  "flip_v": false,
+  "shade_quads": true,
+  "automatic_culling": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:solid",
+  "textures": {
+    "particle": "zarya:block/core_column_steel"
+  }
+}

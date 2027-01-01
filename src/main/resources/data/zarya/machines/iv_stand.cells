@@ -1,0 +1,11 @@
+size 1 2 1
+cell 0 0 0 2 0 2 14 16 14
+cell 0 1 0 3 0 5 13 16 11
+part blood_bag 10.330 24.680 7.694 12.770 29.150 8.300
+part blood_bag_line 8.734 9.467 6.318 11.773 24.750 8.270
+part saline_bag 3.230 24.680 7.694 5.670 29.150 8.300
+part saline_bag_line 3.687 9.467 6.318 7.266 24.750 8.270
+pivot blood_bag 11.550 30.000 8.000
+pivot blood_bag_line 8.000 0.000 8.000
+pivot saline_bag 4.450 30.000 8.000
+pivot saline_bag_line 8.000 0.000 8.000

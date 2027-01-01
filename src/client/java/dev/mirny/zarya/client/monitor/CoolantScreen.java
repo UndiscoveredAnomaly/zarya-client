@@ -27,11 +27,7 @@ public final class CoolantScreen {
     static Pump feed(Snapshot s, int i) {
         boolean on = s.reservoirPumpOn(i);
         double speed = s.reservoirPumpSpeed(i);
-        if (!s.powerOn()) return new Pump("NO PWR", Op.WARN, 0);
-        if (on && speed >= 1) return new Pump("RUN", Op.OK, 1);
-        if (on) return new Pump("STARTING", Op.WARN, speed);
-        if (speed > 0) return new Pump("STOPPING", Op.WARN, speed);
-        return new Pump("STOP", Op.AL, 0);
+        return new Pump(on ? speed > 0.02 ? "RUN" : "NO FLOW" : speed > 0.02 ? "STOPPING" : "STOP", on && speed > 0.02 ? Op.OK : on ? Op.WARN : Op.AL, speed);
     }
 
     static Pump main(Snapshot s, int i) {
@@ -50,17 +46,17 @@ public final class CoolantScreen {
         float h = fh * Op.MINI_SCALE;
         c.rect(0, 0, w, h, Op.BG);
         double level = Math.max(0, Math.min(1, s.reservoir() / 100));
-        int ls = level < ReactorConstants.RESERVOIR_LOW / 100 ? 2 : level < 0.5 ? 1 : 0;
+        int ls = level < 0.2 ? 2 : level < 0.3 ? 1 : 0;
         boolean footer = h >= 500;
-        float y = Op.chrome(c, w, h, "COOLANT RESERVOIR", s.alertCode(), size == MiniMonitorSize.W3H2 ? "CC-04" : null, Op.DIM2,
-                "COOLANT CONTROL - RESERVOIR FEED", footer);
+        float y = Op.chrome(c, w, h, "COOLANT", s.alertCode(), size == MiniMonitorSize.W3H2 ? "CC-04" : null, Op.DIM2,
+                "COOLANT CONTROL - COLD TANK", footer);
         float y1 = Op.bottom(h, footer);
         if (size != MiniMonitorSize.W3H2) {
             java.util.List<Op.F> f = new java.util.ArrayList<>();
-            f.add(new Op.F("RESERVOIR LEVEL", Op.pct(level * 100) + " %", "", ls, ls == 0 ? Op.WATER : 0));
+            f.add(new Op.F("COLD TANK LEVEL", Op.pct(level * 100) + " %", "", ls, ls == 0 ? Op.WATER : 0));
             for (int i = 0; i < ReactorConstants.RESERVOIR_PUMPS; i++) {
                 Pump p = feed(s, i);
-                f.add(new Op.F("P-20" + (i + 1) + " FEED", p.state + " " + Op.pct(p.flow * 100) + " %", "", 0, p.colour));
+                f.add(new Op.F("P-20" + (i + 1) + " SURFACE", p.state + " " + Op.pct(p.flow * 100) + " %", "", 0, p.colour));
             }
             for (int i = 0; i < ReactorConstants.PUMPS; i++) {
                 Pump p = main(s, i);
@@ -73,9 +69,9 @@ public final class CoolantScreen {
             return;
         }
         float rh = 180;
-        Op.blk(c, 14, y, w - 28, rh, "RESERVOIR LEVEL", 30);
+        Op.blk(c, 14, y, w - 28, rh, "COLD TANK LEVEL", 30);
         Op.field(c, 28, y + 62, 240, 104, Op.pct(level * 100), "%", ls, ls == 0 ? Op.WATER : 0, 66);
-        Op.lbar(c, 286, y + 66, w - 28 - 286, 66, level, ls == 2 ? Op.AL : Op.WATER, ReactorConstants.RESERVOIR_LOW / 100, 52);
+        Op.lbar(c, 286, y + 66, w - 28 - 286, 66, level, ls == 2 ? Op.AL : Op.WATER, 0.2, 52);
         Op.t(c, "0", 286, y + 164, 20, Op.DIM2);
         Op.tr(c, "100", w - 28, y + 164, 20, Op.DIM2);
         float y2 = y + rh + 12;
@@ -83,7 +79,7 @@ public final class CoolantScreen {
         float cw = (w - 28 - 12) / 2;
         for (int col = 0; col < 2; col++) {
             float x = 14 + col * (cw + 12);
-            Op.blk(c, x, y2, cw, bh, col == 0 ? "FEED PUMPS" : "MAIN PUMPS", 28);
+            Op.blk(c, x, y2, cw, bh, col == 0 ? "SURFACE PUMPS" : "MAIN PUMPS", 28);
             int n = col == 0 ? ReactorConstants.RESERVOIR_PUMPS : ReactorConstants.PUMPS;
             float ph = (bh - 60) / n;
             for (int i = 0; i < n; i++) {

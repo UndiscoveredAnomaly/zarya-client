@@ -23,12 +23,11 @@ public final class JobPreferencesScreen extends Screen {
 
     private static final List<List<JobSelectorScreen.Section>> COLUMNS = List.of(
             List.of(new JobSelectorScreen.Section("Command", Department.COMMAND, List.of(IdJob.SITE_DIRECTOR, IdJob.EXECUTIVE_OFFICER)),
-                    new JobSelectorScreen.Section("Reactor Operations", Department.REACTOR_OPERATIONS, List.of(IdJob.HEAD_REACTOR_OPERATIONS, IdJob.REACTOR_TECHNICIAN, IdJob.REACTOR_OPERATOR)),
                     new JobSelectorScreen.Section("Logistics", Department.REQUISITIONS, List.of(IdJob.REQUISITIONS_LEAD, IdJob.REQUISITIONS_TECHNICIAN))),
-            List.of(new JobSelectorScreen.Section("Engineering", Department.ENGINEERING, List.of(IdJob.CHIEF_ENGINEER, IdJob.ENGINEER, IdJob.TECHNICAL_ASSISTANT)),
+            List.of(new JobSelectorScreen.Section("Engineering", Department.ENGINEERING, List.of(IdJob.CHIEF_ENGINEER, IdJob.REACTOR_OPERATOR, IdJob.ENGINEER, IdJob.TECHNICAL_ASSISTANT)),
                     new JobSelectorScreen.Section("R&D", Department.RESEARCH, List.of(IdJob.RESEARCH_DIRECTOR, IdJob.SCIENTIST, IdJob.INTERN))),
             List.of(new JobSelectorScreen.Section("Security", Department.SECURITY, List.of(IdJob.HEAD_SECURITY, IdJob.SECURITY_OFFICER, IdJob.SECURITY_CADET)),
-                    new JobSelectorScreen.Section("Medical", Department.MEDICAL, List.of(IdJob.CHIEF_MEDICAL_OFFICER, IdJob.MEDICAL_DOCTOR, IdJob.MEDICAL_RESIDENT))),
+                    new JobSelectorScreen.Section("Medical", Department.MEDICAL, List.of(IdJob.CHIEF_MEDICAL_OFFICER, IdJob.MEDICAL_DOCTOR, IdJob.CHEMIST, IdJob.MEDICAL_RESIDENT))),
             List.of(new JobSelectorScreen.Section("Residential / Service", Department.SERVICE, List.of(IdJob.FACILITY_TECHNICIAN, IdJob.MESS_TECHNICIAN, IdJob.JANITORIAL))));
 
     private static final List<IdJob> FALLBACKS = List.of(IdJob.FACILITY_TECHNICIAN, IdJob.MESS_TECHNICIAN, IdJob.JANITORIAL,
@@ -125,6 +124,7 @@ public final class JobPreferencesScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
         Theme.drawBackground(g, width, height, 1f);
+        g.fill(0, 0, width, height, Theme.LIST_WASH);
     }
 
     @Override
@@ -208,9 +208,8 @@ public final class JobPreferencesScreen extends Screen {
         g.fill(x, y + h - 1, x + w, y + h, 0x24FFFFFF);
         if (locked) {
             String needs = JobSelectorScreen.needs(p.note());
-            String t = needs.startsWith("LOCKED") ? needs : "NEEDS " + needs;
             float re = 11 * s;
-            MenuText.draw(g, t, x + w - 2 * s - MenuText.width(t, re, 0.14f), base, re, 0.14f, 0xFF6F6B63);
+            MenuText.draw(g, needs, x + w - 2 * s - MenuText.width(needs, re, 0.14f), base, re, 0.14f, 0xFF6F6B63);
             return;
         }
         int pw = Math.round(27 * s);

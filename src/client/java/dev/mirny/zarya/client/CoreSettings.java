@@ -14,7 +14,7 @@ public final class CoreSettings {
 
     public static final float DEFAULT_RING_RATE = CoreRings.DEFAULT_RATE;
     public static final float DEFAULT_RING_SPEED = CoreRings.DEFAULT_SPEED;
-    public static final float DEFAULT_DISK_SPEED = 1F;
+    public static final float DEFAULT_DISK_SPEED = 6F;
     public static final float DEFAULT_SPIN = 0F;
     public static final int RINGS_AUTO = -1;
     public static final int RINGS_OFF = 0;

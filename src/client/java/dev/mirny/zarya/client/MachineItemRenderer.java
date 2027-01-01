@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -35,12 +36,19 @@ public final class MachineItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     private static boolean broken(String part) {
         return part.endsWith("_cut") || part.endsWith("_stub") || part.endsWith("_burnt") || part.equals("bearing_seized")
-                || part.equals("casing_cracked") || part.equals("pipe_cracked") || part.equals("maintenance_panel_on_floor")
-                || part.equals("scorch_marks");
+                || part.equals("casing_cracked") || part.equals("pipe_cracked") || part.equals("maintenance_panel_on_floor") || part.equals("service_bay") || part.equals("body_bag")
+                || part.equals("scorch_marks") || part.equals("plate_hot") || part.startsWith("beaker_") && !part.equals("beaker_vat") || part.startsWith("light_") || part.startsWith("vial") || part.startsWith("tray_");
     }
 
     private static Look look(ItemStack stack) {
         if (stack.getItem() instanceof dev.mirny.zarya.item.NukeDiskItem) return new Look("nuke_disk", null, null);
+        dev.mirny.zarya.common.MedicalSupply supply = dev.mirny.zarya.item.MedicalItem.of(stack);
+        if (supply != null) return new Look(OrganModels.MODEL, List.of(supply.id()), null);
+        if (stack.is(ZaryaMod.STRETCHER_ITEM.get())) return new Look("stretcher", null, null);
+        for (var spare : List.of(ZaryaMod.FUEL_LINE_SECTION.get(), ZaryaMod.CYCLOTRON_PART_ITEMS.get(CyclotronParts.Kind.PIPE).get(),
+                ZaryaMod.CYCLOTRON_PART_ITEMS.get(CyclotronParts.Kind.JUNCTION).get())) {
+            if (stack.is(spare)) return new Look("spare_parts", List.of(BuiltInRegistries.ITEM.getKey(spare).getPath()), null);
+        }
         if (stack.getItem() instanceof RepairPartItem item) {
             RepairPart part = item.part();
             return switch (part) {
@@ -54,6 +62,8 @@ public final class MachineItemRenderer extends BlockEntityWithoutLevelRenderer {
         }
         if (stack.is(ZaryaMod.CYCLOTRON_PART_ITEMS.get(CyclotronParts.Kind.RF_DRIVE).get())) return new Look("cyclotron_rf_drive", List.of("module"), null);
         if (stack.is(ZaryaMod.SPENT_TRANSFORMER_PART.get())) return new Look("transformer", List.of("contact_module_burnt"), null);
+        if (stack.is(ZaryaMod.HOT_PLATE_BOARD.get())) return new Look("hot_plate", List.of("control_board"), null);
+        if (stack.is(ZaryaMod.BURNT_HOT_PLATE_BOARD.get())) return new Look("hot_plate", List.of("control_board_burnt"), null);
         if (stack.is(ZaryaMod.SPENT_RF_DRIVE.get())) return new Look("cyclotron_rf_drive", List.of("module_burnt"), null);
         if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof CyclotronRepairBlock block) return new Look(block.model(), null, null);
         if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof MachineBlock block) {
@@ -72,7 +82,7 @@ public final class MachineItemRenderer extends BlockEntityWithoutLevelRenderer {
         return out;
     }
 
-    private static float[] measure(PanelModel model, List<Integer> parts) {
+    static float[] measure(PanelModel model, List<Integer> parts) {
         float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         for (int p : parts) {
             for (float[] data : model.parts[p]) {
@@ -109,7 +119,7 @@ public final class MachineItemRenderer extends BlockEntityWithoutLevelRenderer {
                 float[] data = model.parts[p][t];
                 if (data.length == 0) continue;
                 ResourceLocation texture = MachineRenderer.texture(model, t, look.channel);
-                VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
+                VertexConsumer vc = buffers.getBuffer(model.textureNames[t].equals("glass_cryo") ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture));
                 PanelRenderer.write(vc, pose.last(), data, 0, 0, 0, null, 0, 0, light);
             }
             String name = model.partNames[p];

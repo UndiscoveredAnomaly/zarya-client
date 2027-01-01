@@ -1,5 +1,6 @@
 package dev.mirny.zarya.mixin;
 
+import dev.mirny.zarya.access.ClosedSlot;
 import dev.mirny.zarya.access.HeadsetSlot;
 import dev.mirny.zarya.access.IdCardSlot;
 import dev.mirny.zarya.item.HeadsetItem;
@@ -25,6 +26,7 @@ public abstract class InventoryMenuMixin extends AbstractContainerMenu {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void zarya$addExtraSlots(Inventory inventory, boolean active, Player owner, CallbackInfo ci) {
+        for (int i = InventoryMenu.RESULT_SLOT; i < InventoryMenu.CRAFT_SLOT_END; i++) slots.set(i, new ClosedSlot(slots.get(i)));
         addSlot(new IdCardSlot(owner));
         addSlot(new HeadsetSlot(owner));
     }

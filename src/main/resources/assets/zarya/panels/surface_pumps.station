@@ -1,0 +1,82 @@
+size	24
+plane	deck	13.627722	1.168559	0.241922	0.970296	9.600000
+plane	back	15.950172	10.483398	0.951057	0.309017	7.728067
+control	p_201_starter	breaker	deck	3.1500	6.7940	1.4000	1.9500	1.0000	breaker_p_201_starter/handle:turn:0,0,-35,-35,35,35:44.8500,15.2060,7.4988;breaker_p_201_starter/flag:turn:0,-52,0,-52,0,-52:44.8500,15.2060,7.4988
+lamp	p_201_starter	red	deck	2.1400	3.1100	7.7940	8.0740	0.2400
+lamp	p_201_starter	green	deck	3.1900	4.1600	7.7940	8.0740	0.2400
+control	p_201_inlet	toggle	deck	6.1300	6.7940	1.4000	1.9500	1.0000	toggle_p_201_inlet/handle:turn:0,90:41.8700,15.2060,7.4988
+lamp	p_201_inlet	red	deck	5.1200	6.0900	7.7940	8.0740	0.2400
+lamp	p_201_inlet	green	deck	6.1700	7.1400	7.7940	8.0740	0.2400
+control	p_201_outlet	toggle	deck	9.1100	6.7940	1.4000	1.9500	1.0000	toggle_p_201_outlet/handle:turn:0,90:38.8900,15.2060,7.4988
+lamp	p_201_outlet	red	deck	8.1000	9.0700	7.7940	8.0740	0.2400
+lamp	p_201_outlet	green	deck	9.1500	10.1200	7.7940	8.0740	0.2400
+control	p_201_speed	sel5	deck	7.6200	2.7070	1.4000	1.9500	1.0000	sel5_p_201_speed/knob:turn:70,35,0,-35,-70:40.3800,14.2173,3.5332
+control	p_202_starter	breaker	deck	13.5650	6.7940	1.4000	1.9500	1.0000	breaker_p_202_starter/handle:turn:0,0,-35,-35,35,35:34.4350,15.2060,7.4988;breaker_p_202_starter/flag:turn:0,-52,0,-52,0,-52:34.4350,15.2060,7.4988
+lamp	p_202_starter	red	deck	12.5550	13.5250	7.7940	8.0740	0.2400
+lamp	p_202_starter	green	deck	13.6050	14.5750	7.7940	8.0740	0.2400
+control	p_202_inlet	toggle	deck	16.5450	6.7940	1.4000	1.9500	1.0000	toggle_p_202_inlet/handle:turn:0,90:31.4550,15.2060,7.4988
+lamp	p_202_inlet	red	deck	15.5350	16.5050	7.7940	8.0740	0.2400
+lamp	p_202_inlet	green	deck	16.5850	17.5550	7.7940	8.0740	0.2400
+control	p_202_outlet	toggle	deck	19.5250	6.7940	1.4000	1.9500	1.0000	toggle_p_202_outlet/handle:turn:0,90:28.4750,15.2060,7.4988
+lamp	p_202_outlet	red	deck	18.5150	19.4850	7.7940	8.0740	0.2400
+lamp	p_202_outlet	green	deck	19.5650	20.5350	7.7940	8.0740	0.2400
+control	p_202_speed	sel5	deck	18.0350	2.7070	1.4000	1.9500	1.0000	sel5_p_202_speed/knob:turn:70,35,0,-35,-70:29.9650,14.2173,3.5332
+control	p_203_starter	breaker	deck	23.9800	6.7940	1.4000	1.9500	1.0000	breaker_p_203_starter/handle:turn:0,0,-35,-35,35,35:24.0200,15.2060,7.4988;breaker_p_203_starter/flag:turn:0,-52,0,-52,0,-52:24.0200,15.2060,7.4988
+lamp	p_203_starter	red	deck	22.9700	23.9400	7.7940	8.0740	0.2400
+lamp	p_203_starter	green	deck	24.0200	24.9900	7.7940	8.0740	0.2400
+control	p_203_inlet	toggle	deck	26.9600	6.7940	1.4000	1.9500	1.0000	toggle_p_203_inlet/handle:turn:0,90:21.0400,15.2060,7.4988
+lamp	p_203_inlet	red	deck	25.9500	26.9200	7.7940	8.0740	0.2400
+lamp	p_203_inlet	green	deck	27.0000	27.9700	7.7940	8.0740	0.2400
+control	p_203_outlet	toggle	deck	29.9400	6.7940	1.4000	1.9500	1.0000	toggle_p_203_outlet/handle:turn:0,90:18.0600,15.2060,7.4988
+lamp	p_203_outlet	red	deck	28.9300	29.9000	7.7940	8.0740	0.2400
+lamp	p_203_outlet	green	deck	29.9800	30.9500	7.7940	8.0740	0.2400
+control	p_203_speed	sel5	deck	28.4500	2.7070	1.4000	1.9500	1.0000	sel5_p_203_speed/knob:turn:70,35,0,-35,-70:19.5500,14.2173,3.5332
+control	cooler_fans	toggle	deck	34.3950	6.7940	1.4000	1.9500	1.0000	toggle_cooler_fans/handle:turn:0,90:13.6050,15.2060,7.4988
+lamp	cooler_fans	red	deck	33.3850	34.3550	7.7940	8.0740	0.2400
+lamp	cooler_fans	green	deck	34.4350	35.4050	7.7940	8.0740	0.2400
+control	fan_speed	sel5	deck	34.3950	2.7070	1.4000	1.9500	1.0000	sel5_fan_speed/knob:turn:70,35,0,-35,-70:13.6050,14.2173,3.5332
+control	surface_auto	auto	deck	41.8500	6.7940	1.4000	1.9500	1.0000	auto_surface_auto/handle:turn:0,90,0:6.1500,15.2060,7.4988
+lamp	surface_auto	red	deck	40.8400	41.4600	7.7940	8.0740	0.2400
+lamp	surface_auto	amber	deck	41.5400	42.1600	7.7940	8.0740	0.2400
+lamp	surface_auto	green	deck	42.2400	42.8600	7.7940	8.0740	0.2400
+control	silence	button	deck	41.1700	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_silence:push:0,-0.12:6.8300,14.4713,4.5520
+control	ack	button	deck	42.5300	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_ack:push:0,-0.12:5.4700,14.4713,4.5520
+control	test	button	deck	41.8500	1.6770	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_test:push:0,-0.12:6.1500,13.9996,2.6599
+hover	FLOW_201	back	4.7300	7.5300	0.8900	2.7400
+read	FLOW_201	bar	%.0f	back	5.2700	2.1750	0.2000	0.0520	0.5600	0.0000	6250.0000	5.6300	7.2100	1.8650	2.2550
+hover	FLOW_202	back	15.1450	17.9450	0.8900	2.7400
+read	FLOW_202	bar	%.0f	back	15.6850	2.1750	0.2000	0.0520	0.5600	0.0000	6250.0000	16.0450	17.6250	1.8650	2.2550
+hover	FLOW_203	back	25.5600	28.3600	0.8900	2.7400
+read	FLOW_203	bar	%.0f	back	26.1000	2.1750	0.2000	0.0520	0.5600	0.0000	6250.0000	26.4600	28.0400	1.8650	2.2550
+hover	FAN	back	32.9950	35.7950	1.1650	2.4650
+read	FAN	num	%.0f %%	back	34.3950	2.0050	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	HOT_LEVEL	back	37.4500	40.2500	0.8900	2.7400
+read	HOT_LEVEL	bar	%.0f	back	37.9900	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	38.3500	39.9300	1.8650	2.2550
+hover	HOT_K	back	40.4500	43.2500	0.8900	2.7400
+read	HOT_K	bar	%.0f	back	40.9900	2.1750	0.2000	0.0520	0.5600	786.0000	1626.0000	41.3500	42.9300	1.8650	2.2550
+hover	HEAT_OUT	back	43.4500	46.2500	0.8900	2.7400
+read	HEAT_OUT	bar	%.0f	back	43.9900	2.1750	0.2000	0.0520	0.5600	0.0000	7900.0000	44.3500	45.9300	1.8650	2.2550
+hover	P_201	deck	3.2400	6.0400	2.0570	3.3570
+read	P_201	num	%.0f %%	deck	4.6400	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	P_202	deck	13.6550	16.4550	2.0570	3.3570
+read	P_202	num	%.0f %%	deck	15.0550	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	P_203	deck	24.0700	26.8700	2.0570	3.3570
+read	P_203	num	%.0f %%	deck	25.4700	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+tile	P-201 TRIP	red	back	4.6100	6.2300	3.9000	4.7600	0.1720
+tile	P-201 POWER LOSS	amber	back	6.3100	7.9300	3.9000	4.7600	0.1720
+tile	P-201 FLOW LO	amber	back	4.6100	6.2300	2.9600	3.8200	0.1720
+tile	P-201 RUNNING	blue	back	6.3100	7.9300	2.9600	3.8200	0.1720
+tile	P-202 TRIP	red	back	15.0250	16.6450	3.9000	4.7600	0.1720
+tile	P-202 POWER LOSS	amber	back	16.7250	18.3450	3.9000	4.7600	0.1720
+tile	P-202 FLOW LO	amber	back	15.0250	16.6450	2.9600	3.8200	0.1720
+tile	P-202 RUNNING	blue	back	16.7250	18.3450	2.9600	3.8200	0.1720
+tile	P-203 TRIP	red	back	25.4400	27.0600	3.9000	4.7600	0.1720
+tile	P-203 POWER LOSS	amber	back	27.1400	28.7600	3.9000	4.7600	0.1720
+tile	P-203 FLOW LO	amber	back	25.4400	27.0600	2.9600	3.8200	0.1720
+tile	P-203 RUNNING	blue	back	27.1400	28.7600	2.9600	3.8200	0.1720
+tile	COOLER FANS STOPPED	amber	back	33.7250	35.3450	3.9000	4.7600	0.1720
+tile	COOLER FANS RUNNING	blue	back	33.7250	35.3450	2.9600	3.8200	0.1720
+tile	HOT TANK LEVEL LO-LO	red	back	39.4800	41.1000	3.9000	4.7600	0.1720
+tile	SALT TEMP HI-HI	red	back	41.1800	42.8000	3.9000	4.7600	0.1720
+tile	SALT PUMPS IN AUTO	blue	back	42.8800	44.5000	3.9000	4.7600	0.1720
+tile	HOT TANK LEVEL HI	amber	back	39.4800	41.1000	2.9600	3.8200	0.1720

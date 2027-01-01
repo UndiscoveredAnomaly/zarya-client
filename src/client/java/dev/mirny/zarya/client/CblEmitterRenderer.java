@@ -2,7 +2,6 @@ package dev.mirny.zarya.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.mirny.zarya.ClientState;
-import dev.mirny.zarya.common.StartupTimeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.mirny.zarya.ModSounds;
@@ -73,7 +72,7 @@ public class CblEmitterRenderer implements BlockEntityRenderer<CblEmitterBE> {
         double time = AnimClock.seconds(level.getGameTime(), partialTick);
         float flicker = look.flicker(time);
         float[] halo = look.halo();
-        float bloom = CblSettings.bloom() * (float) StartupTimeline.bloom(ClientState.startupAge());
+        float bloom = CblSettings.bloom();
         int light = light(level, be.getBlockPos(), facing, above);
 
         int parts = model.partNames.length;

@@ -1,0 +1,75 @@
+size	24
+plane	deck	13.627722	1.168559	0.241922	0.970296	9.600000
+plane	back	15.950172	10.483398	0.951057	0.309017	7.728067
+control	p_101_starter	breaker	deck	3.1500	6.7940	1.4000	1.9500	1.0000	breaker_p_101_starter/handle:turn:0,0,-35,-35,35,35:44.8500,15.2060,7.4988;breaker_p_101_starter/flag:turn:0,-52,0,-52,0,-52:44.8500,15.2060,7.4988
+lamp	p_101_starter	red	deck	2.1400	3.1100	7.7940	8.0740	0.2400
+lamp	p_101_starter	green	deck	3.1900	4.1600	7.7940	8.0740	0.2400
+control	p_101_inlet	toggle	deck	6.1300	6.7940	1.4000	1.9500	1.0000	toggle_p_101_inlet/handle:turn:0,90:41.8700,15.2060,7.4988
+lamp	p_101_inlet	red	deck	5.1200	6.0900	7.7940	8.0740	0.2400
+lamp	p_101_inlet	green	deck	6.1700	7.1400	7.7940	8.0740	0.2400
+control	p_101_outlet	toggle	deck	9.1100	6.7940	1.4000	1.9500	1.0000	toggle_p_101_outlet/handle:turn:0,90:38.8900,15.2060,7.4988
+lamp	p_101_outlet	red	deck	8.1000	9.0700	7.7940	8.0740	0.2400
+lamp	p_101_outlet	green	deck	9.1500	10.1200	7.7940	8.0740	0.2400
+control	p_101_speed	sel5	deck	7.6200	2.7070	1.4000	1.9500	1.0000	sel5_p_101_speed/knob:turn:70,35,0,-35,-70:40.3800,14.2173,3.5332
+control	p_102_starter	breaker	deck	15.0500	6.7940	1.4000	1.9500	1.0000	breaker_p_102_starter/handle:turn:0,0,-35,-35,35,35:32.9500,15.2060,7.4988;breaker_p_102_starter/flag:turn:0,-52,0,-52,0,-52:32.9500,15.2060,7.4988
+lamp	p_102_starter	red	deck	14.0400	15.0100	7.7940	8.0740	0.2400
+lamp	p_102_starter	green	deck	15.0900	16.0600	7.7940	8.0740	0.2400
+control	p_102_inlet	toggle	deck	18.0300	6.7940	1.4000	1.9500	1.0000	toggle_p_102_inlet/handle:turn:0,90:29.9700,15.2060,7.4988
+lamp	p_102_inlet	red	deck	17.0200	17.9900	7.7940	8.0740	0.2400
+lamp	p_102_inlet	green	deck	18.0700	19.0400	7.7940	8.0740	0.2400
+control	p_102_outlet	toggle	deck	21.0100	6.7940	1.4000	1.9500	1.0000	toggle_p_102_outlet/handle:turn:0,90:26.9900,15.2060,7.4988
+lamp	p_102_outlet	red	deck	20.0000	20.9700	7.7940	8.0740	0.2400
+lamp	p_102_outlet	green	deck	21.0500	22.0200	7.7940	8.0740	0.2400
+control	p_102_speed	sel5	deck	19.5200	2.7070	1.4000	1.9500	1.0000	sel5_p_102_speed/knob:turn:70,35,0,-35,-70:28.4800,14.2173,3.5332
+control	p_103_starter	breaker	deck	26.9500	6.7940	1.4000	1.9500	1.0000	breaker_p_103_starter/handle:turn:0,0,-35,-35,35,35:21.0500,15.2060,7.4988;breaker_p_103_starter/flag:turn:0,-52,0,-52,0,-52:21.0500,15.2060,7.4988
+lamp	p_103_starter	red	deck	25.9400	26.9100	7.7940	8.0740	0.2400
+lamp	p_103_starter	green	deck	26.9900	27.9600	7.7940	8.0740	0.2400
+control	p_103_inlet	toggle	deck	29.9300	6.7940	1.4000	1.9500	1.0000	toggle_p_103_inlet/handle:turn:0,90:18.0700,15.2060,7.4988
+lamp	p_103_inlet	red	deck	28.9200	29.8900	7.7940	8.0740	0.2400
+lamp	p_103_inlet	green	deck	29.9700	30.9400	7.7940	8.0740	0.2400
+control	p_103_outlet	toggle	deck	32.9100	6.7940	1.4000	1.9500	1.0000	toggle_p_103_outlet/handle:turn:0,90:15.0900,15.2060,7.4988
+lamp	p_103_outlet	red	deck	31.9000	32.8700	7.7940	8.0740	0.2400
+lamp	p_103_outlet	green	deck	32.9500	33.9200	7.7940	8.0740	0.2400
+control	p_103_speed	sel5	deck	31.4200	2.7070	1.4000	1.9500	1.0000	sel5_p_103_speed/knob:turn:70,35,0,-35,-70:16.5800,14.2173,3.5332
+control	main_auto	auto	deck	41.8500	6.7940	1.4000	1.9500	1.0000	auto_main_auto/handle:turn:0,90,0:6.1500,15.2060,7.4988
+lamp	main_auto	red	deck	40.8400	41.4600	7.7940	8.0740	0.2400
+lamp	main_auto	amber	deck	41.5400	42.1600	7.7940	8.0740	0.2400
+lamp	main_auto	green	deck	42.2400	42.8600	7.7940	8.0740	0.2400
+control	silence	button	deck	41.1700	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_silence:push:0,-0.12:6.8300,14.4713,4.5520
+control	ack	button	deck	42.5300	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_ack:push:0,-0.12:5.4700,14.4713,4.5520
+control	test	button	deck	41.8500	1.6770	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_test:push:0,-0.12:6.1500,13.9996,2.6599
+hover	FLOW_101	back	4.7300	7.5300	0.8900	2.7400
+read	FLOW_101	bar	%.0f	back	5.2700	2.1750	0.2000	0.0520	0.5600	0.0000	6250.0000	5.6300	7.2100	1.8650	2.2550
+hover	FLOW_102	back	16.6300	19.4300	0.8900	2.7400
+read	FLOW_102	bar	%.0f	back	17.1700	2.1750	0.2000	0.0520	0.5600	0.0000	6250.0000	17.5300	19.1100	1.8650	2.2550
+hover	FLOW_103	back	28.5300	31.3300	0.8900	2.7400
+read	FLOW_103	bar	%.0f	back	29.0700	2.1750	0.2000	0.0520	0.5600	0.0000	6250.0000	29.4300	31.0100	1.8650	2.2550
+hover	COLD_LEVEL	back	37.4500	40.2500	0.8900	2.7400
+read	COLD_LEVEL	bar	%.0f	back	37.9900	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	38.3500	39.9300	1.8650	2.2550
+hover	COLD_K	back	40.4500	43.2500	0.8900	2.7400
+read	COLD_K	bar	%.0f	back	40.9900	2.1750	0.2000	0.0520	0.5600	727.5000	902.0000	41.3500	42.9300	1.8650	2.2550
+hover	HEAT_IN	back	43.4500	46.2500	0.8900	2.7400
+read	HEAT_IN	bar	%.0f	back	43.9900	2.1750	0.2000	0.0520	0.5600	0.0000	7900.0000	44.3500	45.9300	1.8650	2.2550
+hover	P_101	deck	3.2400	6.0400	2.0570	3.3570
+read	P_101	num	%.0f %%	deck	4.6400	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	P_102	deck	15.1400	17.9400	2.0570	3.3570
+read	P_102	num	%.0f %%	deck	16.5400	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	P_103	deck	27.0400	29.8400	2.0570	3.3570
+read	P_103	num	%.0f %%	deck	28.4400	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+tile	P-101 TRIP	red	back	4.6100	6.2300	3.9000	4.7600	0.1720
+tile	P-101 POWER LOSS	amber	back	6.3100	7.9300	3.9000	4.7600	0.1720
+tile	P-101 FLOW LO	amber	back	4.6100	6.2300	2.9600	3.8200	0.1720
+tile	P-101 RUNNING	blue	back	6.3100	7.9300	2.9600	3.8200	0.1720
+tile	P-102 TRIP	red	back	16.5100	18.1300	3.9000	4.7600	0.1720
+tile	P-102 POWER LOSS	amber	back	18.2100	19.8300	3.9000	4.7600	0.1720
+tile	P-102 FLOW LO	amber	back	16.5100	18.1300	2.9600	3.8200	0.1720
+tile	P-102 RUNNING	blue	back	18.2100	19.8300	2.9600	3.8200	0.1720
+tile	P-103 TRIP	red	back	28.4100	30.0300	3.9000	4.7600	0.1720
+tile	P-103 POWER LOSS	amber	back	30.1100	31.7300	3.9000	4.7600	0.1720
+tile	P-103 FLOW LO	amber	back	28.4100	30.0300	2.9600	3.8200	0.1720
+tile	P-103 RUNNING	blue	back	30.1100	31.7300	2.9600	3.8200	0.1720
+tile	COLD TANK LEVEL LO-LO	red	back	39.4800	41.1000	3.9000	4.7600	0.1720
+tile	SALT TEMP LO-LO	red	back	41.1800	42.8000	3.9000	4.7600	0.1720
+tile	SALT PUMPS IN AUTO	blue	back	42.8800	44.5000	3.9000	4.7600	0.1720
+tile	COLD TANK LEVEL HI	amber	back	39.4800	41.1000	2.9600	3.8200	0.1720
+tile	TANK MAKEUP IN PROGRESS	blue	back	41.1800	42.8000	2.9600	3.8200	0.1720

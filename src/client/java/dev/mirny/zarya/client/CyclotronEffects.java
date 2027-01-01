@@ -20,7 +20,6 @@ public final class CyclotronEffects {
     private static final float GEIGER_VOLUME = 0.7F;
     private static final double SECOND_ALARM_AT = 6.0;
     private static final double FRESH_WARNING = 8.0;
-    private static final ScreenShake.Spec BLAST_SHAKE = new ScreenShake.Spec(6F, 6F, 10F, 1.4F);
 
     private static final class Gated extends AbstractTickableSoundInstance {
         private final float max;
@@ -68,10 +67,9 @@ public final class CyclotronEffects {
     private CyclotronEffects() {
     }
 
-    public static void dose(float next, float shake) {
+    public static void dose(float next) {
         dose = next;
         doseAt = System.nanoTime();
-        if (shake > 0) ScreenShakes.shake(BLAST_SHAKE, shake);
     }
 
     private static boolean inside() {

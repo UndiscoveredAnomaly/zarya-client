@@ -1,0 +1,86 @@
+size	24
+plane	deck	13.627722	1.168559	0.241922	0.970296	9.600000
+plane	back	15.950172	10.483398	0.951057	0.309017	7.728067
+control	lasers	toggle	deck	3.1600	4.7505	1.4000	1.9500	1.0000	toggle_lasers/handle:turn:0,90:44.8400,14.7117,5.5160
+lamp	lasers	red	deck	2.1500	3.1200	5.7505	6.0305	0.2400
+lamp	lasers	green	deck	3.2000	4.1700	5.7505	6.0305	0.2400
+control	laser_power	sel5	deck	6.1400	4.7505	1.4000	1.9500	1.0000	sel5_laser_power/knob:turn:70,35,0,-35,-70:41.8600,14.7117,5.5160
+control	purge_1	button	deck	10.7050	5.6705	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_1:push:0,-0.12:37.2950,14.9657,6.5348
+control	purge_2	button	deck	12.1250	5.6705	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_2:push:0,-0.12:35.8750,14.9657,6.5348
+control	purge_3	button	deck	13.5450	5.6705	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_3:push:0,-0.12:34.4550,14.9657,6.5348
+control	purge_4	button	deck	14.9650	5.6705	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_4:push:0,-0.12:33.0350,14.9657,6.5348
+control	purge_5	button	deck	10.7050	3.7205	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_5:push:0,-0.12:37.2950,14.4939,4.6427
+control	purge_6	button	deck	12.1250	3.7205	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_6:push:0,-0.12:35.8750,14.4939,4.6427
+control	purge_7	button	deck	13.5450	3.7205	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_7:push:0,-0.12:34.4550,14.4939,4.6427
+control	purge_8	button	deck	14.9650	3.7205	0.6600	0.9000	1.0000	purges_laser_1_laser_2_laser_3_laser_4_laser_5_laser_6_laser_7_laser_8/button_laser_8:push:0,-0.12:33.0350,14.4939,4.6427
+control	laser_auto	auto	deck	19.5200	4.7505	1.4000	1.9500	1.0000	auto_laser_auto/handle:turn:0,90,0:28.4800,14.7117,5.5160
+lamp	laser_auto	red	deck	18.5100	19.1300	5.7505	6.0305	0.2400
+lamp	laser_auto	amber	deck	19.2100	19.8300	5.7505	6.0305	0.2400
+lamp	laser_auto	green	deck	19.9100	20.5300	5.7505	6.0305	0.2400
+control	aprm_5	button	deck	21.8600	5.6705	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_5:push:0,-0.12:26.1400,14.9657,6.5348
+control	aprm_10	button	deck	23.2800	5.6705	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_10:push:0,-0.12:24.7200,14.9657,6.5348
+control	aprm_20	button	deck	24.7000	5.6705	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_20:push:0,-0.12:23.3000,14.9657,6.5348
+control	aprm_30	button	deck	26.1200	5.6705	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_30:push:0,-0.12:21.8800,14.9657,6.5348
+control	aprm_50	button	deck	21.8600	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_50:push:0,-0.12:26.1400,14.4939,4.6427
+control	aprm_70	button	deck	23.2800	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_70:push:0,-0.12:24.7200,14.4939,4.6427
+control	aprm_80	button	deck	24.7000	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_80:push:0,-0.12:23.3000,14.4939,4.6427
+control	aprm_100	button	deck	26.1200	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_100:push:0,-0.12:21.8800,14.4939,4.6427
+control	manual_setpoint	sel3	deck	28.4600	4.7505	1.4000	1.9500	1.0000	sel3_manual_setpoint/knob:turn:45,0,-45:19.5400,14.7117,5.5160
+control	gst_makeup	toggle	deck	35.1650	6.7940	1.4000	1.9500	1.0000	toggle_gst_makeup/handle:turn:0,90:12.8350,15.2060,7.4988
+lamp	gst_makeup	red	deck	34.1550	35.1250	7.7940	8.0740	0.2400
+lamp	gst_makeup	green	deck	35.2050	36.1750	7.7940	8.0740	0.2400
+control	gst_vent	toggle	deck	35.1650	2.7070	1.4000	1.9500	1.0000	toggle_gst_vent/handle:turn:0,90:12.8350,14.2173,3.5332
+lamp	gst_vent	red	deck	34.1550	35.1250	3.7070	3.9870	0.2400
+lamp	gst_vent	green	deck	35.2050	36.1750	3.7070	3.9870	0.2400
+control	loop_makeup	toggle	deck	38.1450	6.7940	1.4000	1.9500	1.0000	toggle_loop_makeup/handle:turn:0,90:9.8550,15.2060,7.4988
+lamp	loop_makeup	red	deck	37.1350	38.1050	7.7940	8.0740	0.2400
+lamp	loop_makeup	green	deck	38.1850	39.1550	7.7940	8.0740	0.2400
+control	loop_drain	toggle	deck	38.1450	2.7070	1.4000	1.9500	1.0000	toggle_loop_drain/handle:turn:0,90:9.8550,14.2173,3.5332
+lamp	loop_drain	red	deck	37.1350	38.1050	3.7070	3.9870	0.2400
+lamp	loop_drain	green	deck	38.1850	39.1550	3.7070	3.9870	0.2400
+control	silence	button	deck	44.1700	5.6705	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_silence:push:0,-0.12:3.8300,14.9657,6.5348
+control	ack	button	deck	45.5300	5.6705	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_ack:push:0,-0.12:2.4700,14.9657,6.5348
+control	test	button	deck	44.8500	3.7205	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_test:push:0,-0.12:3.1500,14.4939,4.6427
+hover	LASER_POWER	back	1.7500	4.5500	1.1650	2.4650
+read	LASER_POWER	num	%.0f %%	back	3.1500	2.0050	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	FUEL_CELLS	back	4.7500	7.5500	0.8900	2.7400
+read	FUEL_CELLS	bar	%.0f	back	5.2900	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	5.6500	7.2300	1.8650	2.2550
+hover	LASER_PRESSURE	back	11.4350	14.2350	0.8900	2.7400
+read	LASER_PRESSURE	bar	%.0f	back	11.9750	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	12.3350	13.9150	1.8650	2.2550
+hover	CORE_SIZE	back	18.6900	23.2900	0.8900	2.7400
+read	CORE_SIZE	num	%.1f m	back	20.9900	2.0400	0.4400	0.0520	3.8000	0.0000	5.0000	0.0000	0.0000
+hover	CORE_FUEL	back	23.4900	26.2900	0.8900	2.7400
+read	CORE_FUEL	bar	%.0f	back	24.0300	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	24.3900	25.9700	1.8650	2.2550
+hover	APRM	back	26.4900	29.2900	0.8900	2.7400
+read	APRM	bar	%.0f	back	27.0300	2.1750	0.2000	0.0520	0.5600	0.0000	125.0000	27.3900	28.9700	1.8650	2.2550
+hover	TRANSFORMER_LOAD	back	32.2550	35.0550	0.8900	2.7400
+read	TRANSFORMER_LOAD	bar	%.0f	back	32.7950	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	33.1550	34.7350	1.8650	2.2550
+hover	GST_LEVEL	back	35.2550	38.0550	0.8900	2.7400
+read	GST_LEVEL	bar	%.0f	back	35.7950	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	36.1550	37.7350	1.8650	2.2550
+hover	LOOP_GAS	back	38.2550	41.0550	0.8900	2.7400
+read	LOOP_GAS	bar	%.0f	back	38.7950	2.1750	0.2000	0.0520	0.5600	0.0000	150.0000	39.1550	40.7350	1.8650	2.2550
+hover	PERIOD	back	4.1000	11.1000	5.4531	7.4031
+read	PERIOD	led	seconds	back	10.6500	6.6281	1.0600	0.0520	6.3000	0.0000	100.0000	0.0000	0.0000
+hover	APRM	back	36.9000	43.9000	5.4531	7.4031
+read	APRM	led	%.1f	back	43.4500	6.6281	1.0600	0.0520	6.3000	0.0000	100.0000	0.0000	0.0000
+hover	APRM_SETPOINT	deck	27.0600	29.8600	6.8205	8.1205
+read	APRM_SETPOINT	num	%.2f %%	deck	28.4600	7.6605	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+tile	CATALYST TRIP	red	back	2.2800	3.9000	3.9000	4.7600	0.1720
+tile	LASER TROUBLE	amber	back	3.9800	5.6000	3.9000	4.7600	0.1720
+tile	LASERS IN SERVICE	blue	back	5.6800	7.3000	3.9000	4.7600	0.1720
+tile	FUEL CELL CHARGE LO	amber	back	2.2800	3.9000	2.9600	3.8200	0.1720
+tile	LASER POWER IN AUTO	blue	back	3.9800	5.6000	2.9600	3.8200	0.1720
+tile	LASER PRESSURE HI	amber	back	12.1650	13.7850	3.9000	4.7600	0.1720
+tile	LASER PURGE IN PROGRESS	amber	back	12.1650	13.7850	2.9600	3.8200	0.1720
+tile	APRM HI	amber	back	21.6200	23.2400	3.9000	4.7600	0.1720
+tile	PERIOD LO	amber	back	23.3200	24.9400	3.9000	4.7600	0.1720
+tile	CORE POWER LO	amber	back	25.0200	26.6400	3.9000	4.7600	0.1720
+tile	MASS ON GRID	blue	back	21.6200	23.2400	2.9600	3.8200	0.1720
+tile	MODE 3 PERMISSIVE	blue	back	23.3200	24.9400	2.9600	3.8200	0.1720
+tile	CORE FUEL LO-LO	red	back	25.0200	26.6400	2.9600	3.8200	0.1720
+tile	STARTUP TRANSFORMER OVERLOAD	red	back	34.2850	35.9050	3.9000	4.7600	0.1720
+tile	GST LEVEL LO	amber	back	35.9850	37.6050	3.9000	4.7600	0.1720
+tile	LOOP GAS INVENTORY LO-LO	red	back	37.6850	39.3050	3.9000	4.7600	0.1720
+tile	GST PLANT RUNNING	blue	back	34.2850	35.9050	2.9600	3.8200	0.1720
+tile	GST LEVEL HI-HI	red	back	35.9850	37.6050	2.9600	3.8200	0.1720
+tile	LOOP GAS INVENTORY HI	amber	back	37.6850	39.3050	2.9600	3.8200	0.1720

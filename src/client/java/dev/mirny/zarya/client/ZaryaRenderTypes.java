@@ -68,6 +68,11 @@ public final class ZaryaRenderTypes extends RenderType {
     private static final RenderType LABELS = labelType("zarya_labels", LABEL_SHEET, new ShaderStateShard(() -> labelShader));
     private static final RenderType PLAIN_LABELS = labelType("zarya_labels_plain", PLAIN_SHEET, RENDERTYPE_TEXT_SHADER);
 
+    private static final RenderType STATION = labelType("zarya_station", net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.mirny.zarya.ZaryaMod.ID, "textures/label/station.png"),
+            new ShaderStateShard(() -> labelShader));
+    private static final RenderType PLAIN_STATION = labelType("zarya_station_plain", net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(dev.mirny.zarya.ZaryaMod.ID, "textures/label/station_plain.png"),
+            RENDERTYPE_TEXT_SHADER);
+
     private static RenderType labelType(String name, ResourceLocation sheet, ShaderStateShard shader) {
         return create(name, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 1536, false, false,
                 CompositeState.builder()
@@ -86,6 +91,14 @@ public final class ZaryaRenderTypes extends RenderType {
                             RenderSystem.disablePolygonOffset();
                         }))
                         .createCompositeState(false));
+    }
+
+    static RenderType station() {
+        return STATION;
+    }
+
+    static RenderType plainStation() {
+        return PLAIN_STATION;
     }
 
     static RenderType labels() {

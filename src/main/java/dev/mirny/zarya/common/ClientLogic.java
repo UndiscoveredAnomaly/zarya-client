@@ -47,6 +47,14 @@ public interface ClientLogic {
     default void pull(double x, double y, double z, double limit) {
     }
 
+    default void explosion(dev.mirny.zarya.net.ExplosionPayload explosion) {}
+
+    default void chemBurst(dev.mirny.zarya.net.ChemBurstPayload burst) {
+    }
+
+    default void hallucinationFigure(dev.mirny.zarya.net.HallucinationFigurePayload payload) {
+    }
+
     default void knockdown(int ticks) {
     }
 
@@ -63,6 +71,12 @@ public interface ClientLogic {
     }
 
     default void commsClick(dev.mirny.zarya.block.CommsConsoleBE be) {
+    }
+
+    default void chemGuide(ChemGuide guide) {
+    }
+
+    default void chemLabel(net.minecraft.core.BlockPos pos, String field, String text) {
     }
 
     default void requisitionView(boolean open, dev.mirny.zarya.common.RequisitionView view) {
@@ -132,7 +146,7 @@ public interface ClientLogic {
     default void nuke(NukeView view) {
     }
 
-    default void cyclotronDose(float dose, float shake) {
+    default void cyclotronDose(float dose) {
     }
 
     default void shiftEnd(ShiftResult result, List<String> crew) {
@@ -190,5 +204,32 @@ public interface ClientLogic {
     }
 
     default void machineTick(dev.mirny.zarya.block.MachineBE machine) {
+    }
+
+    default void bodyState(boolean lying, boolean helpless, boolean carrying) {
+    }
+
+    default void suitSensors(SuitSensors mode) {
+    }
+
+    default void drapes(dev.mirny.zarya.net.DrapesPayload view) {
+    }
+
+    default void crewMonitor(boolean portable, int self, java.util.List<CrewRow> rows) {
+    }
+
+    default void screenEffects(dev.mirny.zarya.net.ScreenEffectsPayload effects) {
+    }
+
+    default void corpseHotbar(java.util.List<net.minecraft.world.item.ItemStack> items) {
+    }
+
+    default void bodyVitals(BodyVitals vitals) {
+    }
+
+    default void vitals(VitalsReading reading) {
+    }
+
+    default void chemReading(ChemReading reading) {
     }
 }

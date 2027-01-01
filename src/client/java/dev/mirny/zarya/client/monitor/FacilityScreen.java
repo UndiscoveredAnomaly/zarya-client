@@ -38,6 +38,7 @@ final class FacilityScreen {
     private static List<Reading> readings(MiniMonitorSize size, Snapshot s, float time) {
         ScreenLogic.EvacStage stage = ScreenLogic.evacStage(s.evacAge(), s.evacDepartAt());
         boolean offline = s.mode() == Mode.OFFLINE.ordinal();
+        boolean starting = s.mode() == Mode.STARTUP.ordinal();
         boolean closed = stage == ScreenLogic.EvacStage.CLOSED;
         String evac = DressingScreens.shortStage(stage);
         if (!closed && size == MiniMonitorSize.W3H2) {
@@ -49,7 +50,7 @@ final class FacilityScreen {
         }
         return List.of(new Reading("TIME", ScreenLogic.clock(time), Op.FV),
                 new Reading(ScreenLogic.evacName(s.evacTransfer()), evac, closed ? Op.DIM2 : Op.AL),
-                new Reading("REACTOR", offline ? "OFFLINE" : "ONLINE", offline ? Op.DIM2 : Op.OK));
+                new Reading("REACTOR", offline ? "OFFLINE" : starting ? "STARTING" : "ONLINE", offline ? Op.DIM2 : starting ? Op.WARN : Op.OK));
     }
 
     private static void sign(Canvas c, MiniMonitorSize size, float w, float h, Snapshot s, float time) {

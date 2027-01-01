@@ -53,7 +53,7 @@ public final class CyclotronParts {
         }
     }
 
-    public static final double DOSE_LIMIT = 30;
+    public static final double GEIGER_FULL = 30;
     public static final double BLAST_AT = 30;
     public static final int TOTAL;
     public static final int ALL;

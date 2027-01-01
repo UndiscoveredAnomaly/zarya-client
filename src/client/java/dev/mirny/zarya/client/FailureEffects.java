@@ -68,7 +68,7 @@ public final class FailureEffects {
 
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
         double age = ClientState.failAge();
-        double alpha = Math.max(Math.max(Math.max(age < 0 ? 0 : ReactorConstants.flashAlpha(age), StartupEffects.flashAlpha()), CollapseEffects.flashAlpha()), shutdownFlash());
+        double alpha = Math.max(Math.max(Math.max(age < 0 ? 0 : ReactorConstants.flashAlpha(age), 0), CollapseEffects.flashAlpha()), shutdownFlash());
         if (alpha <= 0.004) return;
         int a = (int) Math.round(alpha * 255);
         graphics.fill(RenderType.guiOverlay(), 0, 0, graphics.guiWidth(), graphics.guiHeight(), (a << 24) | 0xFFFFFF);

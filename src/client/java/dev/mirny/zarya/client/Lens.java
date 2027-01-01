@@ -23,6 +23,7 @@ public final class Lens {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static boolean pending;
+    private static boolean drawn;
     private static final Vector3f CENTER = new Vector3f();
     private static float horizonRadius;
     private static float strength;
@@ -56,8 +57,13 @@ public final class Lens {
         pending = true;
     }
 
+    static boolean drawn() {
+        return drawn;
+    }
+
     static void beginFrame() {
         pending = false;
+        drawn = false;
         strength = 0F;
     }
 
@@ -92,6 +98,7 @@ public final class Lens {
         LensMath.Params p = LensMath.params(CENTER.x, CENTER.y, CENTER.z, horizonRadius, strength * Math.min(1F, CoreSettings.lens()), CoreSettings.spin(), diskOuter, diskLevel,
                 right, up, back, projection.m00(), projection.m11(), projection.m22(), projection.m32());
         if (p == null) return;
+        drawn = true;
 
         int smallWidth = Math.max(1, Math.round(width * CoreSettings.lensScale()));
         int smallHeight = Math.max(1, Math.round(height * CoreSettings.lensScale()));
@@ -113,14 +120,24 @@ public final class Lens {
             RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
             RenderSystem.setShaderTexture(0, main.getColorTextureId());
             RenderSystem.setShaderTexture(1, main.getDepthTextureId());
+            float probe = ChamberProbe.strength();
+            RenderTarget chamber = probe > 0F ? ChamberProbe.atlas() : main;
+            RenderSystem.setShaderTexture(2, chamber.getColorTextureId());
+            RenderSystem.setShaderTexture(3, chamber.getDepthTextureId());
             ShaderInstance march = spinning() ? kerrShader : marchShader;
             camera(march, p);
             Glow.set(march, "HorizonBlocks", p.horizonBlocks);
             Glow.set(march, "Box", p.boxX0, p.boxY0, p.boxX1, p.boxY1);
             Glow.set(march, "FadeW", p.fade);
+            CoreDisk.Layer a = CoreDisk.layer(time, 0);
+            CoreDisk.Layer b = CoreDisk.layer(time, 1);
+            Glow.set(march, "Layers", (float) a.age(), (float) a.weight(), (float) b.age(), (float) b.weight());
+            Glow.set(march, "Seeds", a.seed(), b.seed());
+            Glow.set(march, "Shutter", (float) (CoreSettings.diskSpeed() * CoreDisk.FRAME));
 
-            Glow.set(march, "Time", (float) (time % 1000.0));
+            Glow.set(march, "Time", (float) (time / CoreSettings.DEFAULT_DISK_SPEED % 1000.0));
             Glow.set(march, "Steps", CoreSettings.lensSteps());
+            Glow.set(march, "Probe", probe, ProbeMath.TAN, ProbeMath.depthScale(), ProbeMath.depthOffset());
             if (spinning()) Glow.set(march, "Spin", p.spin);
             else Glow.set(march, "DPhi", 0.05F);
             Glow.set(march, "Inner", p.inner);

@@ -5,7 +5,6 @@ import java.util.Locale;
 public enum CommsConsoleKind {
     BRIDGE("bridge", "Communications Console", "COMMUNICATIONS"),
     PERSONNEL("personnel", "Personnel Console", "PERSONNEL"),
-    REACTOR("reactor", "Reactor Operations Console", "REACTOR OPERATIONS"),
     ENGINEERING("engineering", "Engineering Console", "ENGINEERING"),
     SECURITY("security", "Security Console", "SECURITY"),
     RESEARCH("research", "Research Console", "RESEARCH"),

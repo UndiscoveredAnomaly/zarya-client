@@ -1,0 +1,7 @@
+{
+  "parent": "zarya:item/basic_welding_tool",
+  "textures": {
+    "layer0": "zarya_ss13:item/tool/welder",
+    "layer1": "zarya_ss13:item/tool/welder_gauge_100"
+  }
+}

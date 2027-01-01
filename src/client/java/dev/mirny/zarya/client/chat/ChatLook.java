@@ -26,7 +26,6 @@ public final class ChatLook {
             case COMMON -> 0x35D84A;
             case COMMAND -> 0xF0C94E;
             case ENGINEERING -> 0xF09A5E;
-            case REACTOR_OPS -> 0x7FA6EE;
             case REQUISITIONS -> 0xD4B17F;
             case MEDICAL -> 0x6FD2DC;
             case CENTRAL_COMMAND -> 0x2681A5;

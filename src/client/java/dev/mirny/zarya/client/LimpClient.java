@@ -54,7 +54,7 @@ public final class LimpClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (holderId < 0) {
-            end(LIMP.remove(victimId));
+            LIMP.remove(victimId);
             return;
         }
         if (mc.level.getEntity(victimId) instanceof LivingEntity body) LIMP.put(victimId, new Limp(body));
@@ -76,14 +76,16 @@ public final class LimpClient {
         return player != null && of(player) != null;
     }
 
+    static boolean fallen() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        Limp limp = player == null ? null : of(player);
+        return limp != null && limp.free >= 0;
+    }
+
     private static Limp of(LivingEntity body) {
         if (LIMP.isEmpty()) return null;
         Limp limp = LIMP.get(body.getId());
         return limp != null && limp.body == body ? limp : null;
-    }
-
-    private static void end(Limp limp) {
-        if (limp != null && limp.body == Minecraft.getInstance().player) ((LocalPlayer) limp.body).setForcedPose(null);
     }
 
     private static float partial() {
@@ -100,7 +102,6 @@ public final class LimpClient {
             limp.ticks++;
             boolean freed = !limp.body.isPassenger();
             if (limp.ticks > FORGET || mc.level.getEntity(entry.getKey()) != limp.body || freed && limp.ticks < NeckBreak.TWIST) {
-                end(limp);
                 return true;
             }
             if (!freed) {
@@ -109,7 +110,6 @@ public final class LimpClient {
             }
             limp.free++;
             if (limp.ground >= 0 || limp.free > 3 && limp.body.onGround()) limp.ground++;
-            if (limp.body == mc.player) mc.player.setForcedPose(Pose.SWIMMING);
             return false;
         });
     }

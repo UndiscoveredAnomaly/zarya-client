@@ -5,6 +5,7 @@
   "plugin": "dev.mirny.zarya.common.CoreMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EntityCollideMixin",
     "InventoryMenuMixin",
     "PlayerHoldMixin",
     "ProjectileUtilMixin"
@@ -35,7 +36,10 @@
     "client.VillagerModelLimpMixin",
     "client.LivingRendererLimpMixin",
     "client.PlayerRendererLimpMixin",
-    "client.ViewAreaAccessor"
+    "client.ViewAreaAccessor",
+    "client.GameRendererMixin",
+    "client.FontReadingMixin",
+    "client.TooltipReadingMixin"
   ],
   "server": [
     "server.ServerLoginMixin",
@@ -45,10 +49,13 @@
     "server.PlayerInfoRemoveMixin",
     "server.ProfilePermissionsMixin",
     "server.PlayerListStaffMixin",
+    "server.BodyNoRegenMixin",
     "server.PlayerLimitBypassMixin",
     "server.GameMasterBlocksMixin",
     "server.GameModeAbilitiesMixin",
-    "server.RestrictedPayloadMixin"
+    "server.RestrictedPayloadMixin",
+    "server.SpawnProtectionAccessor",
+    "server.StandingOnColumnMixin"
   ],
   "injectors": {
     "defaultRequire": 1

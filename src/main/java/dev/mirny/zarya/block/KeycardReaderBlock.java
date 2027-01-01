@@ -57,7 +57,7 @@ public class KeycardReaderBlock extends BaseEntityBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Lamp> LAMP = EnumProperty.create("lamp", Lamp.class);
-    public static final EnumProperty<Department> DEPARTMENT = EnumProperty.create("department", Department.class);
+    public static final EnumProperty<Department> DEPARTMENT = new DepartmentProperty("department");
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty UNCOVERED = BooleanProperty.create("uncovered");
     public static final EnumProperty<Board> BOARD = EnumProperty.create("board", Board.class);

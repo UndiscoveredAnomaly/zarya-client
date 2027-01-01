@@ -2,6 +2,9 @@
 
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
+uniform sampler2D Sampler2;
+uniform sampler2D Sampler3;
+uniform vec4 Probe;
 uniform vec3 CamPos;
 uniform vec3 Right;
 uniform vec3 Up;
@@ -13,7 +16,9 @@ uniform float Band;
 uniform float HorizonBlocks;
 uniform vec4 Box;
 uniform float FadeW;
-uniform float Time;
+uniform vec4 Layers;
+uniform vec2 Seeds;
+uniform float Shutter;
 uniform float Steps;
 uniform float DPhi;
 uniform float Inner;
@@ -29,6 +34,10 @@ const int MAXSTEPS = 256;
 const int MAXC = 4;
 const float STRAIGHT_BELOW = 0.1;
 const float OPACITY = 0.55;
+const float TAU = 6.2831853;
+const int AROUND[3] = int[3](5, 11, 23);
+const float ACROSS[3] = float[3](1.1, 2.3, 4.7);
+const float SHARE[3] = float[3](1.0, 0.7, 0.45);
 
 float linearZ(float depth) {
     return ProjZ.y / min(depth * 2.0 - 1.0 + ProjZ.x, -1.0e-6);
@@ -74,18 +83,102 @@ vec3 emission(float r, vec3 p, vec3 td, float streak) {
     return colour * (shape * streak * doppler * Gain * Level);
 }
 
-float armsAt(float r, vec3 p, float dr_x, float dr_y, vec3 dp_x, vec3 dp_y) {
-    float x = (r - Inner) / (Outer - Inner);
+vec4 chamberTile(vec3 dir) {
+    vec3 a = abs(dir);
+    float face;
+    float major;
+    vec2 p;
+    if (a.x >= a.y && a.x >= a.z) {
+        face = dir.x > 0.0 ? 0.0 : 1.0;
+        major = a.x;
+        p = vec2(sign(dir.x) * dir.z, dir.y);
+    } else if (a.y >= a.z) {
+        face = dir.y > 0.0 ? 2.0 : 3.0;
+        major = a.y;
+        p = vec2(sign(dir.y) * dir.x, dir.z);
+    } else {
+        face = dir.z > 0.0 ? 4.0 : 5.0;
+        major = a.z;
+        p = vec2(-sign(dir.z) * dir.x, dir.y);
+    }
+    vec2 uv = p / (major * Probe.y) * 0.5 + 0.5;
+    return vec4((uv + vec2(mod(face, 3.0), floor(face / 3.0))) / vec2(3.0, 2.0), major, face);
+}
+
+vec2 chamberReach(vec3 dir) {
+    vec4 tile = chamberTile(dir);
+    float depth = textureLod(Sampler3, tile.xy, 0.0).r;
+    float z = Probe.w / min(depth * 2.0 - 1.0 + Probe.z, -1.0e-6);
+    return vec2(z / (tile.z * HorizonBlocks), depth < 1.0 ? 1.0 : 0.0);
+}
+
+vec3 chamberDirection(vec3 dir) {
+    float along = dot(CamPos, dir);
+    float off = dot(CamPos, CamPos) - along * along;
+    vec3 at = dir;
+    for (int i = 0; i < 6; i++) {
+        float reach = chamberReach(at).x;
+        float t = max(sqrt(max(reach * reach - off, 0.0)) - along, 0.0);
+        at = normalize(CamPos + dir * t);
+    }
+    return at;
+}
+
+vec3 chamberColour(vec3 at, vec3 dx, vec3 dy) {
+    float foot = max(length(dx), length(dy));
+    float shrink = min(1.0, 0.35 / max(foot, 1.0e-6));
+    dx *= shrink;
+    dy *= shrink;
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < 16; i++) {
+        vec2 p = fract(vec2(0.5 + 0.7548776662 * float(i), 0.5 + 0.5698402909 * float(i))) - 0.5;
+        sum += textureLod(Sampler2, chamberTile(at + dx * p.x + dy * p.y).xy, 0.0).rgb;
+    }
+    return sum / 16.0;
+}
+
+float cell(int a, int q, int around, int seed) {
+    uint h = uint(a % around) * 374761393u + uint(q) * 668265263u + uint(seed) * 2246822519u;
+    h = (h ^ (h >> 13)) * 1274126177u;
+    h ^= h >> 16;
+    return float(h & 0xFFFFu) / 65535.0;
+}
+
+float grain(float turn, float q, int around, int seed) {
+    float a = floor(turn);
+    float b = floor(q);
+    vec2 f = vec2(turn - a, q - b);
+    f = f * f * (3.0 - 2.0 * f);
+    int ia = int(a);
+    int ib = int(b);
+    float near = mix(cell(ia, ib, around, seed), cell(ia + 1, ib, around, seed), f.x);
+    float far = mix(cell(ia, ib + 1, around, seed), cell(ia + 1, ib + 1, around, seed), f.x);
+    return mix(near, far, f.y) * 2.0 - 1.0;
+}
+
+float streaksAt(float r, vec3 p, float dr_x, float dr_y, vec3 dp_x, vec3 dp_y) {
     float ang = atan(p.z, p.x);
     float omega = 2.4 * pow(Inner / max(r, Inner), 1.5);
-    float phase = 3.0 * (ang - omega * Time) + 7.0 * x;
-    float gradR = 4.5 * Time * omega / max(r, Inner) + 7.0 / (Outer - Inner);
     float flat2 = max(p.x * p.x + p.z * p.z, 1.0e-6);
     float dang_x = (p.x * dp_x.z - p.z * dp_x.x) / flat2;
     float dang_y = (p.x * dp_y.z - p.z * dp_y.x) / flat2;
-    float change = max(abs(gradR * dr_x + 3.0 * dang_x), abs(gradR * dr_y + 3.0 * dang_y));
-    float contrast = 1.0 - smoothstep(2.8, 4.5, change);
-    return 0.6 + 0.4 * contrast * sin(phase);
+    float drMax = max(abs(dr_x), abs(dr_y));
+    float sum = 0.0;
+    for (int layer = 0; layer < 2; layer++) {
+        float age = layer == 0 ? Layers.x : Layers.z;
+        float weight = layer == 0 ? Layers.y : Layers.w;
+        int seed = int((layer == 0 ? Seeds.x : Seeds.y) + 0.5);
+        float turn = fract((ang - omega * age) / TAU);
+        float shear = 1.5 * age * omega / max(r, Inner);
+        float change = max(max(abs(shear * dr_x + dang_x), abs(shear * dr_y + dang_y)), omega * Shutter) / TAU;
+        for (int octave = 0; octave < 3; octave++) {
+            int around = AROUND[octave];
+            float across = ACROSS[octave];
+            float keep = 1.0 - smoothstep(0.45, 0.85, max(change * float(around), drMax * across));
+            if (keep > 0.0) sum += weight * SHARE[octave] * keep * grain(turn * float(around), r * across, around, seed + around);
+        }
+    }
+    return 0.6 + 0.4 * clamp(1.25 * sum, -1.3, 1.3);
 }
 
 float blocking(float r) {
@@ -213,7 +306,7 @@ void main() {
         float dry = dFdy(r);
         vec3 dpx = dFdx(p);
         vec3 dpy = dFdy(p);
-        if (k < cN) colour += cT[k] * emission(r, p, cTd[k], armsAt(r, p, drx, dry, dpx, dpy));
+        if (k < cN) colour += cT[k] * emission(r, p, cTd[k], streaksAt(r, p, drx, dry, dpx, dpy));
     }
     vec3 dirOut = n;
     if (escaped) {
@@ -226,13 +319,20 @@ void main() {
     vec2 suv = ndcOut * 0.5 + 0.5;
     vec2 dx = dFdx(suv);
     vec2 dy = dFdy(suv);
+    vec3 inChamber = dirOut;
+    if (Probe.x > 0.0) inChamber = chamberDirection(dirOut);
+    vec3 cdx = dFdx(inChamber);
+    vec3 cdy = dFdy(inChamber);
     vec3 bent = straight ? here : vec3(0.0);
     if (escaped && !straight) {
         float edge = max(abs(ndcOut.x), abs(ndcOut.y));
         float onScreen = zOut > 0.02 ? 1.0 - smoothstep(0.82, 1.0, edge) : 0.0;
         vec2 at = clamp(suv, vec2(0.001), vec2(0.999));
         float behindSource = behindWeight(linearZ(texture(Sampler1, at).r));
-        bent = mix(here, lookup(at, dx, dy), onScreen * behindSource);
+        float seen = onScreen * behindSource;
+        vec3 unseen = here;
+        if (Probe.x > 0.0 && seen < 1.0) unseen = mix(here, chamberColour(inChamber, cdx, cdy), Probe.x * chamberReach(inChamber).y * smoothstep(0.03, 0.2, length(dirOut - n)));
+        bent = mix(unseen, lookup(at, dx, dy), seen);
     }
     vec3 behind = mix(here, bent, behindPixel);
     fragColor = vec4(colour + transmit * behind, 1.0);

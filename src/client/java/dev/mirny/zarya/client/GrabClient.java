@@ -45,7 +45,7 @@ public final class GrabClient {
 
     static boolean held() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.getVehicle() instanceof Player;
+        return player != null && player.getVehicle() instanceof Player && Holding.byNeck(player);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW, receiveCanceled = true)
@@ -60,6 +60,7 @@ public final class GrabClient {
         }
         boolean inspecting = InspectHud.MODIFIER.isDown();
         if (mc.player.getFirstPassenger() != null) {
+            if (!Holding.byNeck(mc.player.getFirstPassenger())) return;
             stop(event);
             if (inspecting) return;
             if (event.isUseItem() && fresh) send(GrabActionPayload.SNAP, 0);
@@ -97,7 +98,7 @@ public final class GrabClient {
         if (mc.level == null || mc.isPaused()) return;
         for (Player holder : mc.level.players()) {
             for (Entity rider : holder.getPassengers()) {
-                if (!(rider instanceof LivingEntity body) || !body.isAlive() || ((NeckHolder) holder).zarya$breakTicks() >= NeckBreak.TWIST) continue;
+                if (!(rider instanceof LivingEntity body) || !body.isAlive() || !Holding.byNeck(body) || ((NeckHolder) holder).zarya$breakTicks() >= NeckBreak.TWIST) continue;
                 float kick = 0.3F + 0.6F * Math.max(0F, (float) Math.sin(body.tickCount * 0.17F));
                 body.walkAnimation.setSpeed(kick);
                 body.walkAnimation.update(kick, 0.4F);
@@ -108,7 +109,7 @@ public final class GrabClient {
     @SubscribeEvent
     public static void onHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || event.getHand() != InteractionHand.MAIN_HAND || !(player.getFirstPassenger() instanceof LivingEntity)) return;
+        if (player == null || event.getHand() != InteractionHand.MAIN_HAND || player.getFirstPassenger() == null || !Holding.byNeck(player.getFirstPassenger())) return;
         float side = player.getMainArm() == HumanoidArm.RIGHT ? 1F : -1F;
         int ticks = ((NeckHolder) player).zarya$breakTicks();
         float t = ticks < 0 ? -1F : ticks + event.getPartialTick();

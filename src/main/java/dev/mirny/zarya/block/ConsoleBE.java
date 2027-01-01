@@ -21,7 +21,7 @@ public class ConsoleBE extends BlockEntity implements DeckState {
 
     public ConsoleBE(BlockPos pos, BlockState blockState) {
         super(ZaryaMod.CONSOLE_BE.get(), pos, blockState);
-        int n = ((ConsoleBlock) blockState.getBlock()).def().controls().size();
+        int n = ((ConsoleBlock) blockState.getBlock()).def().presses();
         state = new byte[n];
         pressed = new long[n];
         Arrays.fill(pressed, Long.MIN_VALUE / 2);
@@ -30,6 +30,7 @@ public class ConsoleBE extends BlockEntity implements DeckState {
     @Override
     public void onLoad() {
         super.onLoad();
+        if (level != null && !level.isClientSide && def().station() != null && level.getServer() != null) level.getServer().execute(() -> ConsoleBlock.fillUp(level, worldPosition));
         if (level != null && def() == dev.mirny.zarya.panel.PanelDefs.SEAL) SealLinks.panelLoaded(level, worldPosition);
     }
 

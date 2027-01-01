@@ -227,7 +227,7 @@ final class MonitorBoot {
                 ok(log, "CORE TEMPERATURE PROBES (8)");
                 ok(log, "CHAMBER PRESSURE TRANSDUCERS (4)");
                 bad(log, "CORONA SENSOR ARRAY", "OFFLINE");
-                bad(log, "OVERCLOCK REGULATOR", "OFFLINE");
+                bad(log, "PROTECTION SYSTEM", "OFFLINE");
                 bad(log, "NET OUTPUT METER CALIBRATION", "NO SIGNAL");
                 bad(log, "MRSA STRESS CHANNEL", "NO SIGNAL");
                 bad(log, "MRSA INTEGRITY CHANNEL", "OFFLINE");
@@ -253,7 +253,7 @@ final class MonitorBoot {
                 bad(log, "FACILITY GRID INTERFACE", "NO GRID");
                 ok(log, "EMERGENCY GENERATOR CONTROLLERS");
                 bad(log, "ATMOSPHERIC PURGE VALVE ACTUATORS", "LOCKED");
-                bad(log, "M.A.S.S. RAIL INTERLOCKS", "OFFLINE");
+                bad(log, "M.A.S.S. INTERLOCKS", "OFFLINE");
                 bad(log, "REACTOR OUTPUT METER", "NO SIGNAL");
                 ok(log, "FUEL LEVEL SENSOR");
                 bad(log, "NET COOLANT FLOW LINK", "OFFLINE");
@@ -440,7 +440,7 @@ final class MonitorBoot {
         ok(log, "CORE TEMPERATURE PROBES (8)");
         ok(log, "CHAMBER PRESSURE TRANSDUCERS (4)");
         ok(log, "CORONA SENSOR ARRAY");
-        ok(log, "OVERCLOCK REGULATOR");
+        ok(log, "PROTECTION SYSTEM");
         ok(log, "NET OUTPUT METER CALIBRATION");
         ok(log, "MRSA STRESS CHANNEL");
         ok(log, "MRSA INTEGRITY CHANNEL");
@@ -476,10 +476,10 @@ final class MonitorBoot {
         ok(log, "FACILITY GRID INTERFACE");
         ok(log, "EMERGENCY GENERATOR CONTROLLERS");
         ok(log, "ATMOSPHERIC PURGE VALVE ACTUATORS");
-        ok(log, "M.A.S.S. RAIL INTERLOCKS");
+        ok(log, "M.A.S.S. INTERLOCKS");
         ok(log, "REACTOR OUTPUT METER");
         ok(log, "FUEL LEVEL SENSOR");
-        ok(log, "M.A.S.S. RAIL STRESS SENSORS");
+        ok(log, "M.A.S.S. STRESS SENSORS");
         plain(log, "SUBSCRIBING TO FACILITY STATE FEED");
     }
 

@@ -1,0 +1,242 @@
+code_0	Code pad	This keypad is used to enter the startup code.
+code_1	Code pad	This keypad is used to enter the startup code.
+code_2	Code pad	This keypad is used to enter the startup code.
+code_3	Code pad	This keypad is used to enter the startup code.
+code_4	Code pad	This keypad is used to enter the startup code.
+code_5	Code pad	This keypad is used to enter the startup code.
+code_6	Code pad	This keypad is used to enter the startup code.
+code_7	Code pad	This keypad is used to enter the startup code.
+code_8	Code pad	This keypad is used to enter the startup code.
+code_9	Code pad	This keypad is used to enter the startup code.
+code_clr	Code pad clear	This button clears the entered code.
+code_ent	Code pad enter	This button submits the entered code.
+mode_switch	Reactor mode switch	This switch changes the reactor mode. 0 is off, 1 is fuel injection, 2 is ramp up and 3 is run.
+power	Monitor power	This button turns the control room monitors on and off.
+boot	Monitor boot	This button boots the control room monitors.
+maint	Maintenance Mode	This button turns Maintenance Mode on and off. Laser power is locked at minimum while it is on.
+datum	DATUM keyboard	This keyboard is used to talk to DATUM.
+trip_left	Reactor trip button	This button shuts down the reactor in an emergency. Both buttons must be pushed together.
+trip_right	Reactor trip button	This button shuts down the reactor in an emergency. Both buttons must be pushed together.
+trip_cover	Reactor trip cover	This cover stops the trip buttons from being pushed by accident.
+trip_reset	Trip reset	This button resets the reactor trip once the core is out.
+master_silence	Master silence	This button silences the alarms on all control room panels.
+master_ack	Master acknowledge	This button acknowledges the alarms on all control room panels.
+silence	Alarm silence	This button silences the alarms on this panel.
+ack	Alarm acknowledge	This button acknowledges the alarms on this panel.
+test	Annunciator test	This button lights up every annunciator on this panel.
+upper_injector	Upper injector switch	This injector feeds fuel into the core from the upper column.
+upper_feed	Upper injector feed	This dial controls how much fuel the upper injector feeds.
+upper_up	Upper column out	This button moves the upper column away from the core.
+upper_down	Upper column in	This button moves the upper column closer to the core.
+lower_injector	Lower injector switch	This injector feeds fuel into the core from the lower column.
+lower_feed	Lower injector feed	This dial controls how much fuel the lower injector feeds.
+lower_up	Lower column out	This button moves the lower column away from the core.
+lower_down	Lower column in	This button moves the lower column closer to the core.
+constriction	Constriction	This dial controls how tightly the core is squeezed together.
+core_auto	Core autocontrol	This system automatically controls the constriction.
+lasers	Laser switch	This switch turns on the lasers that power the core.
+laser_power	Laser power	This dial controls the power of the lasers. More laser power makes more reactor power.
+laser_auto	Laser autocontrol	This system automatically controls laser power to hold the APRM setpoint.
+purge_1	Laser 1 purge	This button releases the pressure that builds up in laser 1.
+purge_2	Laser 2 purge	This button releases the pressure that builds up in laser 2.
+purge_3	Laser 3 purge	This button releases the pressure that builds up in laser 3.
+purge_4	Laser 4 purge	This button releases the pressure that builds up in laser 4.
+purge_5	Laser 5 purge	This button releases the pressure that builds up in laser 5.
+purge_6	Laser 6 purge	This button releases the pressure that builds up in laser 6.
+purge_7	Laser 7 purge	This button releases the pressure that builds up in laser 7.
+purge_8	Laser 8 purge	This button releases the pressure that builds up in laser 8.
+aprm_5	5% setpoint	This button sets the APRM setpoint to 5%.
+aprm_10	10% setpoint	This button sets the APRM setpoint to 10%.
+aprm_20	20% setpoint	This button sets the APRM setpoint to 20%.
+aprm_30	30% setpoint	This button sets the APRM setpoint to 30%.
+aprm_50	50% setpoint	This button sets the APRM setpoint to 50%.
+aprm_70	70% setpoint	This button sets the APRM setpoint to 70%.
+aprm_80	80% setpoint	This button sets the APRM setpoint to 80%.
+aprm_100	100% setpoint	This button sets the APRM setpoint to 100%.
+manual_setpoint	Manual setpoint	This dial adjusts the APRM setpoint.
+gst_makeup	GST makeup	This plant fills the gas storage tank with gas from the surface.
+gst_vent	GST vent	This plant vents gas from the gas storage tank to the surface.
+loop_makeup	Loop makeup valve	This valve adds gas from the gas storage tank to the gas loop.
+loop_drain	Loop drain valve	This valve drains gas from the gas loop into the gas storage tank.
+mass_valve	MASS valve	This valve allows plasma to flow into the MASS.
+mass_intake	MASS intake	This dial controls how much plasma flows into the MASS. It also sets the MASS frequency before the sync.
+mass_warming	MASS warming	This dial controls how much gas is used to warm up the MASS.
+mass_cooling	MASS cooling	This dial controls the cooling of the MASS walls.
+mass_current	MASS magnet current	This dial controls the current in the MASS magnets.
+mass_magnets	MASS magnets switch	These magnets turn the plasma flow into power. The MASS makes no power without them.
+vent_1	Exhaust vent 1	This valve sends plasma around the MASS to lower the chamber pressure.
+vent_2	Exhaust vent 2	This valve sends plasma around the MASS to lower the chamber pressure.
+vent_3	Exhaust vent 3	This valve sends plasma around the MASS to lower the chamber pressure.
+vent_4	Exhaust vent 4	This valve sends plasma around the MASS to lower the chamber pressure.
+vent_5	Exhaust vent 5	This valve sends plasma around the MASS to lower the chamber pressure.
+vent_6	Exhaust vent 6	This valve sends plasma around the MASS to lower the chamber pressure.
+ads_arm_a	ADS arm A	This button arms the ADS inhibit switch. Both arm buttons must be pushed.
+purge_a	Atmospheric purge A	This purge quickly dumps chamber gas into the gas storage tank.
+ads_arm_b	ADS arm B	This button arms the ADS inhibit switch. Both arm buttons must be pushed.
+purge_b	Atmospheric purge B	This purge quickly dumps chamber gas into the gas storage tank.
+ads_inhibit	ADS inhibit	This switch stops the ADS from opening and closing the exhaust vents.
+chamber_auto	Chamber autocontrol	This system automatically controls the chamber pressure. It only works in mode 3.
+lp_a_starter	LP compressor A starter	This compressor moves gas from the receiver into the drum.
+lp_a_inlet	LP compressor A inlet valve	This valve allows gas to flow into LP compressor A.
+lp_a_outlet	LP compressor A outlet valve	This valve allows gas to flow out of LP compressor A.
+lp_a_speed	LP compressor A speed	This dial controls the speed of LP compressor A.
+hp_a_starter	HP compressor A starter	This compressor moves gas from the drum back into the chamber.
+hp_a_inlet	HP compressor A inlet valve	This valve allows gas to flow into HP compressor A.
+hp_a_outlet	HP compressor A outlet valve	This valve allows gas to flow out of HP compressor A.
+hp_a_speed	HP compressor A speed	This dial controls the speed of HP compressor A.
+lp_b_starter	LP compressor B starter	This compressor moves gas from the receiver into the drum.
+lp_b_inlet	LP compressor B inlet valve	This valve allows gas to flow into LP compressor B.
+lp_b_outlet	LP compressor B outlet valve	This valve allows gas to flow out of LP compressor B.
+lp_b_speed	LP compressor B speed	This dial controls the speed of LP compressor B.
+hp_b_starter	HP compressor B starter	This compressor moves gas from the drum back into the chamber.
+hp_b_inlet	HP compressor B inlet valve	This valve allows gas to flow into HP compressor B.
+hp_b_outlet	HP compressor B outlet valve	This valve allows gas to flow out of HP compressor B.
+hp_b_speed	HP compressor B speed	This dial controls the speed of HP compressor B.
+comp_auto	Compressor autocontrol	This system automatically controls the plasma temperature, drum pressure and gas in the loop.
+p_101_starter	Main pump P-101 starter	This pump moves salt from the cold tank to the hot tank. The salt cools the gas on the way.
+p_101_inlet	Main pump P-101 inlet valve	This valve allows salt to flow into main pump P-101.
+p_101_outlet	Main pump P-101 outlet valve	This valve allows salt to flow out of main pump P-101.
+p_101_speed	Main pump P-101 speed	This dial controls the speed of main pump P-101.
+p_201_starter	Surface pump P-201 starter	This pump moves hot salt to the coolers on the surface and into the cold tank.
+p_201_inlet	Surface pump P-201 inlet valve	This valve allows salt to flow into surface pump P-201.
+p_201_outlet	Surface pump P-201 outlet valve	This valve allows salt to flow out of surface pump P-201.
+p_201_speed	Surface pump P-201 speed	This dial controls the speed of surface pump P-201.
+p_102_starter	Main pump P-102 starter	This pump moves salt from the cold tank to the hot tank. The salt cools the gas on the way.
+p_102_inlet	Main pump P-102 inlet valve	This valve allows salt to flow into main pump P-102.
+p_102_outlet	Main pump P-102 outlet valve	This valve allows salt to flow out of main pump P-102.
+p_102_speed	Main pump P-102 speed	This dial controls the speed of main pump P-102.
+p_202_starter	Surface pump P-202 starter	This pump moves hot salt to the coolers on the surface and into the cold tank.
+p_202_inlet	Surface pump P-202 inlet valve	This valve allows salt to flow into surface pump P-202.
+p_202_outlet	Surface pump P-202 outlet valve	This valve allows salt to flow out of surface pump P-202.
+p_202_speed	Surface pump P-202 speed	This dial controls the speed of surface pump P-202.
+p_103_starter	Main pump P-103 starter	This pump moves salt from the cold tank to the hot tank. The salt cools the gas on the way.
+p_103_inlet	Main pump P-103 inlet valve	This valve allows salt to flow into main pump P-103.
+p_103_outlet	Main pump P-103 outlet valve	This valve allows salt to flow out of main pump P-103.
+p_103_speed	Main pump P-103 speed	This dial controls the speed of main pump P-103.
+p_203_starter	Surface pump P-203 starter	This pump moves hot salt to the coolers on the surface and into the cold tank.
+p_203_inlet	Surface pump P-203 inlet valve	This valve allows salt to flow into surface pump P-203.
+p_203_outlet	Surface pump P-203 outlet valve	This valve allows salt to flow out of surface pump P-203.
+p_203_speed	Surface pump P-203 speed	This dial controls the speed of surface pump P-203.
+main_auto	Main pump autocontrol	This system automatically controls the return gas temperature.
+surface_auto	Surface pump autocontrol	This system automatically controls the hot tank level and the cold tank temperature.
+cooler_fans	Cooler fans switch	These fans cool the salt on the surface.
+fan_speed	Cooler fan speed	This dial controls the speed of the cooler fans.
+turbine_start	Emergency turbine starter	This turbine runs on chamber gas. It keeps the gas and salt moving when there is no power.
+turbine_inlet	Emergency turbine inlet valve	This valve allows chamber gas to flow into the emergency turbine.
+turbine_speed	Emergency turbine speed	This dial controls the speed of the emergency turbine.
+vent_chamber	Chamber vent	This valve dumps the chamber into the gas storage tank in an emergency.
+flood_a_starter	Flood pump A starter	This pump floods the chamber with nitrogen to put the core out.
+flood_a_inlet	Flood pump A inlet valve	This valve allows nitrogen to flow into flood pump A.
+flood_a_outlet	Flood pump A outlet valve	This valve allows nitrogen to flow into the chamber.
+flood_b_starter	Flood pump B starter	This pump floods the chamber with nitrogen to put the core out.
+flood_b_inlet	Flood pump B inlet valve	This valve allows nitrogen to flow into flood pump B.
+flood_b_outlet	Flood pump B outlet valve	This valve allows nitrogen to flow into the chamber.
+breaker_52a1	Breaker 52A1	This breaker connects Bus A to the startup transformer.
+breaker_52a2	Breaker 52A2	This breaker connects Bus A to the MASS.
+breaker_52b1	Breaker 52B1	This breaker connects Bus B to the MASS.
+breaker_52s1	Breaker 52S1	This breaker connects the Safety Bus to Bus A.
+breaker_52g1	Breaker 52G1	This breaker connects the Safety Bus to the emergency generators.
+breaker_52f1	Breaker 52F1	This breaker connects the Facility Bus to the Safety Bus.
+breaker_52e1	Breaker 52E1	This breaker connects the Essential Bus to the Safety Bus.
+breaker_52m1	Breaker 52M1	This breaker connects the MASS to the grid.
+breaker_52e2	Breaker 52E2	This breaker connects the Facility Bus to the Essential Bus. It drains the battery faster.
+breaker_52f2	Breaker 52F2	This breaker connects the Research department to the Facility Bus.
+breaker_52f3	Breaker 52F3	This breaker connects the Medical department to the Facility Bus.
+breaker_52f4	Breaker 52F4	This breaker connects the Residential department to the Facility Bus.
+breaker_52f5	Breaker 52F5	This breaker connects the Logistics department to the Facility Bus.
+breaker_52f6	Breaker 52F6	This breaker connects the Engineering department to the Facility Bus.
+breaker_52f7	Breaker 52F7	This breaker connects the Service department to the Facility Bus.
+breaker_52f8	Breaker 52F8	This breaker connects the Administration department to the Facility Bus.
+start_circuit	Start circuit breaker	This breaker powers the generator start circuit. The generators cannot start without it.
+mass_auto	MASS autocontrol	This system automatically warms up the MASS and brings it up to 50 Hz. It also controls the cooling and magnet current.
+frequency	MASS frequency	This dial adjusts the MASS frequency in small steps.
+voltage	MASS voltage	This dial controls the MASS voltage.
+mass_trip	MASS trip	This button trips the MASS and disconnects it from the grid.
+mass_reset	MASS reset	This button resets the MASS after a trip.
+mass_ready	MASS ready switch	This switch tells the control room that the MASS is ready.
+CODE	Startup code	This shows the code that has been entered.
+MODE	Reactor mode	This shows the reactor mode. 0 is off, 1 is fuel injection, 2 is ramp up and 3 is run.
+NET_MW	Grid output	This shows how much power is sold to the grid. It goes negative when the reactor uses more than it makes.
+GROSS_MW	MASS output	This shows how much power the MASS makes. The reactor uses some of it to run itself.
+APRM	Average Power Range Monitor	This shows the power of the core. 100% is full power.
+APRM_SETPOINT	APRM setpoint	This shows the core power that laser autocontrol will hold.
+PERIOD	Reactor period	This shows how fast core power is rising. A lower number means it is rising faster.
+CORE_KK	Core temperature	This shows the temperature of the core.
+CORE_SIZE	Core size	This shows how big the core is. It must reach 2.0 m for mode 2.
+CORE_FUEL	Fuel in core	This shows how much fuel is inside the core. The core goes out if it runs out.
+LASER_POWER	Laser power	This shows the power of the lasers.
+FUEL_CELLS	Fuel cells	This shows how much fuel is left in the fuel cells.
+LASER_PRESSURE	Laser pressure	This shows the pressure in the laser with the most. Purge the lasers to lower it.
+TRANSFORMER_LOAD	Startup transformer load	This shows how much outside power the facility is using. The transformer trips if it stays above 100%.
+BATTERY	Battery	This shows the charge of the Essential Bus battery.
+BUS_SAFETY	Safety Bus	This shows if the Safety Bus has power. The exhaust vents and flood pumps need it.
+LOOP_GAS	Gas in loop	This shows how much gas is in the gas loop. It slowly leaks and needs to be topped up.
+GST_LEVEL	Gas storage tank level	This shows how full the gas storage tank is. Purges do not work when it is full.
+CHAMBER_KPA	Chamber pressure	This shows the gas pressure inside the reactor chamber. It should stay near 6,000 kPa.
+PLASMA_K	Plasma temperature	This shows the temperature of the plasma around the core. It should stay near 4,000 K.
+STRESS	MRSA stress	This shows the strain on the Magnetic Restriction Shielding Array, which holds the core in place. The reactor trips at 75%.
+INTEGRITY	MRSA integrity	This shows the condition of the Magnetic Restriction Shielding Array. The reactor melts down at 20%.
+PURGE_READY	Purge ready	This shows how close the next atmospheric purge is to being ready.
+MASS_GAS	Gas to MASS	This shows how much plasma flows from the chamber into the MASS.
+MASS_INTAKE	MASS intake setting	This shows how far the MASS intake is set to open.
+COMP_GAS	Gas to chamber	This shows how much gas the HP compressors move from the drum back into the chamber.
+RECEIVER_GAS	Gas from MASS	This shows how much gas flows into the receiver from the MASS and the exhaust vents.
+DRUM_GAS	Gas to drum	This shows how much gas the LP compressors move from the receiver into the drum.
+RECEIVER_KPA	Receiver pressure	This shows the gas pressure in the receiver.
+RECEIVER_K	Receiver temperature	This shows the temperature of the gas in the receiver. It should stay near 860 K.
+RETURN_K	Return gas temperature	This shows the temperature of the gas coming back from the main exchanger. It should stay near 860 K.
+DRUM_KPA	Drum pressure	This shows the gas pressure in the drum. It should stay near 2,700 kPa.
+DRUM_K	Drum temperature	This shows the temperature of the gas in the drum.
+LP_A	LP compressor A speed	This shows the speed of LP compressor A. SET means it is stopped.
+HP_A	HP compressor A speed	This shows the speed of HP compressor A. SET means it is stopped.
+LP_B	LP compressor B speed	This shows the speed of LP compressor B. SET means it is stopped.
+HP_B	HP compressor B speed	This shows the speed of HP compressor B. SET means it is stopped.
+P_101	Main pump P-101 speed	This shows the speed of main pump P-101. SET means it is stopped.
+FLOW_101	Main pump P-101 flow	This shows how much salt main pump P-101 is moving.
+P_201	Surface pump P-201 speed	This shows the speed of surface pump P-201. SET means it is stopped.
+FLOW_201	Surface pump P-201 flow	This shows how much salt surface pump P-201 is moving.
+P_102	Main pump P-102 speed	This shows the speed of main pump P-102. SET means it is stopped.
+FLOW_102	Main pump P-102 flow	This shows how much salt main pump P-102 is moving.
+P_202	Surface pump P-202 speed	This shows the speed of surface pump P-202. SET means it is stopped.
+FLOW_202	Surface pump P-202 flow	This shows how much salt surface pump P-202 is moving.
+P_103	Main pump P-103 speed	This shows the speed of main pump P-103. SET means it is stopped.
+FLOW_103	Main pump P-103 flow	This shows how much salt main pump P-103 is moving.
+P_203	Surface pump P-203 speed	This shows the speed of surface pump P-203. SET means it is stopped.
+FLOW_203	Surface pump P-203 flow	This shows how much salt surface pump P-203 is moving.
+COLD_LEVEL	Cold tank level	This shows how much salt is in the cold tank. It should stay near 50%.
+HOT_LEVEL	Hot tank level	This shows how much salt is in the hot tank. It should stay near 50%.
+COLD_K	Cold tank temperature	This shows the temperature of the salt in the cold tank. It should stay near 780 K.
+HOT_K	Hot tank temperature	This shows the temperature of the salt in the hot tank.
+HEAT_IN	Heat from gas	This shows how much heat the salt takes out of the gas.
+HEAT_OUT	Heat to surface	This shows how much heat the coolers release on the surface.
+FAN	Cooler fan speed	This shows the speed of the cooler fans. SET means they are stopped.
+TURBINE	Emergency turbine speed	This shows the speed of the emergency turbine.
+TURBINE_VALVE	Emergency turbine inlet	This shows how far the emergency turbine inlet valve is open.
+SET_TURBINE	Emergency turbine setting	This shows the speed the emergency turbine is set to.
+NITROGEN	Nitrogen level	This shows how much nitrogen is left for the flood pumps.
+FLOOD_A	Flood pump A speed	This shows the speed of flood pump A.
+FLOOD_B	Flood pump B speed	This shows the speed of flood pump B.
+LINING	MASS lining temperature	This shows how warm the inside of the MASS is. It must be near 1,800 K before the run up.
+WALL	MASS wall temperature	This shows the temperature of the MASS walls. The MASS trips at 2,900 K.
+MAGNET	MASS magnet temperature	This shows the temperature of the MASS magnets.
+VIBRATION	MASS vibration	This shows how much the MASS is shaking. It trips at 250 µm.
+WARMING	MASS warming setting	This shows how much gas is used to warm up the MASS.
+COOLING	MASS cooling setting	This shows how much the MASS walls are cooled.
+CURRENT	MASS magnet current	This shows how much current is in the MASS magnets.
+MASS_HZ	MASS frequency	This shows the frequency of the MASS. It must match the grid at 50 Hz before the sync.
+GRID_HZ	Grid frequency	This shows the frequency of the grid.
+MASS_KV	MASS voltage	This shows the voltage of the MASS. It must match the grid at 10 kV before the sync.
+GRID_KV	Grid voltage	This shows the voltage of the grid.
+FREQUENCY_TRIM	MASS frequency adjustment	This shows how much the frequency dial adds or takes away.
+VOLTAGE_TRIM	MASS voltage adjustment	This shows how much the voltage dial adds or takes away.
+PHASE	Synchroscope	This shows how well the MASS lines up with the grid. Close breaker 52M1 when the needle is at 12 o'clock.
+COLUMN_UPPER	Upper column position	This shows where the upper column is set to. A higher number is further from the core.
+COLUMN_LOWER	Lower column position	This shows where the lower column is set to. A higher number is further from the core.
+GAP_UPPER	Upper gap	This shows the space between the upper column and the core. The reactor trips below 0.25 m.
+GAP_LOWER	Lower gap	This shows the space between the lower column and the core. The reactor trips below 0.25 m.
+FEED_UPPER	Upper feed	This shows how much fuel the upper injector is set to feed.
+FEED_LOWER	Lower feed	This shows how much fuel the lower injector is set to feed.
+INJECTOR_FUEL	Injector fuel left	This shows how much fuel the injectors have left.
+CONSTRICTION	Constriction	This shows how tightly the core is squeezed together.
+BALANCE	Balance	This shows if the constriction is right for the core. It should stay at 0. Turn constriction up when it is below 0.
+BREAKER_SETS	Breakers closed	This shows how many laser breaker sets are closed. All 8 are needed for the lasers.

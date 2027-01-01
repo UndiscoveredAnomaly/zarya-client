@@ -1,0 +1,222 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/chem/pill"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -108.07,
+        -47.18,
+        179.54
+      ],
+      "translation": [
+        -0.12,
+        1.28,
+        2.27
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -108.07,
+        47.18,
+        -179.54
+      ],
+      "translation": [
+        -0.12,
+        1.28,
+        2.27
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0.0,
+        -29.89,
+        0.0
+      ],
+      "translation": [
+        1.28,
+        3.37,
+        1.21
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0.0,
+        29.89,
+        -0.0
+      ],
+      "translation": [
+        1.28,
+        3.37,
+        1.21
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/pill_style/pill_0"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/pill_style/pill_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/pill_style/pill_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/pill_style/pill_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/pill_style/pill_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/pill_style/pill_5"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/pill_style/pill_6"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "zarya:item/pill_style/pill_7"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "zarya:item/pill_style/pill_8"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "zarya:item/pill_style/pill_9"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "zarya:item/pill_style/pill_10"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "zarya:item/pill_style/pill_11"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "zarya:item/pill_style/pill_12"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "zarya:item/pill_style/pill_13"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "zarya:item/pill_style/pill_14"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "zarya:item/pill_style/pill_15"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "zarya:item/pill_style/pill_16"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "zarya:item/pill_style/pill_17"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "zarya:item/pill_style/pill_18"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "zarya:item/pill_style/pill_19"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "zarya:item/pill_style/pill_20"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "zarya:item/pill_style/pill_21"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "zarya:item/pill_style/pill_22"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "zarya:item/pill_style/pill_happy"
+    }
+  ]
+}

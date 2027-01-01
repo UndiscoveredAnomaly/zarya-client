@@ -4,7 +4,8 @@ import dev.mirny.zarya.access.AccessFlag;
 
 public enum TabletKind {
     DIRECTOR("SITE DIRECTOR TABLET", "SITE DIRECTOR", AccessFlag.DIRECTOR, 0xFF2F6FD8, new String[]{"ANNOUNCE", "EVACUATION", "CREW", "ALERTS"}),
-    REACTOR("REACTOR OPERATIONS TABLET", "HEAD OF REACTOR OPERATIONS", AccessFlag.REACTOR_HEAD, 0xFFF2BC1A, new String[]{"REACTOR", "LASERS", "COOLING", "POWER"});
+    REACTOR("REACTOR OPERATIONS TABLET", "CHIEF ENGINEER", AccessFlag.ENGINEERING_HEAD, 0xFFF2BC1A, new String[]{"REACTOR", "LASERS", "COOLANT", "PROTECTION", "POWER"}),
+    CREW("CREW MONITOR", "", null, 0xFF5B97BC, new String[]{"CREW", "PINPOINTER"});
 
     private final String title;
     private final String holder;

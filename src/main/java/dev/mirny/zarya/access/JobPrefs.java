@@ -33,6 +33,10 @@ public final class JobPrefs {
         levels.put(job, level);
     }
 
+    public void raise(IdJob job, Level level) {
+        if (level.ordinal() > level(job).ordinal()) set(job, level);
+    }
+
     public IdJob fallback() {
         return fallback;
     }

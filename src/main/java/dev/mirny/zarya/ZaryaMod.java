@@ -109,6 +109,15 @@ public class ZaryaMod {
     public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<dev.mirny.zarya.entity.SleeperEntity>> SLEEPER =
             ENTITY_TYPES.register("sleeper", () -> net.minecraft.world.entity.EntityType.Builder.<dev.mirny.zarya.entity.SleeperEntity>of(
                     dev.mirny.zarya.entity.SleeperEntity::new, net.minecraft.world.entity.MobCategory.MISC).sized(0.9F, 0.4F).clientTrackingRange(10).build("sleeper"));
+    public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<dev.mirny.zarya.entity.StretcherEntity>> STRETCHER =
+            ENTITY_TYPES.register("stretcher", () -> net.minecraft.world.entity.EntityType.Builder.<dev.mirny.zarya.entity.StretcherEntity>of(
+                    dev.mirny.zarya.entity.StretcherEntity::new, net.minecraft.world.entity.MobCategory.MISC).sized(0.9F, 0.75F).clientTrackingRange(10).updateInterval(1).build("stretcher"));
+    public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<dev.mirny.zarya.entity.BedSeatEntity>> BED_SEAT =
+            ENTITY_TYPES.register("bed_seat", () -> net.minecraft.world.entity.EntityType.Builder.<dev.mirny.zarya.entity.BedSeatEntity>of(
+                    dev.mirny.zarya.entity.BedSeatEntity::new, net.minecraft.world.entity.MobCategory.MISC).sized(0.1F, 0.1F).clientTrackingRange(10).build("bed_seat"));
+    public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<dev.mirny.zarya.entity.CryoSeatEntity>> CRYO_SEAT =
+            ENTITY_TYPES.register("cryo_seat", () -> net.minecraft.world.entity.EntityType.Builder.<dev.mirny.zarya.entity.CryoSeatEntity>of(
+                    dev.mirny.zarya.entity.CryoSeatEntity::new, net.minecraft.world.entity.MobCategory.MISC).sized(0.1F, 0.1F).noSave().clientTrackingRange(10).build("cryo_seat"));
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
 
@@ -185,6 +194,15 @@ public class ZaryaMod {
     public static final DeferredItem<BlockItem> REACTOR_CORE_ITEM = ITEMS.registerSimpleBlockItem(REACTOR_CORE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoreBE>> REACTOR_CORE_BE =
             BLOCK_ENTITIES.register("reactor_core", () -> BlockEntityType.Builder.of(CoreBE::new, REACTOR_CORE.get()).build(null));
+
+    public static final DeferredBlock<dev.mirny.zarya.block.CoreColumnBlock> CORE_COLUMN_LOWER =
+            BLOCKS.registerBlock("core_column_lower", p -> new dev.mirny.zarya.block.CoreColumnBlock(p, false), plate());
+    public static final DeferredBlock<dev.mirny.zarya.block.CoreColumnBlock> CORE_COLUMN_UPPER =
+            BLOCKS.registerBlock("core_column_upper", p -> new dev.mirny.zarya.block.CoreColumnBlock(p, true), plate());
+    public static final DeferredItem<BlockItem> CORE_COLUMN_LOWER_ITEM = ITEMS.registerItem("core_column_lower", p -> new dev.mirny.zarya.item.CoreColumnItem(CORE_COLUMN_LOWER.get(), p, false));
+    public static final DeferredItem<BlockItem> CORE_COLUMN_UPPER_ITEM = ITEMS.registerItem("core_column_upper", p -> new dev.mirny.zarya.item.CoreColumnItem(CORE_COLUMN_UPPER.get(), p, true));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.CoreColumnBE>> CORE_COLUMN_BE =
+            BLOCK_ENTITIES.register("core_column", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.CoreColumnBE::new, CORE_COLUMN_LOWER.get(), CORE_COLUMN_UPPER.get()).build(null));
 
     public static final List<DeferredBlock<MonitorBlock>> MONITORS = new ArrayList<>();
     public static final List<DeferredItem<BlockItem>> MONITOR_ITEMS = new ArrayList<>();
@@ -330,22 +348,12 @@ public class ZaryaMod {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MrsaExhaustBE>> MRSA_EXHAUST_BE =
             BLOCK_ENTITIES.register("mrsa_exhaust", () -> BlockEntityType.Builder.of(MrsaExhaustBE::new, MRSA_EXHAUST.get(), MRSA_EXHAUST_FULL.get()).build(null));
 
-    public static final List<DeferredBlock<MassCoilBlock>> MASS_COILS = new ArrayList<>();
-    public static final List<DeferredItem<BlockItem>> MASS_COIL_ITEMS = new ArrayList<>();
-
-    static {
-        for (int i = 0; i < ReactorConstants.MASS_RAILS; i++) {
-            int rail = i;
-            DeferredBlock<MassCoilBlock> block = BLOCKS.registerBlock("mass_" + (i + 1) + "_coil", props -> new MassCoilBlock(props, rail),
-                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
-            MASS_COILS.add(block);
-            MASS_COIL_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
-        }
-    }
+    public static final DeferredBlock<MassCoilBlock> MASS_COIL = BLOCKS.registerBlock("mass", MassCoilBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
+    public static final DeferredItem<BlockItem> MASS_COIL_ITEM = ITEMS.registerSimpleBlockItem(MASS_COIL);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MassCoilBE>> MASS_COIL_BE =
-            BLOCK_ENTITIES.register("mass_coil", () -> BlockEntityType.Builder.of(MassCoilBE::new,
-                    MASS_COILS.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+            BLOCK_ENTITIES.register("mass_coil", () -> BlockEntityType.Builder.of(MassCoilBE::new, MASS_COIL.get()).build(null));
 
     public static final List<DeferredBlock<BreakerCoreBlock>> BREAKER_CORES = new ArrayList<>();
     public static final List<DeferredItem<BlockItem>> BREAKER_CORE_ITEMS = new ArrayList<>();
@@ -473,6 +481,21 @@ public class ZaryaMod {
             BLOCK_ENTITIES.register("hologram", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.HologramBE::new,
                     HOLOGRAM_BARRIER.get(), CROSSING_HOLOGRAM.get()).build(null));
 
+    public static final DeferredBlock<dev.mirny.zarya.block.ThermitePanelBlock> THERMITE_PANEL =
+            BLOCKS.registerBlock("thermite_panel", dev.mirny.zarya.block.ThermitePanelBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion());
+    public static final DeferredItem<BlockItem> THERMITE_PANEL_ITEM = ITEMS.registerSimpleBlockItem(THERMITE_PANEL);
+    public static final DeferredBlock<dev.mirny.zarya.block.SpillBlock> SPILL =
+            BLOCKS.registerBlock("spill", dev.mirny.zarya.block.SpillBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.NONE).instabreak().noLootTable().noOcclusion().noCollission().replaceable()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.SpillBE>> SPILL_BE =
+            BLOCK_ENTITIES.register("spill", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.SpillBE::new, SPILL.get()).build(null));
+    public static final DeferredItem<Item> MOP = ITEMS.registerSimpleItem("mop", new Item.Properties().stacksTo(1));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.ThermitePanelBE>> THERMITE_PANEL_BE =
+            BLOCK_ENTITIES.register("thermite_panel", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.ThermitePanelBE::new,
+                    THERMITE_PANEL.get()).build(null));
+
     public static final DeferredBlock<dev.mirny.zarya.block.SealAuthBlock> SEAL_AUTHORIZE_A =
             BLOCKS.registerBlock("seal_authorize_a", props -> new dev.mirny.zarya.block.SealAuthBlock(props, 0),
                     BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
@@ -561,6 +584,25 @@ public class ZaryaMod {
             DATA_COMPONENTS.registerComponentType("remote_mode", b -> b.persistent(dev.mirny.zarya.access.RemoteMode.CODEC)
                     .networkSynchronized(dev.mirny.zarya.access.RemoteMode.STREAM_CODEC));
 
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<dev.mirny.zarya.common.ChemMix>> CHEM_MIX =
+            DATA_COMPONENTS.registerComponentType("chem_mix", b -> b.persistent(dev.mirny.zarya.common.ChemMix.CODEC)
+                    .networkSynchronized(dev.mirny.zarya.common.ChemMix.STREAM_CODEC));
+
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<dev.mirny.zarya.common.OrganState>> ORGAN_STATE =
+            DATA_COMPONENTS.registerComponentType("organ_state", b -> b.persistent(dev.mirny.zarya.common.OrganState.CODEC)
+                    .networkSynchronized(dev.mirny.zarya.common.OrganState.STREAM_CODEC));
+
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<dev.mirny.zarya.common.WelderFuel>> WELDER_FUEL =
+            DATA_COMPONENTS.registerComponentType("welder_fuel", b -> b
+                    .persistent(com.mojang.serialization.codecs.RecordCodecBuilder.<dev.mirny.zarya.common.WelderFuel>create(i -> i.group(
+                            com.mojang.serialization.Codec.INT.fieldOf("units").forGetter(dev.mirny.zarya.common.WelderFuel::units),
+                            com.mojang.serialization.Codec.INT.optionalFieldOf("burned", 0).forGetter(dev.mirny.zarya.common.WelderFuel::burned)
+                    ).apply(i, dev.mirny.zarya.common.WelderFuel::new)))
+                    .networkSynchronized(net.minecraft.network.codec.StreamCodec.composite(
+                            net.minecraft.network.codec.ByteBufCodecs.VAR_INT, dev.mirny.zarya.common.WelderFuel::units,
+                            net.minecraft.network.codec.ByteBufCodecs.VAR_INT, dev.mirny.zarya.common.WelderFuel::burned,
+                            dev.mirny.zarya.common.WelderFuel::new)));
+
     public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<net.minecraft.world.item.ItemStack>> ID_SLOT =
             ATTACHMENT_TYPES.register("id_slot", () -> net.neoforged.neoforge.attachment.AttachmentType
                     .builder(() -> net.minecraft.world.item.ItemStack.EMPTY)
@@ -576,6 +618,10 @@ public class ZaryaMod {
     public static final java.util.function.Supplier<net.minecraft.world.inventory.MenuType<dev.mirny.zarya.access.HeadsetMenu>> HEADSET_MENU =
             MENUS.register("headset", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
                     (id, inventory, buf) -> new dev.mirny.zarya.access.HeadsetMenu(id, inventory, buf.readVarInt())));
+    public static final java.util.function.Supplier<net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.ChestMenu>> POUCH_MENU =
+            MENUS.register("pouch", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(dev.mirny.zarya.access.PouchMenu::shown));
+    public static final java.util.function.Supplier<net.minecraft.world.inventory.MenuType<net.minecraft.world.inventory.ChestMenu>> TRAY_MENU =
+            MENUS.register("chem_tray", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inventory, buf) -> dev.mirny.zarya.access.TrayMenu.shown(id, inventory)));
     public static final java.util.function.Supplier<net.minecraft.world.inventory.MenuType<dev.mirny.zarya.access.WeaponBeaconMenu>> WEAPON_BEACON_MENU =
             MENUS.register("weapon_beacon", () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(
                     (id, inventory, buf) -> new dev.mirny.zarya.access.WeaponBeaconMenu(id, inventory, buf.readVarInt())));
@@ -700,6 +746,54 @@ public class ZaryaMod {
             dev.mirny.zarya.item.DoorjackItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> READER_BOARD = ITEMS.registerSimpleItem("reader_board", new Item.Properties().stacksTo(4));
     public static final DeferredItem<Item> BURNT_READER_BOARD = ITEMS.registerSimpleItem("burnt_reader_board", new Item.Properties().stacksTo(4));
+    public static final java.util.Map<dev.mirny.zarya.common.MedicalSupply, DeferredItem<dev.mirny.zarya.item.MedicalItem>> MEDICAL_ITEMS =
+            new java.util.EnumMap<>(dev.mirny.zarya.common.MedicalSupply.class);
+
+    static {
+        for (dev.mirny.zarya.common.MedicalSupply supply : dev.mirny.zarya.common.MedicalSupply.values()) {
+            MEDICAL_ITEMS.put(supply, ITEMS.registerItem(supply.id(), props -> new dev.mirny.zarya.item.MedicalItem(props, supply),
+                    supply.uses > 1 ? new Item.Properties().durability(supply.uses) : new Item.Properties().stacksTo(supply.stack)));
+        }
+    }
+
+    public static final java.util.Map<dev.mirny.zarya.common.ChemVessel, DeferredItem<dev.mirny.zarya.item.ChemItem>> CHEM_ITEMS =
+            new java.util.EnumMap<>(dev.mirny.zarya.common.ChemVessel.class);
+
+    static {
+        for (dev.mirny.zarya.common.ChemVessel vessel : dev.mirny.zarya.common.ChemVessel.values()) {
+            CHEM_ITEMS.put(vessel, ITEMS.registerItem(vessel.id(), props -> new dev.mirny.zarya.item.ChemItem(vessel == dev.mirny.zarya.common.ChemVessel.EPIPEN ? props.component(CHEM_MIX.get(), dev.mirny.zarya.common.ChemMix.EPIPEN) : props, vessel),
+                    new Item.Properties().stacksTo(vessel.stack)));
+        }
+    }
+
+    public static final java.util.Map<dev.mirny.zarya.common.HypoKind, DeferredItem<dev.mirny.zarya.item.HyposprayItem>> HYPOSPRAYS =
+            new java.util.EnumMap<>(dev.mirny.zarya.common.HypoKind.class);
+
+    static {
+        for (dev.mirny.zarya.common.HypoKind kind : dev.mirny.zarya.common.HypoKind.values()) {
+            HYPOSPRAYS.put(kind, ITEMS.registerItem(kind.id, props -> new dev.mirny.zarya.item.HyposprayItem(props, kind), new Item.Properties().stacksTo(1)));
+        }
+    }
+
+    public static final DeferredItem<dev.mirny.zarya.item.ThermometerItem> THERMOMETER = ITEMS.registerItem("thermometer",
+            dev.mirny.zarya.item.ThermometerItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.PillBottleItem> PILL_BOTTLE = ITEMS.registerItem("pill_bottle",
+            dev.mirny.zarya.item.PillBottleItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.ChemKitItem> POISON_KIT = ITEMS.registerItem("poison_kit",
+            dev.mirny.zarya.item.ChemKitItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.ChemKitItem> SURVIVAL_BOX = ITEMS.registerItem("survival_box",
+            dev.mirny.zarya.item.ChemKitItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.ChemGuideItem> CHEM_GUIDE = ITEMS.registerItem("chem_guide",
+            dev.mirny.zarya.item.ChemGuideItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> HOT_PLATE_BOARD = ITEMS.registerSimpleItem("hot_plate_board", new Item.Properties().stacksTo(4));
+    public static final DeferredItem<Item> BURNT_HOT_PLATE_BOARD = ITEMS.registerSimpleItem("burnt_hot_plate_board", new Item.Properties().stacksTo(4));
+
+    public static final DeferredItem<dev.mirny.zarya.item.StretcherItem> STRETCHER_ITEM = ITEMS.registerItem("stretcher",
+            dev.mirny.zarya.item.StretcherItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.DefibPaddlesItem> DEFIB_PADDLES = ITEMS.registerItem("defib_paddles",
+            dev.mirny.zarya.item.DefibPaddlesItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.HealthAnalyzerItem> HEALTH_ANALYZER = ITEMS.registerItem("health_analyzer",
+            dev.mirny.zarya.item.HealthAnalyzerItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MEGAPHONE = ITEMS.registerSimpleItem("megaphone", new Item.Properties().stacksTo(1));
 
     static {
@@ -711,6 +805,7 @@ public class ZaryaMod {
     }
 
     public static final DeferredItem<dev.mirny.zarya.item.TabletItem> TABLET_RO = ITEMS.registerItem("tablet_ro", props -> new dev.mirny.zarya.item.TabletItem(props, dev.mirny.zarya.tablet.TabletKind.REACTOR), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<dev.mirny.zarya.item.TabletItem> TABLET_CREW = ITEMS.registerItem("tablet_crew", props -> new dev.mirny.zarya.item.TabletItem(props, dev.mirny.zarya.tablet.TabletKind.CREW), new Item.Properties().stacksTo(1));
 
     public static final List<DeferredBlock<GeneratorBlock>> GENERATOR_BLOCKS = new ArrayList<>();
     public static final List<DeferredItem<BlockItem>> GENERATOR_ITEMS = new ArrayList<>();
@@ -781,6 +876,23 @@ public class ZaryaMod {
                     k -> new dev.mirny.zarya.block.MachineBlock.Plain(props, k)),
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F));
     public static final DeferredItem<BlockItem> SELF_DESTRUCT_ITEM = ITEMS.registerSimpleBlockItem(SELF_DESTRUCT);
+    public static final java.util.Map<dev.mirny.zarya.block.MachineKind, DeferredBlock<dev.mirny.zarya.block.MachineBlock>> MEDICAL_MACHINES =
+            new java.util.EnumMap<>(dev.mirny.zarya.block.MachineKind.class);
+    public static final List<DeferredItem<BlockItem>> MEDICAL_MACHINE_ITEMS = new ArrayList<>();
+
+    static {
+        for (dev.mirny.zarya.block.MachineKind kind : dev.mirny.zarya.block.MachineKind.values()) {
+            if (!kind.medical()) continue;
+            DeferredBlock<dev.mirny.zarya.block.MachineBlock> block = BLOCKS.registerBlock(kind.model,
+                    props -> dev.mirny.zarya.block.MachineBlock.of(kind, k -> new dev.mirny.zarya.block.MachineBlock.Plain(props, k)),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL)
+                            .isSuffocating((state, level, pos) -> !kind.holdsPeople() && state.blocksMotion() && state.isCollisionShapeFullBlock(level, pos))
+                            .isViewBlocking((state, level, pos) -> !kind.holdsPeople() && state.blocksMotion() && state.isCollisionShapeFullBlock(level, pos)));
+            MEDICAL_MACHINES.put(kind, block);
+            MEDICAL_MACHINE_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
     public static final DeferredItem<dev.mirny.zarya.item.NukeDiskItem> NUKE_DISK = ITEMS.registerItem("nuke_disk",
             dev.mirny.zarya.item.NukeDiskItem::new, new Item.Properties().stacksTo(1).fireResistant());
 
@@ -794,7 +906,8 @@ public class ZaryaMod {
                 all.add(COOLANT_PIPE.get());
                 all.add(COOLANT_PIPE_VERTICAL.get());
                 all.add(SELF_DESTRUCT.get());
-                return BlockEntityType.Builder.of(dev.mirny.zarya.block.MachineBE::new, all.toArray(Block[]::new)).build(null);
+                MEDICAL_MACHINES.values().forEach(b -> all.add(b.get()));
+                return BlockEntityType.Builder.of(dev.mirny.zarya.block.MachineBE::create, all.toArray(Block[]::new)).build(null);
             });
     public static final java.util.Map<dev.mirny.zarya.common.CyclotronParts.Kind, DeferredItem<? extends Item>> CYCLOTRON_PART_ITEMS =
             new java.util.EnumMap<>(dev.mirny.zarya.common.CyclotronParts.Kind.class);
@@ -809,6 +922,23 @@ public class ZaryaMod {
         ITEMS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "cyclotron_cable_run"), net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "cable_coil"));
         CYCLOTRON_PART_ITEMS.put(dev.mirny.zarya.common.CyclotronParts.Kind.RF_DRIVE,
                 ITEMS.registerSimpleItem("cyclotron_rf_module", new Item.Properties().stacksTo(1)));
+    }
+
+    private static net.minecraft.resources.ResourceLocation named(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID, path);
+    }
+
+    static {
+        for (String[] merged : new String[][]{{"comms_console_reactor", "comms_console_engineering"}, {"job_spawn_reactor_technician", "job_spawn_reactor_operator"},
+                {"panel_cbl_1_4", "panel_startup"}, {"panel_cbl_5_8", "panel_chamber"}, {"panel_thermal", "panel_compressors"}, {"panel_coolant", "panel_main_pumps"},
+                {"panel_auxiliary", "panel_electrical"}, {"mass_1_coil", "mass"}, {"mass_2_coil", "mass"}}) {
+            BLOCKS.addAlias(named(merged[0]), named(merged[1]));
+            ITEMS.addAlias(named(merged[0]), named(merged[1]));
+        }
+        ITEMS.addAlias(named("headset_reactor_ops"), named("headset_engineering"));
+        ITEMS.addAlias(named("radio_key_reactor_ops"), named("radio_key_engineering"));
+        ITEMS.addAlias(named("radio_key_head_reactor_ops"), named("radio_key_chief_engineer"));
+        ITEMS.addAlias(named("reactor_operations_door_remote"), named("engineering_door_remote"));
     }
 
     public static final DeferredItem<Item> SPENT_RF_DRIVE = ITEMS.registerSimpleItem("spent_rf_drive", new Item.Properties().stacksTo(1));
@@ -874,6 +1004,13 @@ public class ZaryaMod {
             BLOCKS.registerBlock("status_screen", StatusScreenBlock::new, plate());
     public static final DeferredItem<BlockItem> STATUS_SCREEN_ITEM = ITEMS.registerSimpleBlockItem(STATUS_SCREEN);
 
+    public static final DeferredBlock<dev.mirny.zarya.block.FlowDiagramBlock> FLOW_DIAGRAM_4X2 =
+            BLOCKS.registerBlock("flow_diagram_4x2", props -> new dev.mirny.zarya.block.FlowDiagramBlock(props, 4), plate());
+    public static final DeferredItem<BlockItem> FLOW_DIAGRAM_4X2_ITEM = ITEMS.registerSimpleBlockItem(FLOW_DIAGRAM_4X2);
+    public static final DeferredBlock<dev.mirny.zarya.block.FlowDiagramBlock> FLOW_DIAGRAM_3X2 =
+            BLOCKS.registerBlock("flow_diagram_3x2", props -> new dev.mirny.zarya.block.FlowDiagramBlock(props, 3), plate());
+    public static final DeferredItem<BlockItem> FLOW_DIAGRAM_3X2_ITEM = ITEMS.registerSimpleBlockItem(FLOW_DIAGRAM_3X2);
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConsoleBE>> CONSOLE_BE =
             BLOCK_ENTITIES.register("console", () -> BlockEntityType.Builder.of(ConsoleBE::new,
                     CONSOLES.stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
@@ -881,6 +1018,13 @@ public class ZaryaMod {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoolantReservoirBE>> COOLANT_RESERVOIR_BE =
             BLOCK_ENTITIES.register("coolant_reservoir", () ->
                     BlockEntityType.Builder.of(CoolantReservoirBE::new, COOLANT_RESERVOIR.get(), COOLANT_RESERVOIR_UNDERFLOOR.get()).build(null));
+
+    public static final DeferredBlock<dev.mirny.zarya.block.SurgeryConsoleBlock> SURGERY_CONSOLE =
+            BLOCKS.registerBlock("surgery_console", dev.mirny.zarya.block.SurgeryConsoleBlock::new, plate());
+    public static final DeferredItem<BlockItem> SURGERY_CONSOLE_ITEM = ITEMS.registerSimpleBlockItem(SURGERY_CONSOLE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.mirny.zarya.block.SurgeryConsoleBE>> SURGERY_CONSOLE_BE =
+            BLOCK_ENTITIES.register("surgery_console", () -> BlockEntityType.Builder.of(dev.mirny.zarya.block.SurgeryConsoleBE::new,
+                    SURGERY_CONSOLE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StatusScreenBE>> STATUS_BE =
             BLOCK_ENTITIES.register("status_screen", () ->
@@ -894,9 +1038,12 @@ public class ZaryaMod {
                         MONITOR_ITEMS.forEach(item -> output.accept(item.get()));
                         CONSOLE_ITEMS.forEach(item -> output.accept(item.get()));
                         COMMS_CONSOLE_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(SURGERY_CONSOLE_ITEM.get());
                         RACK_ITEMS.forEach(item -> output.accept(item.get()));
                         VALVE_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(REACTOR_CORE_ITEM.get());
+                        output.accept(CORE_COLUMN_LOWER_ITEM.get());
+                        output.accept(CORE_COLUMN_UPPER_ITEM.get());
                         MRSA_ITEMS.forEach(item -> output.accept(item.get()));
                         QPU_MOUNT_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(QPU.get());
@@ -910,7 +1057,7 @@ public class ZaryaMod {
                         output.accept(MRSA_EXHAUST_ITEM.get());
                         output.accept(MRSA_EXHAUST_FULL_ITEM.get());
                         output.accept(CYCLOTRON_EXHAUST_ITEM.get());
-                        MASS_COIL_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(MASS_COIL_ITEM.get());
                         BREAKER_CORE_ITEMS.forEach(item -> output.accept(item.get()));
                         CBL_ITEMS.forEach(item -> output.accept(item.get()));
                         output.accept(ALERT_BEACON_ITEM.get());
@@ -919,6 +1066,7 @@ public class ZaryaMod {
                         output.accept(DULL_IRON_VENT_PANEL_ITEM.get());
                         output.accept(HOLOGRAM_BARRIER_ITEM.get());
                         output.accept(CROSSING_HOLOGRAM_ITEM.get());
+                        output.accept(THERMITE_PANEL_ITEM.get());
                         output.accept(HYDRAULIC_LIFT_ITEM.get());
                         output.accept(TARTARUS_SEAL_ITEM.get());
                         output.accept(SEAL_AUTHORIZE_A_ITEM.get());
@@ -938,9 +1086,24 @@ public class ZaryaMod {
                         output.accept(ID_CARD_GOLD.get());
                         output.accept(TABLET_DIRECTOR.get());
                         output.accept(TABLET_RO.get());
+                        output.accept(TABLET_CREW.get());
                         DOOR_REMOTES.values().forEach(item -> output.accept(item.get()));
                         output.accept(OMNI_DOOR_REMOTE.get());
                         output.accept(MEGAPHONE.get());
+                        output.accept(HEALTH_ANALYZER.get());
+                        MEDICAL_MACHINE_ITEMS.forEach(item -> output.accept(item.get()));
+                        output.accept(STRETCHER_ITEM.get());
+                        MEDICAL_ITEMS.values().forEach(item -> output.accept(item.get()));
+                        CHEM_ITEMS.values().forEach(item -> output.accept(item.get()));
+                        HYPOSPRAYS.values().forEach(item -> output.accept(item.get()));
+                        output.accept(PILL_BOTTLE.get());
+                        output.accept(THERMOMETER.get());
+                        output.accept(CHEM_GUIDE.get());
+                        output.accept(MOP.get());
+                        output.accept(POISON_KIT.get());
+                        output.accept(SURVIVAL_BOX.get());
+                        output.accept(HOT_PLATE_BOARD.get());
+                        output.accept(BURNT_HOT_PLATE_BOARD.get());
                         output.accept(DOORJACK.get());
                         output.accept(READER_BOARD.get());
                         output.accept(BURNT_READER_BOARD.get());
@@ -973,6 +1136,8 @@ public class ZaryaMod {
                         output.accept(COOLANT_RESERVOIR_ITEM.get());
                         output.accept(COOLANT_RESERVOIR_UNDERFLOOR_ITEM.get());
                         output.accept(STATUS_SCREEN_ITEM.get());
+                        output.accept(FLOW_DIAGRAM_4X2_ITEM.get());
+                        output.accept(FLOW_DIAGRAM_3X2_ITEM.get());
                     })
                     .build());
 
@@ -1054,10 +1219,17 @@ public class ZaryaMod {
         PayloadRegistrar registrar = event.registrar(version());
         registrar.playToClient(dev.mirny.zarya.net.CommsViewPayload.TYPE, dev.mirny.zarya.net.CommsViewPayload.CODEC, dev.mirny.zarya.net.CommsViewPayload::handle);
         registrar.playToServer(dev.mirny.zarya.net.CommsActionPayload.TYPE, dev.mirny.zarya.net.CommsActionPayload.CODEC, dev.mirny.zarya.net.CommsActionPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.DrapePayload.TYPE, dev.mirny.zarya.net.DrapePayload.CODEC, dev.mirny.zarya.net.DrapePayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.DrapesPayload.TYPE, dev.mirny.zarya.net.DrapesPayload.CODEC, dev.mirny.zarya.net.DrapesPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.HypoSprayPayload.TYPE, dev.mirny.zarya.net.HypoSprayPayload.CODEC, dev.mirny.zarya.net.HypoSprayPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.ChemLabelPayload.TYPE, dev.mirny.zarya.net.ChemLabelPayload.CODEC, dev.mirny.zarya.net.ChemLabelPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ChemLabelOpenPayload.TYPE, dev.mirny.zarya.net.ChemLabelOpenPayload.CODEC, dev.mirny.zarya.net.ChemLabelOpenPayload::handle);
         registrar.playToServer(dev.mirny.zarya.net.TabletActionPayload.TYPE, dev.mirny.zarya.net.TabletActionPayload.CODEC, dev.mirny.zarya.net.TabletActionPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.TabletViewPayload.TYPE, dev.mirny.zarya.net.TabletViewPayload.CODEC, dev.mirny.zarya.net.TabletViewPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ChemGuidePayload.TYPE, dev.mirny.zarya.net.ChemGuidePayload.CODEC, dev.mirny.zarya.net.ChemGuidePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.RequisitionViewPayload.TYPE, dev.mirny.zarya.net.RequisitionViewPayload.CODEC, dev.mirny.zarya.net.RequisitionViewPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CommsBannerPayload.TYPE, dev.mirny.zarya.net.CommsBannerPayload.CODEC, dev.mirny.zarya.net.CommsBannerPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.PlantPayload.TYPE, dev.mirny.zarya.net.PlantPayload.CODEC, dev.mirny.zarya.net.PlantPayload::handle);
         registrar.playToClient(SnapshotPayload.TYPE, SnapshotPayload.CODEC, SnapshotPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShiftPayload.TYPE, dev.mirny.zarya.net.ShiftPayload.CODEC, dev.mirny.zarya.net.ShiftPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.ShiftEndPayload.TYPE, dev.mirny.zarya.net.ShiftEndPayload.CODEC, dev.mirny.zarya.net.ShiftEndPayload::handle);
@@ -1075,8 +1247,20 @@ public class ZaryaMod {
         registrar.playToClient(dev.mirny.zarya.net.BuildRightsPayload.TYPE, dev.mirny.zarya.net.BuildRightsPayload.CODEC, dev.mirny.zarya.net.BuildRightsPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.SealPayload.TYPE, dev.mirny.zarya.net.SealPayload.CODEC, dev.mirny.zarya.net.SealPayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.SynthPayload.TYPE, dev.mirny.zarya.net.SynthPayload.CODEC, dev.mirny.zarya.net.SynthPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ChemReadingPayload.TYPE, dev.mirny.zarya.net.ChemReadingPayload.CODEC, dev.mirny.zarya.net.ChemReadingPayload::handle);
+        registrar.playBidirectional(dev.mirny.zarya.net.SuitSensorsPayload.TYPE, dev.mirny.zarya.net.SuitSensorsPayload.CODEC, dev.mirny.zarya.net.SuitSensorsPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.CrewMonitorPayload.TYPE, dev.mirny.zarya.net.CrewMonitorPayload.CODEC, dev.mirny.zarya.net.CrewMonitorPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.BodyVitalsPayload.TYPE, dev.mirny.zarya.net.BodyVitalsPayload.CODEC, dev.mirny.zarya.net.BodyVitalsPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.VitalsPayload.TYPE, dev.mirny.zarya.net.VitalsPayload.CODEC, dev.mirny.zarya.net.VitalsPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ScreenEffectsPayload.TYPE, dev.mirny.zarya.net.ScreenEffectsPayload.CODEC, dev.mirny.zarya.net.ScreenEffectsPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.CorpseHotbarPayload.TYPE, dev.mirny.zarya.net.CorpseHotbarPayload.CODEC, dev.mirny.zarya.net.CorpseHotbarPayload::handle);
+        registrar.playToServer(dev.mirny.zarya.net.LeaveCorpsePayload.TYPE, dev.mirny.zarya.net.LeaveCorpsePayload.CODEC, dev.mirny.zarya.net.LeaveCorpsePayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.BodyStatePayload.TYPE, dev.mirny.zarya.net.BodyStatePayload.CODEC, dev.mirny.zarya.net.BodyStatePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.CyclotronDosePayload.TYPE, dev.mirny.zarya.net.CyclotronDosePayload.CODEC, dev.mirny.zarya.net.CyclotronDosePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.PullPayload.TYPE, dev.mirny.zarya.net.PullPayload.CODEC, dev.mirny.zarya.net.PullPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ChemBurstPayload.TYPE, dev.mirny.zarya.net.ChemBurstPayload.CODEC, dev.mirny.zarya.net.ChemBurstPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.ExplosionPayload.TYPE, dev.mirny.zarya.net.ExplosionPayload.CODEC, dev.mirny.zarya.net.ExplosionPayload::handle);
+        registrar.playToClient(dev.mirny.zarya.net.HallucinationFigurePayload.TYPE, dev.mirny.zarya.net.HallucinationFigurePayload.CODEC, dev.mirny.zarya.net.HallucinationFigurePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.KnockdownPayload.TYPE, dev.mirny.zarya.net.KnockdownPayload.CODEC, dev.mirny.zarya.net.KnockdownPayload::handle);
         registrar.playBidirectional(dev.mirny.zarya.net.BodyShapePayload.TYPE, dev.mirny.zarya.net.BodyShapePayload.CODEC, dev.mirny.zarya.net.BodyShapePayload::handle);
         registrar.playToClient(dev.mirny.zarya.net.NeckBreakPayload.TYPE, dev.mirny.zarya.net.NeckBreakPayload.CODEC, dev.mirny.zarya.net.NeckBreakPayload::handle);

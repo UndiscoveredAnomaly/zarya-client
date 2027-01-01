@@ -1,10 +1,8 @@
 package dev.mirny.zarya.client;
 
 import dev.mirny.zarya.common.Meltdown;
-import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.ReactorConstants;
 import dev.mirny.zarya.common.Snapshot;
-import dev.mirny.zarya.common.StartupTimeline;
 
 public final class ReactorHumLook {
     public static final float BASE_VOLUME = 0.5F;
@@ -27,10 +25,10 @@ public final class ReactorHumLook {
         return BASE_PITCH + STEP * steps;
     }
 
-    public static boolean audible(Snapshot s, double startupAge, double p4Clock) {
+    public static boolean audible(Snapshot s, double p4Clock) {
         if (!s.ambienceOn()) return false;
         boolean melting = s.meltdown() != Meltdown.NONE.ordinal();
-        if (!melting && s.mode() == Mode.STARTUP.ordinal() && !StartupTimeline.coreLit(startupAge)) return false;
+        if (!melting && !s.coreLit()) return false;
         return !(s.meltdown() == Meltdown.P4.ordinal() && p4Clock >= ReactorConstants.P4_COLLAPSE_AT);
     }
 }

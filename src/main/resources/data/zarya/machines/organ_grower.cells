@@ -1,0 +1,19 @@
+size 2 2 1
+cell 0 0 0 0 0 2 16 16 16
+cell 0 1 0 0 0 3 16 15 16
+cell 1 0 0 0 0 2 15 13 16
+cell 1 1 0 0 0 2 14 13 15
+part beaker_vat 17.900 9.600 3.400 28.300 24.200 13.800
+part beaker_vat_liquid 18.150 9.750 3.650 28.050 22.350 13.550
+part light_beacon 6.275 27.940 6.950 9.525 30.740 10.250
+part light_heart 11.970 21.270 3.510 12.630 21.930 3.650
+part light_liver 11.970 17.470 3.510 12.630 18.130 3.650
+part light_lungs 11.970 19.370 3.510 12.630 20.030 3.650
+part light_stomach 11.970 15.570 3.510 12.630 16.230 3.650
+pivot beaker_vat 16.000 0.000 8.000
+pivot beaker_vat_liquid 23.100 9.750 8.600
+pivot light_beacon 16.000 0.000 8.000
+pivot light_heart 16.000 0.000 8.000
+pivot light_liver 16.000 0.000 8.000
+pivot light_lungs 16.000 0.000 8.000
+pivot light_stomach 16.000 0.000 8.000

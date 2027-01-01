@@ -233,12 +233,12 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBE> {
 
         @Override
         public void text(String text, float x, float y, float scale, int argb) {
-            texts.add(new Text(text, x, y, scale, argb));
+            texts.add(new Text(Dyslexia.screen(text), x, y, scale, argb));
         }
 
         @Override
         public float textWidth(String text, float scale) {
-            return font.width(text) * scale;
+            return font.width(Dyslexia.screen(text)) * scale;
         }
 
         boolean matches(Content other) {

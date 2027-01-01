@@ -1,0 +1,8 @@
+size 1 1 1
+cell 0 0 0 0 0 0 16 16 16
+part paddle_apex 2.210 2.808 0.300 5.555 7.310 2.850
+part paddle_sternum 2.210 2.809 0.300 6.197 10.960 2.850
+part panel_shock_button 8.135 2.885 0.680 9.565 4.315 1.000
+pivot paddle_apex 3.450 5.950 2.900
+pivot paddle_sternum 3.450 9.600 2.900
+pivot panel_shock_button 8.850 3.600 1.000

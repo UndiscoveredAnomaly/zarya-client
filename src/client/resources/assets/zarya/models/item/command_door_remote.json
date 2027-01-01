@@ -13,5 +13,75 @@
       },
       "model": "zarya:item/door_remote/command_emergency"
     }
-  ]
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -108.07,
+        -47.18,
+        179.54
+      ],
+      "translation": [
+        -0.0,
+        1.44,
+        2.33
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -108.07,
+        47.18,
+        -179.54
+      ],
+      "translation": [
+        -0.0,
+        1.44,
+        2.33
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0.0,
+        -29.89,
+        0.0
+      ],
+      "translation": [
+        1.13,
+        3.03,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0.0,
+        29.89,
+        -0.0
+      ],
+      "translation": [
+        1.13,
+        3.03,
+        1.13
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
 }

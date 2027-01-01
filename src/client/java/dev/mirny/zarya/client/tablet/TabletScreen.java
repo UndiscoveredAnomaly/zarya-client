@@ -3,15 +3,11 @@ package dev.mirny.zarya.client.tablet;
 import static dev.mirny.zarya.client.tablet.TabletPaint.*;
 
 import dev.mirny.zarya.ClientState;
-import dev.mirny.zarya.client.monitor.MonitorScreens;
 import dev.mirny.zarya.comms.BannerTiming;
 import dev.mirny.zarya.comms.CommsSection;
 import dev.mirny.zarya.common.AlertCode;
 import dev.mirny.zarya.common.EvacScript;
 import dev.mirny.zarya.common.EvacTiming;
-import dev.mirny.zarya.common.Phase;
-import dev.mirny.zarya.common.ReactorConstants;
-import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.Snapshot;
 import dev.mirny.zarya.item.TabletItem;
 import dev.mirny.zarya.net.TabletActionPayload;
@@ -57,7 +53,6 @@ public final class TabletScreen extends Screen {
     private int tab;
     private int crewMode;
     private int crewPage;
-    private int laserSel = -1;
     private boolean typing;
     private String text = "";
     private long lastNanos = System.nanoTime();
@@ -65,11 +60,23 @@ public final class TabletScreen extends Screen {
     private boolean closing;
     private int viewTick;
     private TabletPaint paint;
+    private float shrink = 1;
+    private static CrewPages crewPages = new CrewPages();
+    private static int crewTab;
 
     public TabletScreen(TabletKind kind, InteractionHand hand) {
         super(Component.empty());
         this.kind = kind;
         this.hand = hand;
+        if (kind == TabletKind.CREW) {
+            tab = crewTab;
+            crewPages.release();
+        }
+    }
+
+    public static void forgetCrew() {
+        crewPages = new CrewPages();
+        crewTab = CrewPages.LIST;
     }
 
     public TabletKind kind() {
@@ -99,7 +106,7 @@ public final class TabletScreen extends Screen {
     }
 
     private boolean live() {
-        return phase == Phase4.RESULT && view.result() == TabletView.Result.ACCEPTED && tick - phaseTick >= ACCEPT_TICKS;
+        return kind == TabletKind.CREW || phase == Phase4.RESULT && view.result() == TabletView.Result.ACCEPTED && tick - phaseTick >= ACCEPT_TICKS;
     }
 
     private void send(TabletActionPayload.Action action, String payload) {
@@ -128,10 +135,11 @@ public final class TabletScreen extends Screen {
     @Override
     public void tick() {
         tick++;
+        if (kind == TabletKind.CREW) crewTab = tab;
         Minecraft mc = Minecraft.getInstance();
         ItemStack held = mc.player == null ? ItemStack.EMPTY : mc.player.getItemInHand(hand);
         if (!(held.getItem() instanceof TabletItem item) || item.kind() != kind) lower();
-        if (live() && tick - viewTick >= REFRESH_TICKS) {
+        if (live() && (tick == 1 || tick - viewTick >= REFRESH_TICKS)) {
             viewTick = tick;
             send(TabletActionPayload.Action.REFRESH, "");
         }
@@ -174,6 +182,7 @@ public final class TabletScreen extends Screen {
         float gy = cy - (GLASS_Y1 - 8) * s;
         float k = (GLASS_X1 - GLASS_X0) * s / VW;
         paint = new TabletPaint(g);
+        shrink = k;
         paint.mx = (int) ((mouseX - gx) / k);
         paint.my = (int) ((mouseY - gy) / k);
         g.pose().pushPose();
@@ -196,8 +205,13 @@ public final class TabletScreen extends Screen {
             login(p);
             return;
         }
-        header(p, kind.title());
+        header(p, kind == TabletKind.CREW && tab == CrewPages.CUBE ? "PINPOINTER" : kind.title());
         int bodyTop = 58;
+        if (kind == TabletKind.CREW) {
+            crewPages.draw(p, tab);
+            tabs(p);
+            return;
+        }
         if (kind == TabletKind.DIRECTOR) {
             switch (tab) {
                 case 0 -> announce(p, bodyTop);
@@ -206,13 +220,7 @@ public final class TabletScreen extends Screen {
                 default -> alerts(p, bodyTop);
             }
         } else {
-            Snapshot s = ClientState.get();
-            switch (tab) {
-                case 0 -> reactor(p, s, bodyTop);
-                case 1 -> lasers(p, s, bodyTop);
-                case 2 -> cooling(p, s, bodyTop);
-                default -> power(p, s, bodyTop);
-            }
+            ReactorPages.draw(p, tab, ClientState.get(), dev.mirny.zarya.ClientPlant.get(), bodyTop);
         }
         tabs(p);
     }
@@ -234,7 +242,8 @@ public final class TabletScreen extends Screen {
         p.rect(0, 732, VW, 2, LINE);
         String[] names = kind.tabs();
         for (int i = 0; i < names.length; i++) p.button("tab:" + i, names[i], 12 + i * 160, 742, 150, 40, i == tab ? 1 : 0, 16);
-        String tag = kind == TabletKind.DIRECTOR && tab == 0 ? (cooldown() > 0 ? "SEND LIMIT" : "SEND LIMIT READY") : "VIEW ONLY";
+        String tag = kind == TabletKind.DIRECTOR && tab == 0 ? (cooldown() > 0 ? "SEND LIMIT" : "SEND LIMIT READY")
+                : kind == TabletKind.CREW ? tab == CrewPages.CUBE ? "DRAG TO TURN" : "COORDINATES ONLY" : "VIEW ONLY";
         int w = p.width(tag, 13) + 28;
         p.outline(VW - w - 12, 746, w, 32, 2, DIM);
         p.centre(tag, VW - w / 2 - 12, 755, 13, DIM2);
@@ -486,100 +495,6 @@ public final class TabletScreen extends Screen {
         p.row("FACILITY", locked == sections.length ? "LOCKED" : "--", FV, 766, y + 356, 280);
     }
 
-    private void reactor(TabletPaint p, Snapshot s, int y) {
-        Phase phase = Phase.values()[s.phase()];
-        int fw = 354;
-        ReactorTemps.Text temp = ReactorTemps.format(s.temp(), (v, u) ->
-                p.width(v, 40) + (u.isEmpty() ? 0 : p.width(u, 15) + 10) <= fw - 26);
-        p.field("CORE TEMPERATURE  TI-101", 12, y + 20, fw, 80, temp.value(), temp.unit(), 0, 40);
-        p.field("CHAMBER PRESSURE  PI-102", 12 + fw + 12, y + 20, fw, 80, n0(s.pressure()), "KPA", s.pressure() > 6000 ? 1 : 0, 40);
-        p.field("MRSA STRESS  SI-103", 12, y + 130, fw, 80, n0(s.stress()), "%", 0, 40);
-        p.field("MRSA INTEGRITY  ZI-104", 12 + fw + 12, y + 130, fw, 80, n0(s.integrity()), "%", 0, 40);
-        p.field("FUEL  LI-201", 12, y + 240, fw, 80, Double.isNaN(s.fuel()) ? "ERR" : n0(s.fuel()), "%", 0, 40);
-        p.field("NET OUTPUT  JI-202", 12 + fw + 12, y + 240, fw, 80, n0(s.powerMw()), "MW", 0, 40);
-        p.field("OVERCLOCK  SC-203", 12, y + 350, fw, 80, n0(s.overclock()), "%", 0, 40);
-        p.field("CBL POWER  XC-204", 12 + fw + 12, y + 350, fw, 80, n0(s.cblPower()), "%", 0, 40);
-        p.block("STATUS", 750, y, 308, 662);
-        p.row("STATE", phase.display, OK, 762, y + 40, 284);
-        int on = 0;
-        for (int i = 0; i < ReactorConstants.CBLS; i++) if (!s.tripped(i)) on++;
-        p.row("LASERS", on + " / " + ReactorConstants.CBLS, FV, 762, y + 84, 284);
-        p.row("PURGE", s.purgeCooldown() > 0 ? n0(Math.ceil(s.purgeCooldown())) + " S" : "READY", s.purgeCooldown() > 0 ? WARN : OK, 762, y + 128, 284);
-        p.row("GRID", s.powerSource(), FV, 762, y + 172, 284);
-    }
-
-    private void lasers(TabletPaint p, Snapshot s, int y) {
-        p.block("COMBUSTION LASERS", 12, y, 730, 662);
-        p.rect(14, y + 26, 726, 24, HDR);
-        String[] heads = {"CBL", "STATE", "POWER", "OUTPUT", "PRESSURE", "%"};
-        int[] xs = {24, 130, 270, 360, 450, 700};
-        for (int i = 0; i < heads.length; i++) p.text(heads[i], xs[i], y + 32, 12, LINE);
-        for (int i = 0; i < ReactorConstants.CBLS; i++) {
-            int ry = y + 56 + i * 56;
-            if (i == laserSel) p.rect(14, ry, 726, 54, BTN_ON);
-            p.hits.add(new TabletPaint.Hit("laser:" + i, 14, ry, 726, 54));
-            String st = MonitorScreens.cblState(s, i);
-            double level = s.cblLevel()[i];
-            double out = s.tripped(i) ? 0 : ReactorConstants.laserPercent(level);
-            p.text("CBL-" + (i + 1), xs[0], ry + 16, 20, TX);
-            p.stat(st, xs[1] + 100, ry + 16, st.equals("ACTIVE") || st.equals("CHARGING") ? OK : st.equals("TRIPPED") ? AL : st.equals("OFFLINE") ? DIM : WARN);
-            p.text(n0(ReactorConstants.laserPercent(level)) + " %", xs[2], ry + 16, 20, TX);
-            p.text(n0(out) + " %", xs[3], ry + 16, 20, TX);
-            p.bar(xs[4], ry + 18, 230, s.cbl()[i] / 100.0, 20, s.cbl()[i] >= 80 ? AL : s.cbl()[i] >= 60 ? WARN : WATER, 0.8);
-            p.right(n0(s.cbl()[i]), 730, ry + 16, 20, TX);
-        }
-        p.block(laserSel >= 0 ? "CBL-" + (laserSel + 1) : "SUMMARY", 754, y, 304, 662);
-        if (laserSel >= 0) {
-            double level = s.cblLevel()[laserSel];
-            p.field("POWER LEVEL", 766, y + 54, 280, 50, String.valueOf(dev.mirny.zarya.panel.PanelDefs.level(level, 5)), "", 0, 24);
-            p.field("OUTPUT", 766, y + 134, 280, 50, n0(s.tripped(laserSel) ? 0 : ReactorConstants.laserPercent(level)), "%", 0, 24);
-            p.field("PRESSURE", 766, y + 214, 280, 50, n0(s.cbl()[laserSel]), "%", 0, 24);
-        } else {
-            int on = 0;
-            double peak = 0;
-            for (int i = 0; i < ReactorConstants.CBLS; i++) {
-                if (!s.tripped(i)) on++;
-                peak = Math.max(peak, s.cbl()[i]);
-            }
-            p.row("ACTIVE", on + " / " + ReactorConstants.CBLS, FV, 766, y + 40, 280);
-            p.row("PEAK PRESSURE", n0(peak) + " %", FV, 766, y + 84, 280);
-        }
-    }
-
-    private void cooling(TabletPaint p, Snapshot s, int y) {
-        p.block("COOLANT RESERVOIR", 12, y, 1046, 170);
-        p.field("LEVEL  LI-302", 25, y + 56, 1020, 50, n0(s.reservoir()), "%", 0, 28);
-        p.bar(25, y + 124, 1020, s.reservoir() / 100.0, 50, WATER, -1);
-        p.block("PUMPS", 12, y + 182, 1046, 480);
-        for (int i = 0; i < s.pumpLevel().length; i++) {
-            int ry = y + 222 + i * 66;
-            boolean on = s.reservoir() > 0.5;
-            double flow = on ? s.pumpLevel()[i] : 0;
-            p.text("PUMP C" + (i + 1), 30, ry + 14, 22, TX);
-            p.stat(on ? "RUN" : "STOP", 330, ry + 14, on ? OK : DIM);
-            p.bar(400, ry + 16, 520, flow / 4.0, 20, WATER, -1);
-            p.right(n0(dev.mirny.zarya.panel.PanelDefs.level(s.pumpLevel()[i], 5)), 1040, ry + 12, 22, TX);
-            p.rect(24, ry + 52, 1022, 1, 0xFF2A1F0E);
-        }
-    }
-
-    private void power(TabletPaint p, Snapshot s, int y) {
-        p.block("POWER SOURCE", 12, y, 730, 330);
-        p.row("GRID SOURCE", s.powerSource(), OK, 25, y + 40, 704);
-        for (int i = 0; i < 2; i++) {
-            p.row("GEN " + (char) ('A' + i), (s.genRunning(i) ? "RUNNING  " : "STANDBY  ") + n0(s.genFuelLevel(i) * 100) + " %", s.genRunning(i) ? OK : FV, 25, y + 84 + i * 44, 704);
-        }
-        p.block("M.A.S.S. RAILS", 12, y + 342, 730, 320);
-        for (int i = 0; i < 2 && i < s.massStress().length; i++) {
-            p.field("RAIL " + (i + 1) + " STRESS", 25 + i * 352, y + 400, 330, 50, n0(s.massStress()[i]), "%", 0, 24);
-            p.bar(25 + i * 352, y + 478, 330, s.massStress()[i] / 100.0, 24, WATER, ReactorConstants.MASS_WARN / 100.0);
-        }
-        p.block("GRID DEMAND", 754, y, 304, 330);
-        p.field("NET OUTPUT  JI-202", 766, y + 50, 280, 50, n0(s.powerMw()), "MW", 0, 24);
-        p.row("MINIMUM", n0(s.demandMw()) + " MW", FV, 766, y + 130, 280);
-        p.row("STATUS", s.meetingDemand() ? "MET" : "SHORT", s.meetingDemand() ? OK : AL, 766, y + 174, 280);
-    }
-
     private void press() {
         phase = Phase4.READING;
         phaseTick = tick;
@@ -608,9 +523,8 @@ public final class TabletScreen extends Screen {
             crewPage = Math.max(0, crewPage - 1);
         } else if (id.equals("next")) {
             crewPage++;
-        } else if (id.startsWith("laser:")) {
-            int n = Integer.parseInt(id.substring(6));
-            laserSel = laserSel == n ? -1 : n;
+        } else if (kind == TabletKind.CREW) {
+            tab = crewPages.click(id, tab);
         }
     }
 
@@ -628,7 +542,20 @@ public final class TabletScreen extends Screen {
             click(id);
             if (id != null && id.equals("box")) typing = true;
             else if (wasTyping && id == null) typing = false;
+            if (kind == TabletKind.CREW && tab == CrewPages.CUBE && id == null) crewPages.press(paint.mx, paint.my);
         }
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        crewPages.release();
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (button == 0) crewPages.drag(dx / shrink, dy / shrink);
         return true;
     }
 

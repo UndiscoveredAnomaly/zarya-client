@@ -30,8 +30,10 @@ public final class CoreLights {
     }
 
     private static Entry entry;
+    private static Entry shown;
     private static ShaderInstance shader;
     private static RenderTarget scene;
+    private static RenderTarget probeScene;
     private static int texture = -1;
     private static int textureRadius = -1;
     private static int textureVersion = -1;
@@ -50,6 +52,7 @@ public final class CoreLights {
 
     static void beginFrame() {
         entry = null;
+        shown = null;
     }
 
     static void reset() {
@@ -63,6 +66,10 @@ public final class CoreLights {
         if (scene != null) {
             scene.destroyBuffers();
             scene = null;
+        }
+        if (probeScene != null) {
+            probeScene.destroyBuffers();
+            probeScene = null;
         }
         broken = false;
     }
@@ -78,7 +85,8 @@ public final class CoreLights {
             int radius = CoreLightMath.radius(CoreLightSettings.range());
             CoreOcclusion.Grid grid = CoreOcclusion.grid(level, e.pos, radius);
             upload(grid);
-            draw(minecraft, main, e, grid, modelView, IrisMatrices.projection(projection));
+            draw(minecraft.gameRenderer.getMainCamera().getPosition(), main, e, grid, modelView, IrisMatrices.projection(projection));
+            shown = e;
         } catch (RuntimeException ex) {
             broken = true;
             LOGGER.error("The core light pass failed; the core's light is off until the resources reload", ex);
@@ -87,11 +95,24 @@ public final class CoreLights {
         }
     }
 
-    private static void draw(Minecraft minecraft, RenderTarget main, Entry e, CoreOcclusion.Grid grid, Matrix4f modelView,
+    static void light(RenderTarget target, Vec3 eye, Matrix4f view, Matrix4f projection) {
+        Level level = Minecraft.getInstance().level;
+        if (shown == null || broken || level == null) return;
+        CoreOcclusion.Grid grid = CoreOcclusion.grid(level, shown.pos, CoreLightMath.radius(CoreLightSettings.range()));
+        RenderTarget screen = scene;
+        scene = probeScene;
+        try {
+            draw(eye, target, shown, grid, view, projection);
+        } finally {
+            probeScene = scene;
+            scene = screen;
+        }
+    }
+
+    private static void draw(Vec3 camera, RenderTarget main, Entry e, CoreOcclusion.Grid grid, Matrix4f modelView,
                              Matrix4f projection) {
         int width = main.width;
         int height = main.height;
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
 
         int previousFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int previousRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);

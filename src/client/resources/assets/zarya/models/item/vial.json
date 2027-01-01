@@ -1,0 +1,395 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/chem/vial_sterile"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -108.07,
+        -47.18,
+        179.54
+      ],
+      "translation": [
+        0.12,
+        1.57,
+        2.33
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -108.07,
+        47.18,
+        -179.54
+      ],
+      "translation": [
+        0.12,
+        1.57,
+        2.33
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0.0,
+        -29.89,
+        0.0
+      ],
+      "translation": [
+        0.98,
+        3.2,
+        1.05
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0.0,
+        29.89,
+        -0.0
+      ],
+      "translation": [
+        0.98,
+        3.2,
+        1.05
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "zarya:fill": 1e-05
+      },
+      "model": "zarya:item/vial_style/vial_sterile_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25
+      },
+      "model": "zarya:item/vial_style/vial_sterile_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5
+      },
+      "model": "zarya:item/vial_style/vial_sterile_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75
+      },
+      "model": "zarya:item/vial_style/vial_sterile_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0
+      },
+      "model": "zarya:item/vial_style/vial_sterile_100"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/vial_style/vial_generic_empty"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1e-05,
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/vial_style/vial_generic_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25,
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/vial_style/vial_generic_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5,
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/vial_style/vial_generic_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75,
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/vial_style/vial_generic_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0,
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/vial_style/vial_generic_100"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/vial_style/vial_brute_empty"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1e-05,
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/vial_style/vial_brute_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25,
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/vial_style/vial_brute_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5,
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/vial_style/vial_brute_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75,
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/vial_style/vial_brute_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0,
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/vial_style/vial_brute_100"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/vial_style/vial_burn_empty"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1e-05,
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/vial_style/vial_burn_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25,
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/vial_style/vial_burn_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5,
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/vial_style/vial_burn_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75,
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/vial_style/vial_burn_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0,
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/vial_style/vial_burn_100"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/vial_style/vial_toxin_empty"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1e-05,
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/vial_style/vial_toxin_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25,
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/vial_style/vial_toxin_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5,
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/vial_style/vial_toxin_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75,
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/vial_style/vial_toxin_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0,
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/vial_style/vial_toxin_100"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/vial_style/vial_oxyloss_empty"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1e-05,
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/vial_style/vial_oxyloss_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25,
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/vial_style/vial_oxyloss_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5,
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/vial_style/vial_oxyloss_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75,
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/vial_style/vial_oxyloss_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0,
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/vial_style/vial_oxyloss_100"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/vial_style/vial_crit_empty"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1e-05,
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/vial_style/vial_crit_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25,
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/vial_style/vial_crit_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5,
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/vial_style/vial_crit_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75,
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/vial_style/vial_crit_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0,
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/vial_style/vial_crit_100"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/vial_style/vial_buff_empty"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1e-05,
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/vial_style/vial_buff_10"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.25,
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/vial_style/vial_buff_25"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.5,
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/vial_style/vial_buff_50"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 0.75,
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/vial_style/vial_buff_75"
+    },
+    {
+      "predicate": {
+        "zarya:fill": 1.0,
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/vial_style/vial_buff_100"
+    }
+  ]
+}

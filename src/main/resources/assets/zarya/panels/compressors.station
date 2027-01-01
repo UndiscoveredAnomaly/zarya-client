@@ -1,0 +1,93 @@
+size	24
+plane	deck	13.627722	1.168559	0.241922	0.970296	9.600000
+plane	back	15.950172	10.483398	0.951057	0.309017	7.728067
+control	lp_a_starter	breaker	deck	4.9400	6.7940	1.4000	1.9500	1.0000	breaker_lp_a_starter/handle:turn:0,0,-35,-35,35,35:43.0600,15.2060,7.4988;breaker_lp_a_starter/flag:turn:0,-52,0,-52,0,-52:43.0600,15.2060,7.4988
+lamp	lp_a_starter	red	deck	3.9300	4.9000	7.7940	8.0740	0.2400
+lamp	lp_a_starter	green	deck	4.9800	5.9500	7.7940	8.0740	0.2400
+control	lp_b_starter	breaker	deck	4.9400	2.7070	1.4000	1.9500	1.0000	breaker_lp_b_starter/handle:turn:0,0,-35,-35,35,35:43.0600,14.2173,3.5332;breaker_lp_b_starter/flag:turn:0,-52,0,-52,0,-52:43.0600,14.2173,3.5332
+lamp	lp_b_starter	red	deck	3.9300	4.9000	3.7070	3.9870	0.2400
+lamp	lp_b_starter	green	deck	4.9800	5.9500	3.7070	3.9870	0.2400
+control	lp_a_inlet	toggle	deck	7.9200	6.7940	1.4000	1.9500	1.0000	toggle_lp_a_inlet/handle:turn:0,90:40.0800,15.2060,7.4988
+lamp	lp_a_inlet	red	deck	6.9100	7.8800	7.7940	8.0740	0.2400
+lamp	lp_a_inlet	green	deck	7.9600	8.9300	7.7940	8.0740	0.2400
+control	lp_b_inlet	toggle	deck	7.9200	2.7070	1.4000	1.9500	1.0000	toggle_lp_b_inlet/handle:turn:0,90:40.0800,14.2173,3.5332
+lamp	lp_b_inlet	red	deck	6.9100	7.8800	3.7070	3.9870	0.2400
+lamp	lp_b_inlet	green	deck	7.9600	8.9300	3.7070	3.9870	0.2400
+control	lp_a_outlet	toggle	deck	10.9000	6.7940	1.4000	1.9500	1.0000	toggle_lp_a_outlet/handle:turn:0,90:37.1000,15.2060,7.4988
+lamp	lp_a_outlet	red	deck	9.8900	10.8600	7.7940	8.0740	0.2400
+lamp	lp_a_outlet	green	deck	10.9400	11.9100	7.7940	8.0740	0.2400
+control	lp_b_outlet	toggle	deck	10.9000	2.7070	1.4000	1.9500	1.0000	toggle_lp_b_outlet/handle:turn:0,90:37.1000,14.2173,3.5332
+lamp	lp_b_outlet	red	deck	9.8900	10.8600	3.7070	3.9870	0.2400
+lamp	lp_b_outlet	green	deck	10.9400	11.9100	3.7070	3.9870	0.2400
+control	lp_a_speed	sel5	deck	16.8600	6.7940	1.4000	1.9500	1.0000	sel5_lp_a_speed/knob:turn:70,35,0,-35,-70:31.1400,15.2060,7.4988
+control	lp_b_speed	sel5	deck	16.8600	2.7070	1.4000	1.9500	1.0000	sel5_lp_b_speed/knob:turn:70,35,0,-35,-70:31.1400,14.2173,3.5332
+control	hp_a_starter	breaker	deck	24.3400	6.7940	1.4000	1.9500	1.0000	breaker_hp_a_starter/handle:turn:0,0,-35,-35,35,35:23.6600,15.2060,7.4988;breaker_hp_a_starter/flag:turn:0,-52,0,-52,0,-52:23.6600,15.2060,7.4988
+lamp	hp_a_starter	red	deck	23.3300	24.3000	7.7940	8.0740	0.2400
+lamp	hp_a_starter	green	deck	24.3800	25.3500	7.7940	8.0740	0.2400
+control	hp_b_starter	breaker	deck	24.3400	2.7070	1.4000	1.9500	1.0000	breaker_hp_b_starter/handle:turn:0,0,-35,-35,35,35:23.6600,14.2173,3.5332;breaker_hp_b_starter/flag:turn:0,-52,0,-52,0,-52:23.6600,14.2173,3.5332
+lamp	hp_b_starter	red	deck	23.3300	24.3000	3.7070	3.9870	0.2400
+lamp	hp_b_starter	green	deck	24.3800	25.3500	3.7070	3.9870	0.2400
+control	hp_a_inlet	toggle	deck	27.3200	6.7940	1.4000	1.9500	1.0000	toggle_hp_a_inlet/handle:turn:0,90:20.6800,15.2060,7.4988
+lamp	hp_a_inlet	red	deck	26.3100	27.2800	7.7940	8.0740	0.2400
+lamp	hp_a_inlet	green	deck	27.3600	28.3300	7.7940	8.0740	0.2400
+control	hp_b_inlet	toggle	deck	27.3200	2.7070	1.4000	1.9500	1.0000	toggle_hp_b_inlet/handle:turn:0,90:20.6800,14.2173,3.5332
+lamp	hp_b_inlet	red	deck	26.3100	27.2800	3.7070	3.9870	0.2400
+lamp	hp_b_inlet	green	deck	27.3600	28.3300	3.7070	3.9870	0.2400
+control	hp_a_outlet	toggle	deck	30.3000	6.7940	1.4000	1.9500	1.0000	toggle_hp_a_outlet/handle:turn:0,90:17.7000,15.2060,7.4988
+lamp	hp_a_outlet	red	deck	29.2900	30.2600	7.7940	8.0740	0.2400
+lamp	hp_a_outlet	green	deck	30.3400	31.3100	7.7940	8.0740	0.2400
+control	hp_b_outlet	toggle	deck	30.3000	2.7070	1.4000	1.9500	1.0000	toggle_hp_b_outlet/handle:turn:0,90:17.7000,14.2173,3.5332
+lamp	hp_b_outlet	red	deck	29.2900	30.2600	3.7070	3.9870	0.2400
+lamp	hp_b_outlet	green	deck	30.3400	31.3100	3.7070	3.9870	0.2400
+control	hp_a_speed	sel5	deck	36.2600	6.7940	1.4000	1.9500	1.0000	sel5_hp_a_speed/knob:turn:70,35,0,-35,-70:11.7400,15.2060,7.4988
+control	hp_b_speed	sel5	deck	36.2600	2.7070	1.4000	1.9500	1.0000	sel5_hp_b_speed/knob:turn:70,35,0,-35,-70:11.7400,14.2173,3.5332
+control	comp_auto	auto	deck	43.4000	6.7940	1.4000	1.9500	1.0000	auto_comp._auto/handle:turn:0,90,0:4.6000,15.2060,7.4988
+lamp	comp_auto	red	deck	42.3900	43.0100	7.7940	8.0740	0.2400
+lamp	comp_auto	amber	deck	43.0900	43.7100	7.7940	8.0740	0.2400
+lamp	comp_auto	green	deck	43.7900	44.4100	7.7940	8.0740	0.2400
+control	silence	button	deck	42.7200	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_silence:push:0,-0.12:5.2800,14.4713,4.5520
+control	ack	button	deck	44.0800	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_ack:push:0,-0.12:3.9200,14.4713,4.5520
+control	test	button	deck	43.4000	1.6770	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_test:push:0,-0.12:4.6000,13.9996,2.6599
+hover	RECEIVER_GAS	back	3.2000	6.0000	0.8900	2.7400
+read	RECEIVER_GAS	bar	%.0f	back	3.7400	2.1750	0.2000	0.0520	0.5600	0.0000	788.0000	4.1000	5.6800	1.8650	2.2550
+hover	RECEIVER_KPA	back	6.2000	10.8000	0.8900	2.7400
+read	RECEIVER_KPA	num	%,.0f kPa	back	8.5000	2.0400	0.4400	0.0520	3.8000	0.0000	100.0000	0.0000	0.0000
+hover	RECEIVER_K	back	11.0000	15.6000	0.8900	2.7400
+read	RECEIVER_K	num	%,.0f K	back	13.3000	2.0400	0.4400	0.0520	3.8000	0.0000	100.0000	0.0000	0.0000
+hover	DRUM_GAS	back	15.8000	18.6000	0.8900	2.7400
+read	DRUM_GAS	bar	%.0f	back	16.3400	2.1750	0.2000	0.0520	0.5600	0.0000	788.0000	16.7000	18.2800	1.8650	2.2550
+hover	COMP_GAS	back	22.6000	25.4000	0.8900	2.7400
+read	COMP_GAS	bar	%.0f	back	23.1400	2.1750	0.2000	0.0520	0.5600	0.0000	788.0000	23.5000	25.0800	1.8650	2.2550
+hover	DRUM_KPA	back	25.6000	30.2000	0.8900	2.7400
+read	DRUM_KPA	num	%,.0f kPa	back	27.9000	2.0400	0.4400	0.0520	3.8000	0.0000	100.0000	0.0000	0.0000
+hover	DRUM_K	back	30.4000	35.0000	0.8900	2.7400
+read	DRUM_K	num	%,.0f K	back	32.7000	2.0400	0.4400	0.0520	3.8000	0.0000	100.0000	0.0000	0.0000
+hover	COMP_GAS	back	35.2000	38.0000	0.8900	2.7400
+read	COMP_GAS	bar	%.0f	back	35.7400	2.1750	0.2000	0.0520	0.5600	0.0000	788.0000	36.1000	37.6800	1.8650	2.2550
+hover	LP_A	deck	12.4800	15.2800	6.1440	7.4440
+read	LP_A	num	%.0f %%	deck	13.8800	6.9840	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	LP_B	deck	12.4800	15.2800	2.0570	3.3570
+read	LP_B	num	%.0f %%	deck	13.8800	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	HP_A	deck	31.8800	34.6800	6.1440	7.4440
+read	HP_A	num	%.0f %%	deck	33.2800	6.9840	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+hover	HP_B	deck	31.8800	34.6800	2.0570	3.3570
+read	HP_B	num	%.0f %%	deck	33.2800	2.8970	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+tile	LP A TRIP	red	back	6.8300	8.4500	3.9000	4.7600	0.1720
+tile	LP B TRIP	red	back	8.5300	10.1500	3.9000	4.7600	0.1720
+tile	RECEIVER PRESSURE HI-HI	red	back	10.2300	11.8500	3.9000	4.7600	0.1720
+tile	RECEIVER TEMP HI-HI	red	back	11.9300	13.5500	3.9000	4.7600	0.1720
+tile	LP RUNNING	blue	back	13.6300	15.2500	3.9000	4.7600	0.1720
+tile	LP A POWER LOSS	amber	back	6.8300	8.4500	2.9600	3.8200	0.1720
+tile	LP B POWER LOSS	amber	back	8.5300	10.1500	2.9600	3.8200	0.1720
+tile	RECEIVER PRESSURE LO	amber	back	10.2300	11.8500	2.9600	3.8200	0.1720
+tile	LP FLOW LO	amber	back	11.9300	13.5500	2.9600	3.8200	0.1720
+tile	HP A TRIP	red	back	26.2300	27.8500	3.9000	4.7600	0.1720
+tile	HP B TRIP	red	back	27.9300	29.5500	3.9000	4.7600	0.1720
+tile	DRUM PRESSURE HI-HI	red	back	29.6300	31.2500	3.9000	4.7600	0.1720
+tile	RUPTURE DISC BURST	red	back	31.3300	32.9500	3.9000	4.7600	0.1720
+tile	HP RUNNING	blue	back	33.0300	34.6500	3.9000	4.7600	0.1720
+tile	HP A POWER LOSS	amber	back	26.2300	27.8500	2.9600	3.8200	0.1720
+tile	HP B POWER LOSS	amber	back	27.9300	29.5500	2.9600	3.8200	0.1720
+tile	DRUM PRESSURE LO	amber	back	29.6300	31.2500	2.9600	3.8200	0.1720
+tile	HP FLOW LO	amber	back	31.3300	32.9500	2.9600	3.8200	0.1720
+tile	COMPRESSORS IN AUTO	blue	back	42.7300	44.3500	3.9000	4.7600	0.1720

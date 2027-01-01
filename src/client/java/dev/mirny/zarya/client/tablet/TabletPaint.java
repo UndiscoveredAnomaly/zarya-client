@@ -1,5 +1,6 @@
 package dev.mirny.zarya.client.tablet;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -7,7 +8,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import org.joml.Matrix4f;
 
 final class TabletPaint {
     static final int BG = 0xFF0A0805;
@@ -51,6 +54,49 @@ final class TabletPaint {
         rect(x, y + h - t, w, t, c);
         rect(x, y, t, h, c);
         rect(x + w - t, y, t, h, c);
+    }
+
+    void line(float x0, float y0, float x1, float y1, float w, int c) {
+        float dx = x1 - x0;
+        float dy = y1 - y0;
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
+        if (length < 0.01F) return;
+        float nx = -dy / length * w / 2;
+        float ny = dx / length * w / 2;
+        quad(x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, c);
+    }
+
+    void triangle(float[] a, float[] b, float[] c, int colour) {
+        quad(a[0], a[1], b[0], b[1], c[0], c[1], c[0], c[1], colour);
+    }
+
+    void disc(float cx, float cy, float r, int c) {
+        int steps = 20;
+        for (int i = 0; i < steps; i++) {
+            double a = i * Math.PI * 2 / steps;
+            double b = (i + 1) * Math.PI * 2 / steps;
+            quad(cx, cy, cx, cy, cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r, cx + (float) Math.cos(b) * r, cy + (float) Math.sin(b) * r, c);
+        }
+    }
+
+    void ring(float cx, float cy, float r, float w, int c) {
+        int steps = 28;
+        for (int i = 0; i < steps; i++) {
+            double a = i * Math.PI * 2 / steps;
+            double b = (i + 1) * Math.PI * 2 / steps;
+            line(cx + (float) Math.cos(a) * r, cy + (float) Math.sin(a) * r, cx + (float) Math.cos(b) * r, cy + (float) Math.sin(b) * r, w, c);
+        }
+    }
+
+    private void quad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, int c) {
+        float turn = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0) + (x2 - x0) * (y3 - y0) - (x3 - x0) * (y2 - y0);
+        Matrix4f m = g.pose().last().pose();
+        VertexConsumer out = g.bufferSource().getBuffer(RenderType.gui());
+        float[][] v = {{x0, y0}, {x1, y1}, {x2, y2}, {x3, y3}};
+        for (int i = 0; i < 4; i++) {
+            float[] at = v[turn < 0 ? i : 3 - i];
+            out.addVertex(m, at[0], at[1], 0).setColor(c);
+        }
     }
 
     int width(String s, float px) {

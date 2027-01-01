@@ -41,7 +41,7 @@ public class ConsoleBlock extends BaseEntityBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty COL = IntegerProperty.create("col", 0, MAX_WIDTH - 1);
-    public static final int MAX_HEIGHT = 2;
+    public static final int MAX_HEIGHT = 3;
     public static final IntegerProperty ROW = IntegerProperty.create("row", 0, MAX_HEIGHT - 1);
     public static final EnumProperty<ConsolePos> POS = EnumProperty.create("pos", ConsolePos.class);
 
@@ -111,6 +111,20 @@ public class ConsoleBlock extends BaseEntityBlock {
         }
     }
 
+    static void fillUp(Level level, BlockPos origin) {
+        if (!level.isLoaded(origin)) return;
+        BlockState state = level.getBlockState(origin);
+        if (!(state.getBlock() instanceof ConsoleBlock block)) return;
+        Direction facing = state.getValue(FACING);
+        for (int col = 0; col < block.def.width(); col++) {
+            for (int row = 1; row < block.def.height(); row++) {
+                BlockPos p = cell(origin, facing, col, row);
+                if (!level.isLoaded(p) || level.isOutsideBuildHeight(p) || !level.getBlockState(p).canBeReplaced()) continue;
+                level.setBlock(p, state.setValue(COL, col).setValue(ROW, row).setValue(POS, ConsolePos.of(col, block.def.width())), 3);
+            }
+        }
+    }
+
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
@@ -150,6 +164,14 @@ public class ConsoleBlock extends BaseEntityBlock {
 
         double[] eye = panelPoint(facing, col, row, pos, player.getEyePosition());
         double[] target = panelPoint(facing, col, row, pos, hit.getLocation());
+        if (def.station() != null) {
+            dev.mirny.zarya.panel.Station.Touch touch = touch(state, pos, player.getEyePosition(), hit.getLocation());
+            if (touch == null) return InteractionResult.PASS;
+            if (level.isClientSide || touch.spot() < 0) return InteractionResult.SUCCESS;
+            BlockPos at = pos.relative(rightOf(facing), -col).below(row);
+            if (!(level.getBlockEntity(at) instanceof ConsoleBE console)) return InteractionResult.PASS;
+            return ServerLogic.get().stationClick(this, touch, console, level, pos, player);
+        }
         double[] spot = PanelSpace.deckPoint(eye, target, def.deckY(), def.width() * 16.0);
         if (spot == null || hit.getDirection() == Direction.DOWN || target[1] < def.deckY() - 0.5 || target[2] > def.towerZ() - 0.01) {
             return InteractionResult.PASS;
@@ -165,6 +187,22 @@ public class ConsoleBlock extends BaseEntityBlock {
         if (index < 0) return InteractionResult.SUCCESS;
 
         return ServerLogic.get().consoleClick(this, index, console, b, level, pos, player);
+    }
+
+    public dev.mirny.zarya.panel.Station.Touch touch(BlockState state, BlockPos pos, Vec3 eye, Vec3 at) {
+        if (def.station() == null) return null;
+        Direction facing = state.getValue(FACING);
+        int col = state.getValue(COL);
+        int row = state.getValue(ROW);
+        return def.station().touch(panelPoint(facing, col, row, pos, eye), panelPoint(facing, col, row, pos, at));
+    }
+
+    public String pointed(BlockState state, BlockPos pos, Vec3 eye, Vec3 at) {
+        if (def.station() == null) return null;
+        Direction facing = state.getValue(FACING);
+        int col = state.getValue(COL);
+        int row = state.getValue(ROW);
+        return def.station().pointed(panelPoint(facing, col, row, pos, eye), panelPoint(facing, col, row, pos, at));
     }
 
     private double[] panelPoint(Direction facing, int col, int row, BlockPos pos, Vec3 world) {

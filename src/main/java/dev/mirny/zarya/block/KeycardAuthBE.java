@@ -1,7 +1,7 @@
 package dev.mirny.zarya.block;
 
 import dev.mirny.zarya.ZaryaMod;
-import dev.mirny.zarya.common.AlertCode;
+import dev.mirny.zarya.common.AuthAction;
 import dev.mirny.zarya.common.ServerLogic;
 import dev.mirny.zarya.common.ShiftStamped;
 import java.util.UUID;
@@ -20,8 +20,15 @@ public class KeycardAuthBE extends BlockEntity implements ShiftStamped {
     private UUID inserter;
     private ItemStack slideOut = ItemStack.EMPTY;
     private long slideStart = Long.MIN_VALUE / 2;
-    private AlertCode displayCode;
-    private boolean displaySender;
+    public static final int MESSAGE_TICKS = 32;
+    private AuthAction request;
+    private boolean sender;
+    private long until;
+    private boolean protection = true;
+    private String title = "";
+    private String line = "";
+    private boolean bad;
+    private long saidAt = Long.MIN_VALUE / 2;
     private int shiftStamp;
 
     public KeycardAuthBE(BlockPos pos, BlockState state) {
@@ -48,18 +55,52 @@ public class KeycardAuthBE extends BlockEntity implements ShiftStamped {
         changed();
     }
 
-    public AlertCode displayCode() {
-        return displayCode;
+    public AuthAction request() {
+        return request;
     }
 
-    public boolean displaySender() {
-        return displaySender;
+    public boolean sender() {
+        return sender;
     }
 
-    public void setDisplay(AlertCode code, boolean sender) {
-        if (code == displayCode && sender == displaySender) return;
-        displayCode = code;
-        displaySender = sender;
+    public long until() {
+        return until;
+    }
+
+    public boolean protection() {
+        return protection;
+    }
+
+    public boolean talking(long now) {
+        return now - saidAt < MESSAGE_TICKS && !title.isEmpty();
+    }
+
+    public String title() {
+        return title;
+    }
+
+    public String line() {
+        return line;
+    }
+
+    public boolean bad() {
+        return bad;
+    }
+
+    public void say(String title, String line, boolean bad, long now) {
+        this.title = title;
+        this.line = line;
+        this.bad = bad;
+        saidAt = now;
+        changed();
+    }
+
+    public void setDisplay(AuthAction action, boolean from, long end, boolean protectedNow) {
+        if (action == request && from == sender && protectedNow == protection) return;
+        request = action;
+        sender = from;
+        until = end;
+        protection = protectedNow;
         changed();
     }
 
@@ -90,8 +131,14 @@ public class KeycardAuthBE extends BlockEntity implements ShiftStamped {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("filled", !card.isEmpty());
         if (!card.isEmpty()) tag.put("card", card.save(registries));
-        tag.putInt("show", displayCode == null ? -1 : displayCode.ordinal());
-        tag.putBoolean("sender", displaySender);
+        tag.putInt("request", request == null ? -1 : request.ordinal());
+        tag.putBoolean("sender", sender);
+        tag.putLong("until", until);
+        tag.putBoolean("protection", protection);
+        tag.putString("title", title);
+        tag.putString("line", line);
+        tag.putBoolean("bad", bad);
+        tag.putLong("said", saidAt);
         return tag;
     }
 
@@ -101,9 +148,14 @@ public class KeycardAuthBE extends BlockEntity implements ShiftStamped {
         card = tag.contains("card") ? ItemStack.parseOptional(registries, tag.getCompound("card")) : ItemStack.EMPTY;
         inserter = tag.hasUUID("inserter") ? tag.getUUID("inserter") : null;
         shiftStamp = tag.getInt(KEY);
-        int show = tag.contains("show") ? tag.getInt("show") : -1;
-        displayCode = show >= 0 && show < AlertCode.values().length ? AlertCode.values()[show] : null;
-        displaySender = tag.getBoolean("sender");
+        request = tag.contains("request") ? AuthAction.at(tag.getInt("request")) : null;
+        sender = tag.getBoolean("sender");
+        until = tag.getLong("until");
+        protection = !tag.contains("protection") || tag.getBoolean("protection");
+        title = tag.getString("title");
+        line = tag.getString("line");
+        bad = tag.getBoolean("bad");
+        saidAt = tag.contains("said") ? tag.getLong("said") : Long.MIN_VALUE / 2;
     }
 
     @Override

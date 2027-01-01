@@ -1,0 +1,132 @@
+size 2 2 1
+cell 0 0 0 0 0 0 16 16 16
+cell 0 1 0 1 0 2 16 16 16
+cell 1 0 0 0 0 0 16 16 16
+cell 1 1 0 0 0 3 16 16 16
+part beaker_large 15.730 15.830 5.375 18.770 19.280 8.820
+part beaker_large_liquid 16.010 15.950 6.060 18.490 17.414 8.540
+part beaker_small 16.080 15.830 5.830 18.420 18.430 8.470
+part beaker_small_liquid 16.360 15.950 6.410 18.140 17.036 8.190
+part light_bottle 27.155 12.434 2.304 27.845 12.690 2.945
+part light_eject 16.655 12.051 1.348 17.345 12.307 1.989
+part light_inject 26.255 12.434 2.304 26.945 12.690 2.945
+part light_n1 20.455 12.816 3.261 21.145 13.073 3.901
+part light_n10 19.605 12.434 2.304 20.295 12.690 2.945
+part light_n18 18.755 12.434 2.304 19.445 12.690 2.945
+part light_n2 19.605 12.816 3.261 20.295 13.073 3.901
+part light_n3 18.755 12.816 3.261 19.445 13.073 3.901
+part light_n5 20.455 12.434 2.304 21.145 12.690 2.945
+part light_nall 20.455 12.051 1.348 21.145 12.307 1.989
+part light_patch 26.255 12.816 3.261 26.945 13.073 3.901
+part light_pill 27.155 12.816 3.261 27.845 13.073 3.901
+part light_start 16.655 12.816 3.261 17.345 13.073 3.901
+part light_stop 16.655 12.434 2.304 17.345 12.690 2.945
+part light_u1 23.755 12.816 3.261 24.445 13.073 3.901
+part light_u10 22.055 12.816 3.261 22.745 13.073 3.901
+part light_u15 23.755 12.434 2.304 24.445 12.690 2.945
+part light_u20 22.905 12.434 2.304 23.595 12.690 2.945
+part light_u25 22.055 12.434 2.304 22.745 12.690 2.945
+part light_u30 23.755 12.051 1.348 24.445 12.307 1.989
+part light_u40 22.905 12.051 1.348 23.595 12.307 1.989
+part light_u5 22.905 12.816 3.261 23.595 13.073 3.901
+part light_u50 22.055 12.051 1.348 22.745 12.307 1.989
+part light_vial 25.355 12.816 3.261 26.045 13.073 3.901
+part maintenance_panel 14.640 11.466 0.842 29.360 13.249 4.791
+part maintenance_panel_on_floor 13.969 0.020 -8.309 29.031 0.380 -2.691
+part output_tray 1.300 12.400 3.850 14.450 18.875 14.600
+part press_head 9.850 18.750 7.650 12.150 21.450 9.950
+part screw_1 28.840 12.527 4.190 29.200 13.269 4.645
+part screw_2 14.800 12.527 4.190 15.160 13.269 4.645
+part screw_3 28.840 11.230 0.949 29.200 11.973 1.404
+part screw_4 14.800 11.230 0.949 15.160 11.973 1.404
+part service_bay 15.700 10.248 1.796 28.150 12.395 4.678
+part tray_bottle_1 6.986 16.615 11.720 8.214 18.380 12.980
+part tray_bottle_2 5.586 16.615 11.720 6.814 18.380 12.980
+part tray_bottle_3 4.186 16.615 11.720 5.414 18.380 12.980
+part tray_bottle_4 2.786 16.615 11.720 4.014 18.380 12.980
+part tray_patch_1 5.969 16.600 9.519 7.531 16.790 11.081
+part tray_patch_2 3.659 16.600 9.559 5.241 16.790 11.141
+part tray_patch_3 5.900 16.800 9.530 7.520 16.990 11.150
+part tray_patch_4 3.689 16.800 9.499 5.291 16.990 11.101
+part tray_patch_5 5.969 17.000 9.479 7.571 17.190 11.081
+part tray_patch_6 3.649 17.000 9.539 5.211 17.190 11.101
+part tray_pen_1 5.340 16.603 6.710 8.100 17.126 7.217
+part tray_pen_2 5.340 16.603 7.310 8.100 17.126 7.817
+part tray_pen_3 5.340 16.603 7.910 8.100 17.126 8.417
+part tray_pen_4 5.340 16.933 7.010 8.100 17.456 7.517
+part tray_pen_5 5.340 16.933 7.610 8.100 17.456 8.117
+part tray_pill_1 3.841 16.602 7.222 4.719 16.998 7.658
+part tray_pill_10 3.389 17.422 7.695 4.211 17.818 8.385
+part tray_pill_2 2.882 16.602 7.238 3.758 16.998 7.682
+part tray_pill_3 3.861 16.602 7.782 4.739 16.998 8.218
+part tray_pill_4 2.882 16.602 7.798 3.758 16.998 8.242
+part tray_pill_5 3.832 16.602 8.348 4.708 16.998 8.792
+part tray_pill_6 2.871 16.602 8.347 3.749 16.998 8.773
+part tray_pill_7 3.871 17.012 7.368 4.429 17.408 8.232
+part tray_pill_8 2.952 17.012 7.573 3.808 17.408 8.187
+part tray_pill_9 3.362 17.012 8.224 4.238 17.408 8.676
+part tray_vial_1 12.175 17.068 5.625 12.925 18.490 6.375
+part tray_vial_2 11.325 17.068 5.625 12.075 18.490 6.375
+part tray_vial_3 10.475 17.068 5.625 11.225 18.490 6.375
+part tray_vial_4 9.625 17.068 5.625 10.375 18.490 6.375
+part tray_vial_5 8.775 17.068 5.625 9.525 18.490 6.375
+part tray_vial_large_1 9.000 16.600 11.700 10.200 18.875 12.900
+part tray_vial_large_2 10.500 16.600 11.700 11.700 18.875 12.900
+part tray_vial_large_3 12.000 16.600 11.700 13.200 18.875 12.900
+part vial 16.744 15.830 6.794 17.756 18.176 7.806
+part vial_large 16.406 15.830 6.456 18.094 18.816 8.144
+part vial_large_liquid 16.658 15.960 6.692 17.842 17.350 7.907
+part vial_liquid 16.895 15.932 6.936 17.605 17.025 7.665
+part wires 19.742 10.979 2.386 21.618 11.813 3.952
+part wires_cut 19.743 10.979 2.260 21.618 12.320 3.953
+pivot beaker_large 17.250 15.830 7.300
+pivot beaker_large_liquid 17.250 15.950 7.300
+pivot beaker_small 17.250 15.830 7.300
+pivot beaker_small_liquid 17.250 15.950 7.300
+pivot maintenance_panel 22.000 12.501 2.752
+pivot maintenance_panel_on_floor 21.500 0.000 -5.500
+pivot press_head 11.000 21.400 8.800
+pivot screw_1 29.020 13.149 4.372
+pivot screw_2 14.980 13.149 4.372
+pivot screw_3 29.020 11.853 1.131
+pivot screw_4 14.980 11.853 1.131
+pivot service_bay 16.000 0.000 8.000
+pivot tray_bottle_1 16.000 0.000 8.000
+pivot tray_bottle_2 16.000 0.000 8.000
+pivot tray_bottle_3 16.000 0.000 8.000
+pivot tray_bottle_4 16.000 0.000 8.000
+pivot tray_patch_1 16.000 0.000 8.000
+pivot tray_patch_2 16.000 0.000 8.000
+pivot tray_patch_3 16.000 0.000 8.000
+pivot tray_patch_4 16.000 0.000 8.000
+pivot tray_patch_5 16.000 0.000 8.000
+pivot tray_patch_6 16.000 0.000 8.000
+pivot tray_pen_1 16.000 0.000 8.000
+pivot tray_pen_2 16.000 0.000 8.000
+pivot tray_pen_3 16.000 0.000 8.000
+pivot tray_pen_4 16.000 0.000 8.000
+pivot tray_pen_5 16.000 0.000 8.000
+pivot tray_pill_1 16.000 0.000 8.000
+pivot tray_pill_10 16.000 0.000 8.000
+pivot tray_pill_2 16.000 0.000 8.000
+pivot tray_pill_3 16.000 0.000 8.000
+pivot tray_pill_4 16.000 0.000 8.000
+pivot tray_pill_5 16.000 0.000 8.000
+pivot tray_pill_6 16.000 0.000 8.000
+pivot tray_pill_7 16.000 0.000 8.000
+pivot tray_pill_8 16.000 0.000 8.000
+pivot tray_pill_9 16.000 0.000 8.000
+pivot tray_vial_1 16.000 0.000 8.000
+pivot tray_vial_2 16.000 0.000 8.000
+pivot tray_vial_3 16.000 0.000 8.000
+pivot tray_vial_4 16.000 0.000 8.000
+pivot tray_vial_5 16.000 0.000 8.000
+pivot tray_vial_large_1 16.000 0.000 8.000
+pivot tray_vial_large_2 16.000 0.000 8.000
+pivot tray_vial_large_3 16.000 0.000 8.000
+pivot vial 17.250 15.830 7.300
+pivot vial_large 17.250 15.830 7.300
+pivot vial_large_liquid 17.250 15.960 7.300
+pivot vial_liquid 17.250 15.932 7.300
+pivot wires 16.000 0.000 8.000
+pivot wires_cut 16.000 0.000 8.000

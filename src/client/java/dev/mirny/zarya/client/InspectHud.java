@@ -52,6 +52,10 @@ public final class InspectHud {
         shown = null;
     }
 
+    static boolean showing() {
+        return active() != null;
+    }
+
     private static InspectData active() {
         InspectData data = shown;
         if (data != null && System.currentTimeMillis() > expires) {

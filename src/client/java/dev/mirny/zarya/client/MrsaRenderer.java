@@ -20,12 +20,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import dev.mirny.zarya.ModSounds;
-import dev.mirny.zarya.common.StartupTimeline;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
-    private static final Map<MrsaBE, Double> lastStartup = new WeakHashMap<>();
 
     private static final String MODEL = "mrsa_array";
     private static final String[] STRIP_OFF = new String[MrsaStrips.COUNT];
@@ -64,18 +62,6 @@ public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
         return LightTexture.pack(Math.max(LightTexture.block(packed), MIN_BLOCK_LIGHT), LightTexture.sky(packed));
     }
 
-    static void tick(MrsaBE be) {
-        Level level = be.getLevel();
-        if (level == null || !(be.getBlockState().getBlock() instanceof MrsaBlock block)) return;
-        double startupAge = ClientState.startupAge();
-        Double before = lastStartup.put(be, startupAge);
-        double at = StartupTimeline.mrsaAt(block.index());
-        if (before != null && before >= 0 && before < at && startupAge >= at && startupAge - at < 2) {
-            BlockPos p = be.getBlockPos();
-            level.playLocalSound(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, ModSounds.BREAKER_COMPLETED.get(), SoundSource.BLOCKS, 2.0F, 0.6F, false);
-        }
-    }
-
     @Override
     public void render(MrsaBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int unused, int overlay) {
         if (ViewCull.hidden(getRenderBoundingBox(be))) return;
@@ -89,8 +75,7 @@ public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
         MrsaHatch.State hatch = be.hatch();
         int parts = model.partNames.length;
         int array = ((MrsaBlock) be.getBlockState().getBlock()).index();
-        double startupAge = ClientState.startupAge();
-        MrsaLook look = MrsaLook.forArray(MrsaLook.now(), ClientState.get(), array, startupAge);
+        MrsaLook look = MrsaLook.now();
         double stripAge = ClientState.purgeAge() >= 0 ? Double.NEGATIVE_INFINITY : ClientState.p4Clock();
         boolean[] show = new boolean[parts];
         boolean[] glowing = new boolean[parts];

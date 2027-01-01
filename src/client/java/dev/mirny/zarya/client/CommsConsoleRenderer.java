@@ -24,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -60,7 +61,34 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
         return true;
     }
 
-    private static int light(Level level, CommsConsoleBE be) {
+    static void place(PoseStack pose, Direction facing) {
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees(180F - facing.toYRot()));
+        pose.translate(-0.5, -0.5, -0.5);
+        pose.translate(1.0 - CommsConsoleBlock.WIDTH, 0, 0);
+        pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
+    }
+
+    static void model(PanelModel model, String id, PoseStack pose, MultiBufferSource buffers, int light) {
+        for (int t = 0; t < model.textures.length; t++) {
+            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(model.textures[t]));
+            int quadLight = model.emissive[t] ? LightTexture.FULL_BRIGHT : light;
+            for (int p = 0; p < model.partNames.length; p++) {
+                PanelRenderer.write(vc, pose.last(), model.parts[p][t], 0, 0, 0, null, 0, 0, quadLight);
+            }
+        }
+        for (String part : model.partNames) Labels.draw(id, part, pose.last(), buffers, light);
+    }
+
+    static Matrix4f glass() {
+        return new Matrix4f(
+                -UNIT, 0, 0, 0,
+                0, -COS * UNIT, -SIN * UNIT, 0,
+                0, SIN * UNIT, -COS * UNIT, 0,
+                TL_X, TL_Y, TL_Z, 1);
+    }
+
+    static int light(Level level, BlockEntity be) {
         int packed = LevelRenderer.getLightColor(level, be.getBlockPos().above());
         return LightTexture.pack(Math.max(LightTexture.block(packed), MIN_BLOCK_LIGHT), LightTexture.sky(packed));
     }
@@ -76,21 +104,8 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
         int light = light(level, be);
 
         pose.pushPose();
-        pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(180F - facing.toYRot()));
-        pose.translate(-0.5, -0.5, -0.5);
-        pose.translate(1.0 - CommsConsoleBlock.WIDTH, 0, 0);
-        pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
-
-        for (int t = 0; t < model.textures.length; t++) {
-            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(model.textures[t]));
-            int quadLight = model.emissive[t] ? LightTexture.FULL_BRIGHT : light;
-            for (int p = 0; p < model.partNames.length; p++) {
-                PanelRenderer.write(vc, pose.last(), model.parts[p][t], 0, 0, 0, null, 0, 0, quadLight);
-            }
-        }
-
-        for (String part : model.partNames) Labels.draw(be.kind().modelId(), part, pose.last(), buffers, light);
+        place(pose, facing);
+        model(model, be.kind().modelId(), pose, buffers, light);
 
         long now = level.getGameTime();
         CommsScreenState state = be.screen(now);
@@ -101,12 +116,7 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
     }
 
     private void drawScreen(CommsConsoleBE be, CommsScreenState state, long now, float partialTick, PoseStack pose, MultiBufferSource buffers) {
-        Matrix4f plane = new Matrix4f(
-                -UNIT, 0, 0, 0,
-                0, -COS * UNIT, -SIN * UNIT, 0,
-                0, SIN * UNIT, -COS * UNIT, 0,
-                TL_X, TL_Y, TL_Z, 1);
-        MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(plane), buffers, font);
+        MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(glass()), buffers, font);
         CommsClientState.Slot slot = CommsClientState.slot(be.getBlockPos());
         CommsPages.Model m = state == CommsScreenState.ONLINE ? slot.model : new CommsPages.Model();
         if (state != CommsScreenState.ONLINE) CommsClientState.drop(be.getBlockPos());
@@ -156,7 +166,7 @@ public final class CommsConsoleRenderer implements BlockEntityRenderer<CommsCons
         return stack.getItem() instanceof IdCardItem ? IdCardItem.data(stack) : null;
     }
 
-    private static boolean within(CommsConsoleBE be) {
+    static boolean within(BlockEntity be) {
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         double dx = be.getBlockPos().getX() + 0.5 - eye.x;
         double dy = be.getBlockPos().getY() + 1.0 - eye.y;

@@ -24,10 +24,9 @@ public final class MusicManager {
     private static int lastMeltdown;
     private static int lastOutcome;
     private static boolean lastPurging;
-    private static boolean lastStarting;
-    private static final double STARTUP_FRESH = 5;
     private static final double SHUTDOWN_FRESH = 5;
     private static final double SHUTDOWN_FADE_OUT = 2.5;
+    private static final double MRSA_FADE_OUT = 5;
     private static final List<FadingMusic> dying = new ArrayList<>();
     private static final int BUILD = 300;
     private static final int RELEASE = 301;
@@ -53,20 +52,8 @@ public final class MusicManager {
             lastMeltdown = meltdown;
             lastOutcome = outcome;
             lastPurging = s.purgeAge() >= 0;
-            lastStarting = s.startingUp();
             return;
         }
-
-        boolean starting = s.startingUp();
-        if (starting != lastStarting) {
-            lastStarting = starting;
-            stop();
-            if (starting && ClientState.startupAgeRaw() < STARTUP_FRESH) {
-                ClientState.syncStartupToMusic();
-                play(ModSounds.STARTUP_MUSIC.get(), false, 200);
-            }
-        }
-        if (starting) return;
 
         if (shutdownMusic(s)) return;
 
@@ -108,10 +95,11 @@ public final class MusicManager {
 
         if (meltdown != NONE || outcome != NONE) return;
 
-        boolean unstable = s.codeYellow();
-        int wanted = !unstable ? NONE : s.integrity() > 60 ? 1 : 2;
+        boolean unstable = s.mrsaMusic();
+        int wanted = !unstable ? NONE : s.integrity() > 50 ? 1 : 2;
         if (wanted != currentKey) {
-            stop();
+            if (wanted == NONE && (currentKey == 1 || currentKey == 2)) fadeOutCurrent(MRSA_FADE_OUT);
+            else stop();
             if (wanted == 1) play(ModSounds.MRSA_INSTABILITY_1.get(), true, 1);
             if (wanted == 2) play(ModSounds.MRSA_INSTABILITY_2.get(), true, 2);
         }
@@ -178,7 +166,6 @@ public final class MusicManager {
         lastMeltdown = NONE;
         lastOutcome = NONE;
         lastPurging = false;
-        lastStarting = false;
         lastArmed = false;
     }
 

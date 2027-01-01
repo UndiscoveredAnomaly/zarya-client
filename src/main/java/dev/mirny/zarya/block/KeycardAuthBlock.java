@@ -5,7 +5,7 @@ import dev.mirny.zarya.ModSounds;
 import dev.mirny.zarya.ZaryaMod;
 import dev.mirny.zarya.access.AccessFlag;
 import dev.mirny.zarya.access.IdSlotContainer;
-import dev.mirny.zarya.common.AlertCode;
+import dev.mirny.zarya.common.AuthAction;
 import dev.mirny.zarya.common.ServerLogic;
 import dev.mirny.zarya.common.chat.IntercomInsert;
 import dev.mirny.zarya.item.IdCardItem;
@@ -90,25 +90,12 @@ public class KeycardAuthBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
-    public enum Zone { SLOT, DELTA, GAMMA, EPSILON, OTHER }
+    public enum Zone { SLOT, SCREEN, OTHER }
 
     public static Zone zoneAt(double mx, double my) {
         if (mx >= 4.0 && mx <= 7.0 && my >= 5.25 && my <= 10.75) return Zone.SLOT;
-        if (mx >= 8.35 && mx <= 12.1) {
-            if (my >= 8.9 && my <= 10.1) return Zone.DELTA;
-            if (my >= 7.45 && my <= 8.55) return Zone.GAMMA;
-            if (my >= 6.0 && my <= 7.1) return Zone.EPSILON;
-        }
+        if (AuthScreenLayout.onScreen(mx, my)) return Zone.SCREEN;
         return Zone.OTHER;
-    }
-
-    static AlertCode codeOf(Zone zone) {
-        return switch (zone) {
-            case DELTA -> AlertCode.DELTA;
-            case GAMMA -> AlertCode.GAMMA;
-            case EPSILON -> AlertCode.EPSILON;
-            default -> null;
-        };
     }
 
     @Override
@@ -141,14 +128,14 @@ public class KeycardAuthBlock extends BaseEntityBlock {
                     click(level, pos);
                     ServerLogic.get().keycardAuthCardRemoved(level, pos);
                 } else {
-                    AlertCode code = codeOf(zone);
-                    if (code != null) ServerLogic.get().keycardAuthPress(be, level, pos, player, code);
+                    AuthAction action = AuthScreenLayout.actionAt(m[0], m[1]);
+                    if (action != null && !be.talking(level.getGameTime()) && !be.sender()) ServerLogic.get().keycardAuthPress(be, level, pos, player, action);
                 }
             }
             return true;
         }
         if (zone != Zone.SLOT) {
-            if (!level.isClientSide && codeOf(zone) != null) denied(level, pos);
+            if (!level.isClientSide && zone == Zone.SCREEN) denied(level, pos);
             return zone != Zone.OTHER;
         }
         ItemStack held = player.getMainHandItem();

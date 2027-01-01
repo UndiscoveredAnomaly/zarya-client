@@ -19,6 +19,7 @@ final class ConsoleShapes {
     }
 
     private static VoxelShape build(PanelDef def, int row, int turn) {
+        if (def.station() != null) return station(def.station(), row, turn);
         float y0 = def.deckY();
         float towerZ = Math.min(16F, def.towerZ());
         VoxelShape shape = Shapes.empty();
@@ -34,6 +35,15 @@ final class ConsoleShapes {
             }
         }
         if (towerZ < 16F) shape = Shapes.or(shape, turned(0, 0, towerZ, 16, 16, 16, turn));
+        return shape.optimize();
+    }
+
+    private static VoxelShape station(dev.mirny.zarya.panel.Station s, int row, int turn) {
+        VoxelShape shape = Shapes.empty();
+        for (int k = 0; k < 16; k++) {
+            double top = Math.min(16, s.top(k + 0.5) - 16 * row);
+            if (top > 0.05) shape = Shapes.or(shape, turned(0, 0, k, 16, top, k + 1, turn));
+        }
         return shape.optimize();
     }
 

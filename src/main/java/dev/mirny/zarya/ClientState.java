@@ -6,7 +6,6 @@ import dev.mirny.zarya.common.PurgeTimeline;
 import dev.mirny.zarya.common.ReactorConstants;
 import dev.mirny.zarya.common.ShutdownTimeline;
 import dev.mirny.zarya.common.Snapshot;
-import dev.mirny.zarya.common.StartupTimeline;
 
 public final class ClientState {
     private static volatile Snapshot snapshot = Snapshot.idle();
@@ -68,27 +67,6 @@ public final class ClientState {
             return -Math.max(0, s.stageTimer() - (running ? elapsed : 0));
         }
         return Double.NEGATIVE_INFINITY;
-    }
-
-    public static double startupAgeRaw() {
-        Snapshot s = snapshot;
-        if (s.startupAge() < 0) return -1;
-        return s.startupAge() + (System.nanoTime() - receivedNanos) / 1e9;
-    }
-
-    private static volatile double startupOffset;
-
-    public static void syncStartupToMusic() {
-        startupOffset = Math.max(0, startupAgeRaw());
-    }
-
-    public static double startupAge() {
-        double raw = startupAgeRaw();
-        if (raw < 0) {
-            startupOffset = 0;
-            return -1;
-        }
-        return Math.min(dev.mirny.zarya.common.StartupTimeline.LENGTH, Math.max(0, raw - startupOffset));
     }
 
     public static double shutdownAge() {

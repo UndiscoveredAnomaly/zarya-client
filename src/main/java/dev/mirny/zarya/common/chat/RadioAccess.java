@@ -64,8 +64,7 @@ public final class RadioAccess {
     public static RadioChannel channelOfFlag(AccessFlag flag) {
         return switch (flag) {
             case SERVICE -> RadioChannel.SERVICE;
-            case ENGINEERING -> RadioChannel.ENGINEERING;
-            case REACTOR_CONTROL -> RadioChannel.REACTOR_OPS;
+            case ENGINEERING, REACTOR_CONTROL -> RadioChannel.ENGINEERING;
             case RESEARCH -> RadioChannel.SCIENCE;
             case REQUISITIONS -> RadioChannel.REQUISITIONS;
             case MEDICAL -> RadioChannel.MEDICAL;

@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record CharacterPayload(int active, List<String> names, String name, int age, String pronouns, String description, String model,
-                               String message) implements CustomPacketPayload {
+                               boolean feminine, String message) implements CustomPacketPayload {
     public static final Type<CharacterPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "character"));
 
     public static final StreamCodec<FriendlyByteBuf, CharacterPayload> CODEC = StreamCodec.of(CharacterPayload::write, CharacterPayload::read);
@@ -25,6 +25,7 @@ public record CharacterPayload(int active, List<String> names, String name, int 
         buf.writeUtf(p.pronouns, 48);
         buf.writeUtf(p.description, 1024);
         buf.writeUtf(p.model, dev.mirny.zarya.access.CharacterSlot.MODEL_MAX);
+        buf.writeBoolean(p.feminine);
         buf.writeUtf(p.message, 160);
     }
 
@@ -33,7 +34,7 @@ public record CharacterPayload(int active, List<String> names, String name, int 
         int n = buf.readVarInt();
         List<String> names = new ArrayList<>(n);
         for (int i = 0; i < n; i++) names.add(buf.readUtf(48));
-        return new CharacterPayload(active, names, buf.readUtf(48), buf.readVarInt(), buf.readUtf(48), buf.readUtf(1024), buf.readUtf(dev.mirny.zarya.access.CharacterSlot.MODEL_MAX), buf.readUtf(160));
+        return new CharacterPayload(active, names, buf.readUtf(48), buf.readVarInt(), buf.readUtf(48), buf.readUtf(1024), buf.readUtf(dev.mirny.zarya.access.CharacterSlot.MODEL_MAX), buf.readBoolean(), buf.readUtf(160));
     }
 
     @Override

@@ -18,6 +18,7 @@ public final class MachineShape {
     public final int anchorI;
     public final int anchorK;
     private final double[][] cells;
+    private final double[][] more;
     private final Map<String, double[]> parts = new LinkedHashMap<>();
     private final Map<String, double[]> pivots = new HashMap<>();
     private final Map<String, double[]> points = new LinkedHashMap<>();
@@ -45,6 +46,7 @@ public final class MachineShape {
         this.height = height;
         this.depth = depth;
         this.cells = new double[width * height * depth][];
+        this.more = new double[width * height * depth][];
         for (String line : lines) {
             String[] f = line.trim().split("\\s+");
             switch (f[0]) {
@@ -52,6 +54,11 @@ public final class MachineShape {
                     double[] box = new double[6];
                     for (int n = 0; n < 6; n++) box[n] = Double.parseDouble(f[4 + n]);
                     cells[index(Integer.parseInt(f[1]), Integer.parseInt(f[2]), Integer.parseInt(f[3]))] = box;
+                }
+                case "also" -> {
+                    double[] box = new double[6];
+                    for (int n = 0; n < 6; n++) box[n] = Double.parseDouble(f[4 + n]);
+                    more[index(Integer.parseInt(f[1]), Integer.parseInt(f[2]), Integer.parseInt(f[3]))] = box;
                 }
                 case "part" -> parts.put(f[1], numbers(f, 6));
                 case "pivot" -> pivots.put(f[1], numbers(f, 3));
@@ -109,6 +116,10 @@ public final class MachineShape {
 
     public double[] box(int cell) {
         return cells[cell];
+    }
+
+    public double[] also(int cell) {
+        return more[cell];
     }
 
     public double[] part(String name) {

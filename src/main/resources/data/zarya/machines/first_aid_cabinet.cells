@@ -1,0 +1,10 @@
+size 1 1 1
+cell 0 0 0 0 0 0 16 16 16
+part door 1.740 1.690 -0.080 14.260 11.760 1.050
+part supplies_bottom 2.615 1.680 2.270 13.800 4.322 5.230
+part supplies_middle 2.601 4.990 2.300 13.970 7.290 5.000
+part supplies_top 3.204 8.440 2.280 13.830 10.560 5.640
+pivot door 14.040 8.000 0.750
+pivot supplies_bottom 8.000 0.000 8.000
+pivot supplies_middle 8.000 0.000 8.000
+pivot supplies_top 8.000 0.000 8.000

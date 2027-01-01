@@ -15,7 +15,8 @@ public enum MiniMonitorContent {
     DATUM_TERMINAL("DATUM Terminal", false),
     CYCLOTRON("Cyclotron", false),
     SYNTH_FIELD("Synthesizer Field", false),
-    SYNTH_LATTICE("Synthesizer Lattice", false);
+    SYNTH_LATTICE("Synthesizer Lattice", false),
+    CREW("Crew Monitor", false);
 
     private final String title;
     private final boolean mainframe;
@@ -51,6 +52,6 @@ public enum MiniMonitorContent {
     }
 
     public boolean ownScreen() {
-        return terminal() || cyclotron() || synth();
+        return terminal() || cyclotron() || synth() || this == CREW;
     }
 }

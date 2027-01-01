@@ -1,0 +1,38 @@
+size 1 1 1
+cell 0 0 0 2 0 2 14 9 14
+part beaker_large 6.480 5.510 6.475 9.520 8.960 9.920
+part beaker_large_liquid 6.760 5.630 7.160 9.240 7.094 9.640
+part beaker_small 6.830 5.510 6.930 9.170 8.110 9.570
+part beaker_small_liquid 7.110 5.630 7.510 8.890 6.716 9.290
+part body 2.870 0.000 2.800 13.130 4.512 13.360
+part control_board 8.450 1.350 4.050 11.850 3.250 4.630
+part control_board_burnt 8.450 1.350 4.050 11.850 3.250 4.630
+part heating_plate 3.400 4.400 3.800 12.600 5.506 13.000
+part maintenance_panel 7.690 0.990 2.800 12.610 3.610 3.180
+part maintenance_panel_on_floor 5.902 0.020 0.017 10.898 0.400 2.783
+part plate_hot 4.360 5.505 4.760 11.640 5.505 12.040
+part screw_1 12.090 3.090 2.730 12.450 3.450 3.470
+part screw_2 7.850 3.090 2.730 8.210 3.450 3.470
+part screw_3 12.090 1.150 2.730 12.450 1.510 3.470
+part screw_4 7.850 1.150 2.730 8.210 1.510 3.470
+part vial 7.494 5.510 7.894 8.506 7.856 8.906
+part vial_large 7.156 5.510 7.556 8.844 8.496 9.244
+part vial_large_liquid 7.408 5.640 7.793 8.592 7.030 9.008
+part vial_liquid 7.645 5.612 8.036 8.355 6.705 8.764
+pivot beaker_large 8.000 5.510 8.400
+pivot beaker_large_liquid 8.000 5.630 8.400
+pivot beaker_small 8.000 5.510 8.400
+pivot beaker_small_liquid 8.000 5.630 8.400
+pivot control_board 10.150 2.300 4.550
+pivot control_board_burnt 10.150 2.300 4.550
+pivot maintenance_panel 10.150 2.300 2.800
+pivot maintenance_panel_on_floor 8.400 0.000 1.400
+pivot plate_hot 8.000 0.000 8.000
+pivot screw_1 12.270 3.270 2.800
+pivot screw_2 8.030 3.270 2.800
+pivot screw_3 12.270 1.330 2.800
+pivot screw_4 8.030 1.330 2.800
+pivot vial 8.000 5.510 8.400
+pivot vial_large 8.000 5.510 8.400
+pivot vial_large_liquid 8.000 5.640 8.400
+pivot vial_liquid 8.000 5.612 8.400

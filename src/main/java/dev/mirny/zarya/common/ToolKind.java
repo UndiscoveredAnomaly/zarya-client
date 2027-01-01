@@ -8,6 +8,7 @@ public enum ToolKind {
     WRENCH("wrench", 1.0F, Set.of(ToolUse.WRENCH)),
     CROWBAR("crowbar", 1.0F, Set.of(ToolUse.LEVER)),
     MULTITOOL("multitool", 1.0F, Set.of(ToolUse.DIAGNOSE)),
+    BASIC_WELDER("basic_welding_tool", 1.0F, Set.of(), Set.of(ToolUse.WELD), "welder"),
     WELDER("welding_tool", 1.0F, Set.of(), Set.of(ToolUse.WELD), "welder"),
     EXPERIMENTAL_WELDER("experimental_welding_tool", 0.5F, Set.of(), Set.of(ToolUse.WELD), "welder"),
     HAND_DRILL("hand_drill", 0.7F, Set.of(ToolUse.SCREW), Set.of(ToolUse.WRENCH), "drill"),
@@ -35,6 +36,23 @@ public enum ToolKind {
         this.first = first;
         this.second = second;
         this.switchSound = switchSound;
+    }
+
+    public int fuel() {
+        return switch (this) {
+            case BASIC_WELDER -> 20;
+            case WELDER -> 40;
+            case EXPERIMENTAL_WELDER -> 60;
+            default -> 0;
+        };
+    }
+
+    public boolean regenerates() {
+        return this == EXPERIMENTAL_WELDER;
+    }
+
+    public boolean gauge() {
+        return this == BASIC_WELDER || this == WELDER;
     }
 
     public boolean switches() {

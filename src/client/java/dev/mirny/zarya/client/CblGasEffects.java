@@ -4,6 +4,8 @@ import dev.mirny.zarya.block.CblExhaustBE;
 import dev.mirny.zarya.block.CblGasPoints;
 import dev.mirny.zarya.block.FuelLineBE;
 import dev.mirny.zarya.block.FuelLineBlock;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.ParticleStatus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,13 +37,21 @@ public final class CblGasEffects {
         Vec3 mouth = CblGasPoints.exhaustMouth(pos, state);
         Vec3 normal = CblGasPoints.exhaustNormal(state);
         if (be.venting) {
-            for (int n = 0; n < 5; n++) jet(level, r, ParticleTypes.CLOUD, mouth, normal, 0.32, 0.1, 0.32);
-            jet(level, r, ParticleTypes.LARGE_SMOKE, mouth, normal, 0.18, 0.06, 0.3);
+            for (int n = 0; n < 5; n++) farJet(level, r, ParticleTypes.CLOUD, mouth, normal, 0.32, 0.1, 0.32);
+            farJet(level, r, ParticleTypes.LARGE_SMOKE, mouth, normal, 0.18, 0.06, 0.3);
         }
         if (be.purging) {
-            if (r.nextInt(2) == 0) jet(level, r, ParticleTypes.CLOUD, mouth, normal, 0.045, 0.015, 0.3);
-            if (r.nextInt(3) == 0) jet(level, r, ParticleTypes.WHITE_SMOKE, mouth, normal, 0.03, 0.01, 0.32);
+            if (r.nextInt(2) == 0) farJet(level, r, ParticleTypes.CLOUD, mouth, normal, 0.045, 0.015, 0.3);
+            if (r.nextInt(3) == 0) farJet(level, r, ParticleTypes.WHITE_SMOKE, mouth, normal, 0.03, 0.01, 0.32);
         }
+    }
+
+    private static void farJet(Level level, RandomSource r, ParticleOptions type, Vec3 at, Vec3 dir, double speed, double spread, double area) {
+        ParticleStatus wanted = Minecraft.getInstance().options.particles().get();
+        if (wanted == ParticleStatus.MINIMAL || wanted == ParticleStatus.DECREASED && r.nextInt(3) == 0) return;
+        double v = speed * (0.7 + 0.6 * r.nextDouble());
+        level.addParticle(type, true, at.x + jitter(r, area), at.y + jitter(r, area * 0.5), at.z + jitter(r, area),
+                dir.x * v + jitter(r, spread), dir.y * v + jitter(r, spread), dir.z * v + jitter(r, spread));
     }
 
     private static void jet(Level level, RandomSource r, ParticleOptions type, Vec3 at, Vec3 dir, double speed, double spread, double area) {

@@ -42,11 +42,15 @@ public final class CoreVolume {
         return thread;
     });
 
+    private static final float PROBE_PATHS = 2F;
+
     private static Entry entry;
+    private static Entry shown;
     private static ShaderInstance shader;
     private static ShaderInstance compositeShader;
     private static ShaderInstance upsampleShader;
     private static RenderTarget target;
+    private static RenderTarget probeTarget;
     private static int fieldTexture = -1;
     private static int fieldGrid = -1;
     private static int bakedVersion = -1;
@@ -70,6 +74,7 @@ public final class CoreVolume {
 
     static void beginFrame() {
         entry = null;
+        shown = null;
     }
 
     static void reset() {
@@ -90,6 +95,10 @@ public final class CoreVolume {
             target.destroyBuffers();
             target = null;
         }
+        if (probeTarget != null) {
+            probeTarget.destroyBuffers();
+            probeTarget = null;
+        }
         broken = false;
     }
 
@@ -105,7 +114,8 @@ public final class CoreVolume {
             CoreOcclusion.Grid grid = CoreOcclusion.grid(level, e.pos, radius);
             bake(grid, e.radius);
             if (fieldTexture == -1 || fieldGrid != grid.grid) return;
-            draw(minecraft, main, e, grid, modelView, IrisMatrices.projection(projection));
+            draw(minecraft, minecraft.gameRenderer.getMainCamera().getPosition(), main, e, grid, modelView, IrisMatrices.projection(projection));
+            shown = e;
         } catch (RuntimeException ex) {
             broken = true;
             LOGGER.error("The core haze pass failed; the core's haze is off until the resources reload", ex);
@@ -166,11 +176,27 @@ public final class CoreVolume {
         GlStateManager._activeTexture(previous);
     }
 
-    private static void draw(Minecraft minecraft, RenderTarget main, Entry e, CoreOcclusion.Grid grid, Matrix4f modelView,
+    static void haze(RenderTarget onto, Vec3 eye, Matrix4f view, Matrix4f projection) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Entry e = shown;
+        if (e == null || broken || minecraft.level == null) return;
+        CoreOcclusion.Grid grid = CoreOcclusion.grid(minecraft.level, e.pos, CoreLightMath.radius(CoreLightSettings.range()));
+        if (fieldTexture == -1 || fieldGrid != grid.grid) return;
+        Entry there = new Entry(e.pos, e.x, e.y, e.z, e.level * PROBE_PATHS, e.radius, e.rgb, e.diskShape, e.diskInner, e.diskOuter);
+        RenderTarget screen = target;
+        target = probeTarget;
+        try {
+            draw(minecraft, eye, onto, there, grid, view, projection);
+        } finally {
+            probeTarget = target;
+            target = screen;
+        }
+    }
+
+    private static void draw(Minecraft minecraft, Vec3 camera, RenderTarget main, Entry e, CoreOcclusion.Grid grid, Matrix4f modelView,
                              Matrix4f projection) {
         int width = main.width;
         int height = main.height;
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
         int scale = Math.max(1, Math.min(4, (int) Math.ceil(Math.sqrt((double) (width * height) / MAX_TEXELS))));
         int smallWidth = Math.max(1, width / (2 * scale));
         int smallHeight = Math.max(1, height / (2 * scale));

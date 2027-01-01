@@ -14,6 +14,7 @@ public final class CharacterSlot {
     public String pronouns = "";
     public String description = "";
     public String model = "";
+    public boolean feminine;
     public final JobPrefs prefs = new JobPrefs();
 
     public boolean complete() {

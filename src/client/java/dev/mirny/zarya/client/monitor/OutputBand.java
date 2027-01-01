@@ -1,6 +1,5 @@
 package dev.mirny.zarya.client.monitor;
 
-import dev.mirny.zarya.common.ReactorConstants;
 import dev.mirny.zarya.common.ShiftRules;
 import dev.mirny.zarya.common.Snapshot;
 import java.util.Locale;
@@ -13,7 +12,7 @@ public final class OutputBand {
     }
 
     public static double max(Snapshot s) {
-        return ReactorConstants.maxOutputMw(s.overclock() / 100);
+        return ShiftRules.PEAK_HOT_MW;
     }
 
     public static double fraction(Snapshot s) {
@@ -23,7 +22,9 @@ public final class OutputBand {
     public static double[] range(Snapshot s) {
         if (s.demandMw() <= 0) return null;
         double max = max(s);
-        return new double[]{Math.min(1, s.demandMw() / max), Math.min(1, s.demandMw() * ShiftRules.SURPLUS_CAP / max)};
+        boolean peak = s.demandMw() >= ShiftRules.PEAK_MIN_MW;
+        double top = peak ? Math.max(s.demandMw(), ShiftRules.PEAK_HOT_MW) : s.demandMw();
+        return new double[]{Math.min(1, s.demandMw() / max), Math.min(1, top / max)};
     }
 
     public static String value(Snapshot s) {

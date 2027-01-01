@@ -25,6 +25,9 @@ public class ZaryaClient {
         @SubscribeEvent
         public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(ZaryaMod.SLEEPER.get(), SleeperRenderer::new);
+            event.registerEntityRenderer(ZaryaMod.STRETCHER.get(), StretcherRenderer::new);
+            event.registerEntityRenderer(ZaryaMod.BED_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+            event.registerEntityRenderer(ZaryaMod.CRYO_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CONSOLE_BE.get(), PanelRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.RACK_BE.get(), RackRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.VALVE_BE.get(), ValveRenderer::new);
@@ -43,6 +46,7 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.CBL_FUEL_CELL_BE.get(), CblFuelCellRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_MOUNT_BE.get(), CyclotronMountRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.REACTOR_CORE_BE.get(), CoreRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.CORE_COLUMN_BE.get(), CoreColumnRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.ALERT_BEACON_BE.get(), AlertBeaconRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.TARTARUS_SEAL_BE.get(), TartarusSealRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.CYCLOTRON_REPAIR_BE.get(), CyclotronRepairRenderer::new);
@@ -50,6 +54,7 @@ public class ZaryaClient {
             event.registerBlockEntityRenderer(ZaryaMod.SWITCHGEAR_BE.get(), SwitchgearRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.SYNTH_BE.get(), SynthRenderer::new);
             event.registerBlockEntityRenderer(ZaryaMod.MACHINE_BE.get(), MachineRenderer::new);
+            event.registerBlockEntityRenderer(ZaryaMod.THERMITE_PANEL_BE.get(), ThermiteRenderer::new);
         }
 
         @SubscribeEvent
@@ -58,6 +63,10 @@ public class ZaryaClient {
                     ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "label"),
                     com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
                     shader -> ZaryaRenderTypes.labelShader = shader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(event.getResourceProvider(),
+                    ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "screen_effects"),
+                    com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX),
+                    shader -> ScreenEffects.shader = shader);
         }
 
         @SubscribeEvent
@@ -127,13 +136,70 @@ public class ZaryaClient {
             machineItems.add(ZaryaMod.HARD_DISK.get());
             machineItems.add(ZaryaMod.SELF_DESTRUCT_ITEM.get());
             machineItems.add(ZaryaMod.NUKE_DISK.get());
+            machineItems.add(ZaryaMod.STRETCHER_ITEM.get());
+            machineItems.add(ZaryaMod.FUEL_LINE_SECTION.get());
+            machineItems.add(ZaryaMod.CYCLOTRON_PART_ITEMS.get(dev.mirny.zarya.common.CyclotronParts.Kind.PIPE).get());
+            machineItems.add(ZaryaMod.CYCLOTRON_PART_ITEMS.get(dev.mirny.zarya.common.CyclotronParts.Kind.JUNCTION).get());
+            ZaryaMod.MEDICAL_ITEMS.forEach((supply, item) -> {
+                if (supply.organ()) machineItems.add(item.get());
+            });
+            ZaryaMod.MEDICAL_MACHINE_ITEMS.forEach(item -> machineItems.add(item.get()));
             machineItems.add(ZaryaMod.CYCLOTRON_PART_ITEMS.get(dev.mirny.zarya.common.CyclotronParts.Kind.RF_DRIVE).get());
             machineItems.add(ZaryaMod.SPENT_RF_DRIVE.get());
+            machineItems.add(ZaryaMod.HOT_PLATE_BOARD.get());
+            machineItems.add(ZaryaMod.BURNT_HOT_PLATE_BOARD.get());
             machineItems.add(ZaryaMod.SPENT_TRANSFORMER_PART.get());
             ZaryaMod.CYCLOTRON_REPAIR_ITEMS.forEach(item -> {
                 if (item.get().getBlock() instanceof dev.mirny.zarya.block.CyclotronRepairBlock b && b.kind() == dev.mirny.zarya.common.CyclotronParts.Kind.RF_DRIVE) machineItems.add(item.get());
             });
             event.registerItem(machines, machineItems.toArray(net.minecraft.world.item.Item[]::new));
+        }
+
+        @SubscribeEvent
+        public static void registerItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+            net.minecraft.world.item.Item[] tinted = ZaryaMod.CHEM_ITEMS.values().stream().map(item -> (net.minecraft.world.item.Item) item.get()).toArray(net.minecraft.world.item.Item[]::new);
+            event.register((stack, layer) -> {
+                dev.mirny.zarya.common.ChemVessel vessel = dev.mirny.zarya.item.ChemItem.of(stack);
+                boolean held = !dev.mirny.zarya.item.ChemItem.mix(stack).contents().isEmpty();
+                boolean colored = vessel == dev.mirny.zarya.common.ChemVessel.CHEM_CANISTER ? held || layer == 1
+                        : vessel != null && vessel.vial() ? layer == 0 && held : layer == 1;
+                return colored ? 0xFF000000 | dev.mirny.zarya.item.ChemItem.mix(stack).color() : 0xFFFFFFFF;
+            }, tinted);
+            event.register((stack, layer) -> {
+                dev.mirny.zarya.common.ChemMix mix = dev.mirny.zarya.item.ChemItem.mix(dev.mirny.zarya.item.HyposprayItem.vial(stack));
+                return layer == 1 && !mix.contents().isEmpty() ? 0xFF000000 | mix.color() : 0xFFFFFFFF;
+            }, ZaryaMod.HYPOSPRAYS.values().stream().map(item -> (net.minecraft.world.item.Item) item.get()).toArray(net.minecraft.world.item.Item[]::new));
+        }
+
+        @SubscribeEvent
+        public static void registerItemProperties(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+            event.enqueueWork(() -> {
+                ZaryaMod.CHEM_ITEMS.values().forEach(item -> net.minecraft.client.renderer.item.ItemProperties.register(item.get(),
+                        ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "fill"), (stack, level, entity, seed) -> (float) dev.mirny.zarya.item.ChemItem.fill(stack)));
+                ZaryaMod.HYPOSPRAYS.values().forEach(item -> net.minecraft.client.renderer.item.ItemProperties.register(item.get(),
+                        ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "vial"), (stack, level, entity, seed) -> dev.mirny.zarya.item.HyposprayItem.look(stack)));
+                ZaryaMod.TOOLS.forEach((kind, item) -> {
+                    if (kind.gauge()) net.minecraft.client.renderer.item.ItemProperties.register(item.get(), ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "gauge"),
+                            (stack, level, entity, seed) -> dev.mirny.zarya.item.ToolItem.fuel(stack).quarters(kind.fuel()) / 4F);
+                });
+            });
+        }
+
+        @SubscribeEvent
+        public static void wrapThermiteModel(ModelEvent.ModifyBakingResult event) {
+            event.getModels().replaceAll((key, model) ->
+                    key.id().equals(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "thermite_panel")) && !key.getVariant().equals("inventory")
+                            ? new ThermiteModel(model) : model);
+        }
+
+        @SubscribeEvent
+        public static void wrapVomitModel(ModelEvent.ModifyBakingResult event) {
+            event.getModels().replaceAll((key, model) -> HiddenVomit.wrap(key.id(), key.getVariant(), model));
+        }
+
+        @SubscribeEvent
+        public static void tintThermite(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Block event) {
+            event.register(com.simibubi.create.content.decoration.copycat.CopycatBlock.wrappedColor(), ZaryaMod.THERMITE_PANEL.get());
         }
 
         @SubscribeEvent
@@ -151,11 +217,19 @@ public class ZaryaClient {
         @SubscribeEvent
         public static void registerMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
             event.register(ZaryaMod.HEADSET_MENU.get(), HeadsetScreen::new);
+            event.register(ZaryaMod.TRAY_MENU.get(), net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
+            event.register(ZaryaMod.POUCH_MENU.get(), net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
             event.register(ZaryaMod.WEAPON_BEACON_MENU.get(), WeaponBeaconScreen::new);
         }
 
         @SubscribeEvent
         public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+            event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR,
+                    ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "corpse_hud"), CorpseViewClient::hud);
+            event.replaceLayer(net.neoforged.neoforge.client.gui.VanillaGuiLayers.PLAYER_HEALTH, HealthMeter::heart);
+            event.replaceLayer(net.neoforged.neoforge.client.gui.VanillaGuiLayers.FOOD_LEVEL, HealthMeter::hunger);
+            event.replaceLayer(net.neoforged.neoforge.client.gui.VanillaGuiLayers.ARMOR_LEVEL, HealthMeter::armor);
+            event.replaceLayer(net.neoforged.neoforge.client.gui.VanillaGuiLayers.AIR_LEVEL, HealthMeter::air);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "failure_flash"),
                     FailureEffects::render);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "ending_black"),
@@ -164,6 +238,10 @@ public class ZaryaClient {
                     ShiftHud::render);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "inspect"),
                     InspectHud::render);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "panel_tip"),
+                    PanelTipHud::render);
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "vitals"),
+                    VitalsToast::render);
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "chat_feed"),
                     dev.mirny.zarya.client.chat.ChatFeed::render);
         }
@@ -173,11 +251,13 @@ public class ZaryaClient {
             event.registerReloadListener((ResourceManagerReloadListener) manager -> {
                 PanelModel.clear();
                 Labels.clear();
+                StationGlyphs.clear();
                 ScreenCache.clear();
                 RackOverlay.clear();
                 Glow.reset();
                 BeaconLights.reset();
                 Lens.reset();
+                ChamberProbe.reset();
                 CoreLights.reset();
                 CoreVolume.reset();
                 CoreOcclusion.reset();
@@ -190,6 +270,8 @@ public class ZaryaClient {
         @SubscribeEvent
         public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientState.reset();
+            dev.mirny.zarya.ClientPlant.reset();
+            StationMotion.clear();
             BuildRights.reset();
             dev.mirny.zarya.client.chat.RadioBypass.set(false);
             MusicManager.reset();
@@ -202,7 +284,6 @@ public class ZaryaClient {
             ShaderPackWarning.reset();
             Shockwaves.reset();
             ShockwaveTriggers.reset();
-            StartupEffects.reset();
             CollapseEffects.reset();
             ScreenShakes.reset();
             ShiftHud.reset();
@@ -231,13 +312,13 @@ public class ZaryaClient {
             if (Minecraft.getInstance().level == null) return;
             MusicManager.tick();
             AlarmManager.tick();
+            AnnunciatorSounds.tick();
             ReactorHum.tick();
             ZoneAmbience.tick();
             CyclotronEffects.tick();
             CollapseCreaks.tick();
             FailureEffects.tick();
             ShockwaveTriggers.tick();
-            StartupEffects.tick();
             CollapseEffects.tick();
             Shockwaves.tick();
         }

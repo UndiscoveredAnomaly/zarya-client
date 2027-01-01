@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/chem/syringe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "zarya:fill": 0.001
+      },
+      "model": "zarya:item/syringe_full"
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -100.0,
+        -90.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        -0.46,
+        1.25
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -100.0,
+        90.0,
+        -0.0
+      ],
+      "translation": [
+        0.0,
+        -0.46,
+        1.25
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -70.0,
+        -90.0,
+        0.0
+      ],
+      "translation": [
+        1.13,
+        2.4,
+        0.84
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -70.0,
+        90.0,
+        -0.0
+      ],
+      "translation": [
+        1.13,
+        2.4,
+        0.84
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

@@ -19,7 +19,7 @@ public final class JobRules {
     }
 
     public static final List<IdJob> COMMAND_CHAIN = List.of(SITE_DIRECTOR, EXECUTIVE_OFFICER, RESEARCH_DIRECTOR, CHIEF_ENGINEER,
-            CHIEF_MEDICAL_OFFICER, HEAD_SECURITY, HEAD_REACTOR_OPERATIONS, REQUISITIONS_LEAD);
+            CHIEF_MEDICAL_OFFICER, HEAD_SECURITY, REQUISITIONS_LEAD);
 
     private static final Map<IdJob, Requirement> REQUIREMENTS = new EnumMap<>(IdJob.class);
     private static final Map<IdJob, Integer> SLOTS = new EnumMap<>(IdJob.class);
@@ -30,12 +30,11 @@ public final class JobRules {
         REQUIREMENTS.put(ENGINEER, new Requirement(3, 2, Department.ENGINEERING, 0));
         REQUIREMENTS.put(SCIENTIST, new Requirement(3, 2, Department.RESEARCH, 0));
         REQUIREMENTS.put(MEDICAL_DOCTOR, new Requirement(3, 2, Department.MEDICAL, 0));
+        REQUIREMENTS.put(CHEMIST, new Requirement(3, 2, Department.MEDICAL, 0));
         REQUIREMENTS.put(SECURITY_OFFICER, new Requirement(4, 2, Department.SECURITY, 0));
-        REQUIREMENTS.put(REACTOR_TECHNICIAN, new Requirement(5, 3, Department.ENGINEERING, 0));
-        REQUIREMENTS.put(REACTOR_OPERATOR, new Requirement(12, 6, Department.REACTOR_OPERATIONS, 0));
+        REQUIREMENTS.put(REACTOR_OPERATOR, new Requirement(5, 3, Department.ENGINEERING, 0));
         REQUIREMENTS.put(REQUISITIONS_LEAD, new Requirement(15, 6, Department.REQUISITIONS, 0));
         REQUIREMENTS.put(CHIEF_ENGINEER, new Requirement(25, 10, Department.ENGINEERING, 0));
-        REQUIREMENTS.put(HEAD_REACTOR_OPERATIONS, new Requirement(25, 10, Department.REACTOR_OPERATIONS, 0));
         REQUIREMENTS.put(HEAD_SECURITY, new Requirement(25, 10, Department.SECURITY, 0));
         REQUIREMENTS.put(RESEARCH_DIRECTOR, new Requirement(25, 10, Department.RESEARCH, 0));
         REQUIREMENTS.put(CHIEF_MEDICAL_OFFICER, new Requirement(25, 10, Department.MEDICAL, 0));
@@ -44,19 +43,18 @@ public final class JobRules {
 
         SLOTS.put(SITE_DIRECTOR, 1);
         SLOTS.put(EXECUTIVE_OFFICER, 1);
-        SLOTS.put(HEAD_REACTOR_OPERATIONS, 1);
         SLOTS.put(CHIEF_ENGINEER, 1);
         SLOTS.put(HEAD_SECURITY, 1);
         SLOTS.put(RESEARCH_DIRECTOR, 1);
         SLOTS.put(CHIEF_MEDICAL_OFFICER, 1);
         SLOTS.put(REQUISITIONS_LEAD, 1);
         SLOTS.put(REACTOR_OPERATOR, 2);
-        SLOTS.put(REACTOR_TECHNICIAN, 2);
         SLOTS.put(ENGINEER, 5);
         SLOTS.put(TECHNICAL_ASSISTANT, 3);
         SLOTS.put(SCIENTIST, 4);
         SLOTS.put(INTERN, 2);
         SLOTS.put(MEDICAL_DOCTOR, 4);
+        SLOTS.put(CHEMIST, 2);
         SLOTS.put(MEDICAL_RESIDENT, 2);
         SLOTS.put(SECURITY_OFFICER, 6);
         SLOTS.put(SECURITY_CADET, 2);

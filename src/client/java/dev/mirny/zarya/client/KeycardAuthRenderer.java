@@ -1,43 +1,41 @@
 package dev.mirny.zarya.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.mirny.zarya.block.KeycardAuthBE;
 import dev.mirny.zarya.block.KeycardAuthBlock;
-import dev.mirny.zarya.common.AlertCode;
+import dev.mirny.zarya.block.AuthScreenLayout;
+import dev.mirny.zarya.client.monitor.AuthScreen;
+import dev.mirny.zarya.item.IdCardItem;
 import dev.mirny.zarya.common.chat.IntercomSlide;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
 
 public final class KeycardAuthRenderer implements BlockEntityRenderer<KeycardAuthBE> {
-    private static final net.minecraft.resources.ResourceLocation WHITE =
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("zarya", "textures/misc/white.png");
     private static final float SCALE = 0.72F;
     private static final float HANDLE_END = 12.9F;
     private static final float CARD_HALF = 6F * SCALE;
     private static final float SLOT_X = 5.5F;
     private static final float SLOT_Y = 8F;
-    private static final float LAMP_X0 = 7.4F / 16F;
-    private static final float LAMP_X1 = 8.1F / 16F;
-    private static final float LAMP_Y0 = 5.9F / 16F;
-    private static final float LAMP_Y1 = 10.1F / 16F;
-    private static final float LAMP_Z = 14.84F / 16F;
+    private static final float GLASS_Z = 14.84F;
+    private static final double RANGE = 16;
+    private final net.minecraft.client.gui.Font font;
 
     public KeycardAuthRenderer(BlockEntityRendererProvider.Context context) {
+        font = context.getFont();
     }
 
     @Override
     public void render(KeycardAuthBE be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (be.getLevel() == null) return;
         renderCard(be, partialTick, pose, buffers, light);
-        renderLamp(be, partialTick, pose, buffers);
+        renderScreen(be, partialTick, pose, buffers);
     }
 
     private static void faced(KeycardAuthBE be, PoseStack pose) {
@@ -70,27 +68,23 @@ public final class KeycardAuthRenderer implements BlockEntityRenderer<KeycardAut
         pose.popPose();
     }
 
-    private void renderLamp(KeycardAuthBE be, float partialTick, PoseStack pose, MultiBufferSource buffers) {
-        AlertCode code = be.displayCode();
-        if (code == null) return;
-        boolean on = be.displaySender() || Math.floorMod(be.getLevel().getGameTime(), 8L) < 4;
-        if (!on) return;
-        int argb = 0xFF000000 | (code == AlertCode.EPSILON ? 0xFFFFFF : code.rgb());
+    private void renderScreen(KeycardAuthBE be, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        if (Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(be.getBlockPos().getCenter()) > RANGE * RANGE) return;
+        long now = be.getLevel().getGameTime();
+        boolean talking = be.talking(now);
+        String name = be.card().isEmpty() ? "" : IdCardItem.data(be.card()).name().toUpperCase(java.util.Locale.ROOT);
+        float window = 2;
+        AuthScreen.View view = new AuthScreen.View(!be.card().isEmpty(), name, be.request(), be.sender(), (be.until() - now - partialTick) / 20F, window,
+                talking ? be.title() : "", talking ? be.line() : "", be.bad(), be.protection());
         pose.pushPose();
         faced(be, pose);
-        PoseStack.Pose m = pose.last();
-        VertexConsumer vc = buffers.getBuffer(ZaryaRenderTypes.face());
-        vertex(vc, m, LAMP_X0, LAMP_Y0, argb);
-        vertex(vc, m, LAMP_X1, LAMP_Y0, argb);
-        vertex(vc, m, LAMP_X1, LAMP_Y1, argb);
-        vertex(vc, m, LAMP_X0, LAMP_Y1, argb);
+        float kx = (float) ((AuthScreenLayout.X1 - AuthScreenLayout.X0) / 16 / AuthScreenLayout.W);
+        float ky = (float) ((AuthScreenLayout.Y1 - AuthScreenLayout.Y0) / 16 / AuthScreenLayout.H);
+        Matrix4f plane = new Matrix4f(-kx, 0, 0, 0, 0, -ky, 0, 0, 0, 0, -kx, 0,
+                (float) AuthScreenLayout.X1 / 16, (float) AuthScreenLayout.Y1 / 16, GLASS_Z / 16, 1);
+        MonitorRenderer.Painter painter = new MonitorRenderer.Painter(new Matrix4f(pose.last().pose()).mul(plane), buffers, font);
+        AuthScreen.draw(painter, view);
+        painter.flush();
         pose.popPose();
-    }
-
-    private static void vertex(VertexConsumer vc, PoseStack.Pose m, float x, float y, int argb) {
-        vc.addVertex(m, x, y, LAMP_Z)
-                .setColor(argb)
-                .setUv(0.5F, 0.5F)
-                .setLight(LightTexture.FULL_BRIGHT);
     }
 }

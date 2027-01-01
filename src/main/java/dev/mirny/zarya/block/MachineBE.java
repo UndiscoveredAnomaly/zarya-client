@@ -28,6 +28,9 @@ public class MachineBE extends BlockEntity {
     private int slide;
     private long slideStart;
     public UUID slider;
+    private float liquid;
+    private int liquidColor;
+    private String screen = "";
 
     public double[] shownDoor = new double[2];
     public double spin;
@@ -35,6 +38,10 @@ public class MachineBE extends BlockEntity {
 
     public MachineBE(BlockPos pos, BlockState state) {
         super(ZaryaMod.MACHINE_BE.get(), pos, state);
+    }
+
+    public static MachineBE create(BlockPos pos, BlockState state) {
+        return state.getBlock() instanceof MachineBlock block && block.kind().slots() > 0 ? new StorageBE(pos, state) : new MachineBE(pos, state);
     }
 
     public MachineBlock block() {
@@ -84,6 +91,38 @@ public class MachineBE extends BlockEntity {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
     }
 
+    public float liquid() {
+        return liquid;
+    }
+
+    public int liquidColor() {
+        return liquidColor;
+    }
+
+    public String screen() {
+        return screen;
+    }
+
+    public void screen(String text) {
+        if (level == null || screen.equals(text)) return;
+        screen = text;
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
+    }
+
+    public net.minecraft.world.phys.Vec3 front(net.minecraft.world.phys.Vec3 at) {
+        net.minecraft.core.Vec3i out = getBlockState().getValue(MachineBlock.FACING).getNormal();
+        return at.add(out.getX() * 0.7, 0, out.getZ() * 0.7);
+    }
+
+    public void liquid(float level01, int color) {
+        if (level == null || liquid == level01 && liquidColor == color) return;
+        liquid = level01;
+        liquidColor = color;
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, MachineBE be) {
         if (level.isClientSide) {
             ClientLogic.get().machineTick(be);
@@ -112,6 +151,9 @@ public class MachineBE extends BlockEntity {
         tag.putBoolean("running", running);
         tag.putInt("slide", slide);
         tag.putLong("slideStart", slideStart);
+        tag.putFloat("liquid", liquid);
+        tag.putInt("liquid_color", liquidColor);
+        tag.putString("screen", screen);
     }
 
     @Override
@@ -122,6 +164,9 @@ public class MachineBE extends BlockEntity {
         running = tag.getBoolean("running");
         slide = tag.getInt("slide");
         slideStart = tag.getLong("slideStart");
+        liquid = tag.getFloat("liquid");
+        liquidColor = tag.getInt("liquid_color");
+        screen = tag.getString("screen");
     }
 
     @Override

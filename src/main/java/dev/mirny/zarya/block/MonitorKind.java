@@ -2,10 +2,10 @@ package dev.mirny.zarya.block;
 
 public enum MonitorKind {
     CENTRAL("monitor_central", "Main Reactor Monitor"),
-    CBL_1_4("monitor_cbl_1_4", "CBL-1 to CBL-4 Monitor"),
-    CBL_5_8("monitor_cbl_5_8", "CBL-5 to CBL-8 Monitor"),
-    COOLING("monitor_cooling", "Cooling Systems Monitor"),
-    AUXILIARY("monitor_auxiliary", "Auxiliary Systems Monitor"),
+    CBL_1_4("monitor_cbl_1_4", "Lasers Monitor"),
+    CBL_5_8("monitor_cbl_5_8", "Protection Monitor"),
+    COOLING("monitor_cooling", "Gas and Coolant Monitor"),
+    AUXILIARY("monitor_auxiliary", "Grid and MASS Monitor"),
     SHIFT_STATUS("monitor_shift_status", "Shift Status Monitor"),
     UPGRADE_SHOP("monitor_upgrade_shop", "Upgrade Shop Monitor"),
     FACILITY_STATUS("monitor_facility_status", "Facility Status Monitor");

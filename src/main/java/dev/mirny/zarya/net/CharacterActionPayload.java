@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record CharacterActionPayload(Action action, int slot, String name, int age, String pronouns, String description,
-                                     String model) implements CustomPacketPayload {
+                                     String model, boolean feminine) implements CustomPacketPayload {
     public enum Action { REFRESH, SELECT, SAVE, DELETE }
 
     public static final Type<CharacterActionPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, "character_action"));
@@ -23,11 +23,12 @@ public record CharacterActionPayload(Action action, int slot, String name, int a
                 buf.writeUtf(p.pronouns, 64);
                 buf.writeUtf(p.description, 1024);
                 buf.writeUtf(p.model, dev.mirny.zarya.access.CharacterSlot.MODEL_MAX);
+                buf.writeBoolean(p.feminine);
             },
-            buf -> new CharacterActionPayload(buf.readEnum(Action.class), buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readUtf(64), buf.readUtf(1024), buf.readUtf(dev.mirny.zarya.access.CharacterSlot.MODEL_MAX)));
+            buf -> new CharacterActionPayload(buf.readEnum(Action.class), buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readUtf(64), buf.readUtf(1024), buf.readUtf(dev.mirny.zarya.access.CharacterSlot.MODEL_MAX), buf.readBoolean()));
 
     public static CharacterActionPayload of(Action action, int slot) {
-        return new CharacterActionPayload(action, slot, "", 30, "", "", "");
+        return new CharacterActionPayload(action, slot, "", 30, "", "", "", false);
     }
 
     @Override

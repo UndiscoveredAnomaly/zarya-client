@@ -3,6 +3,7 @@ package dev.mirny.zarya.common;
 public final class ReactorHazards {
     public static final double CORE_KILL = 5;
     public static final double BEAM_KILL = 1;
+    public static final double STARTED_K = ReactorTemps.toKelvin(320);
     public static final int BEAM_STEPS = 14;
     public static final double REACH = BEAM_STEPS * Math.sqrt(2) + BEAM_KILL + 2;
 
@@ -17,8 +18,7 @@ public final class ReactorHazards {
         boolean melting = meltdown != Meltdown.NONE.ordinal();
         if (meltdown == Meltdown.P4.ordinal() && p4Clock(s) >= ReactorConstants.P4_COLLAPSE_AT) return false;
         int mode = s.mode();
-        boolean starting = mode == Mode.STARTUP.ordinal() && !melting;
-        return mode == Mode.RUNNING.ordinal() || starting && StartupTimeline.coreLit(s.startupAge())
+        return s.coreLit() && !melting
                 || melting && mode != Mode.OFFLINE.ordinal();
     }
 
@@ -28,8 +28,7 @@ public final class ReactorHazards {
         if (meltdown == Meltdown.P4.ordinal() && CblDeathTimes.dead(laser, p4Clock(s))) return false;
         boolean melting = meltdown != Meltdown.NONE.ordinal();
         int mode = s.mode();
-        double startupAge = s.startupAge();
-        if (mode == Mode.STARTUP.ordinal() && !melting && startupAge >= 0 && startupAge < StartupTimeline.fireAt(laser)) return false;
+        if (!melting && !s.lasersFiring()) return false;
         if (mode == Mode.OFFLINE.ordinal()) return false;
         if (mode == Mode.STALLING.ordinal() && !melting) return false;
         if (s.purgeAge() >= PurgeTimeline.OVERRIDE_AT || s.lasersDisengaged()) return false;

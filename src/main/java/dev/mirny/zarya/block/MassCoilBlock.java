@@ -21,18 +21,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 public class MassCoilBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
 
-    private static final MapCodec<MassCoilBlock> CODEC = simpleCodec(properties -> new MassCoilBlock(properties, 0));
+    private static final MapCodec<MassCoilBlock> CODEC = simpleCodec(MassCoilBlock::new);
 
-    private final int rail;
-
-    public MassCoilBlock(Properties properties, int rail) {
+    public MassCoilBlock(Properties properties) {
         super(properties);
-        this.rail = rail;
         registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.Y));
-    }
-
-    public int rail() {
-        return rail;
     }
 
     @Override

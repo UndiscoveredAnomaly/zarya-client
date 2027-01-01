@@ -15,28 +15,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class PanelDefs {
-    private static final Pattern CBL_LEVER = Pattern.compile("CBL-(\\d)_power_lever");
-    private static final Pattern CBL_PURGE = Pattern.compile("CBL-(\\d)_pressure_purge_button");
-    private static final Pattern ATMOS = Pattern.compile("atmospheric_purge_[AB]_button");
-    private static final Pattern VENT = Pattern.compile("vent_(\\d)_switch");
-    private static final Pattern PUMP_LEVER = Pattern.compile("pump_(\\d)_lever");
-    private static final Pattern PUMP_ON = Pattern.compile("pump_(\\d)_on_key");
-    private static final Pattern PUMP_OFF = Pattern.compile("pump_(\\d)_off_key");
-    private static final Pattern MASS_LEVER = Pattern.compile("mass_rail_(\\d)_lever");
-    private static final Pattern MASS_POWER = Pattern.compile("mass_rail_(\\d)_power_button");
-    private static final Pattern RESERVOIR_PUMP = Pattern.compile("reservoir_pump_(\\d)_switch");
     private static final Pattern SEAL_LOCK = Pattern.compile("lock_(\\d)_lever");
-    private static final Pattern CODE_KEY = Pattern.compile("code_key_(\\d)");
 
     public static final List<PanelDef> ALL = new ArrayList<>();
 
-    public static final PanelDef CBL_1_4 = add("cbl_1_4", "CBL-1 to CBL-4");
-    public static final PanelDef CBL_5_8 = add("cbl_5_8", "CBL-5 to CBL-8");
-    public static final PanelDef CENTRAL = add("central", "Central");
-    public static final PanelDef THERMAL = add("thermal", "Thermal Systems");
-    public static final PanelDef COOLANT = add("coolant", "Coolant Control");
-    public static final PanelDef REACTOR = add("reactor", "Reactor Room");
-    public static final PanelDef AUXILIARY = add("auxiliary", "Auxiliary Power");
+    public static final PanelDef CENTRAL = station("central", "Central");
+    public static final PanelDef STARTUP = station("startup", "Startup");
+    public static final PanelDef REACTOR = station("reactor", "Reactor");
+    public static final PanelDef CHAMBER = station("chamber", "Chamber");
+    public static final PanelDef COMPRESSORS = station("compressors", "Compressors");
+    public static final PanelDef MAIN_PUMPS = station("main_pumps", "Main Pumps");
+    public static final PanelDef SURFACE_PUMPS = station("surface_pumps", "Surface Pumps");
+    public static final PanelDef EMERGENCY = station("emergency", "Emergency Systems");
+    public static final PanelDef ELECTRICAL = station("electrical", "Grid Control");
+    public static final PanelDef RAILS = station("rails", "Rails");
+    public static final PanelDef SYNC = station("sync", "Sync");
     public static final PanelDef MAINFRAME_PROCESSING = add("mainframe_processing", "Mainframe Processing");
     public static final PanelDef MAINFRAME_STORAGE = add("mainframe_storage", "Mainframe Storage");
     public static final PanelDef MAINFRAME_RCMS = add("mainframe_rcms", "Mainframe RCMS");
@@ -45,12 +38,18 @@ public final class PanelDefs {
     public static final PanelDef MAINFRAME_DIAGNOSTICS = add("mainframe_diagnostics", "Mainframe Diagnostics");
     public static final PanelDef CYCLOTRON = add("cyclotron", "Cyclotron Control");
     public static final PanelDef SHOP = add("shop", "Upgrade Requisition");
-    public static final PanelDef OVERCLOCK = add("fuel_injection", "Overclock", 1, 2, 10.5F, 9.26F);
     public static final PanelDef SYNTH_FIELD = add("synth_field", "Synthesizer Field Control");
     public static final PanelDef SYNTH_LATTICE = add("synth_lattice", "Synthesizer Lattice Control");
     public static final PanelDef SEAL = add("tartarus_seal", "Tartarus Seal Control");
 
     private PanelDefs() {
+    }
+
+    private static PanelDef station(String id, String title) {
+        Station station = Station.load(id);
+        PanelDef def = new PanelDef(id, title, Deck.BLOCKS, List.of(), List.of(), List.of(), (station.height() + 15) / 16, Deck.Y0, 16F, station);
+        ALL.add(def);
+        return def;
     }
 
     private static PanelDef add(String id, String title) {
@@ -85,7 +84,7 @@ public final class PanelDefs {
                     default -> controls.add(control(f));
                 }
             }
-            return new PanelDef(id, title, width, List.copyOf(controls), List.copyOf(dials), List.copyOf(lamps), height, deckY, towerZ);
+            return new PanelDef(id, title, width, List.copyOf(controls), List.copyOf(dials), List.copyOf(lamps), height, deckY, towerZ, null);
         } catch (IOException e) {
             throw new IllegalStateException("Cannot read " + path, e);
         }
@@ -108,22 +107,6 @@ public final class PanelDefs {
 
     static Bind bindFor(String id, int[] arg) {
         Matcher m;
-        if ((m = CBL_LEVER.matcher(id)).matches()) return numbered(arg, m, Bind.CBL_LEVEL);
-        if ((m = CBL_PURGE.matcher(id)).matches()) return numbered(arg, m, Bind.CBL_PURGE);
-        if (ATMOS.matcher(id).matches()) return Bind.ATMOS_PURGE;
-        if (id.equals("master_switch_lever")) return Bind.MASTER;
-        if (id.equals("fuel_injection_lever")) return Bind.OVERCLOCK;
-        if (id.equals("monitor_pwr_button")) return Bind.MONITOR_POWER;
-        if (id.equals("monitor_boot_button")) return Bind.MONITOR_BOOT;
-        if (id.equals("maint_button")) return Bind.MAINTENANCE;
-        if (id.equals("datum_keyboard")) return Bind.TERMINAL_KEYBOARD;
-        if ((m = VENT.matcher(id)).matches()) return numbered(arg, m, Bind.VENT);
-        if ((m = PUMP_LEVER.matcher(id)).matches()) return numbered(arg, m, Bind.PUMP_LEVEL);
-        if ((m = PUMP_ON.matcher(id)).matches()) return numbered(arg, m, Bind.PUMP_ON);
-        if ((m = PUMP_OFF.matcher(id)).matches()) return numbered(arg, m, Bind.PUMP_OFF);
-        if ((m = MASS_LEVER.matcher(id)).matches()) return numbered(arg, m, Bind.MASS_LEVEL);
-        if ((m = MASS_POWER.matcher(id)).matches()) return numbered(arg, m, Bind.MASS_POWER);
-        if ((m = RESERVOIR_PUMP.matcher(id)).matches()) return numbered(arg, m, Bind.RESERVOIR_PUMP);
         if (id.equals("rcms_link_lever")) return Bind.RCMS_LINK;
         if (id.equals("cyclotron_lock_button")) return Bind.CYCLOTRON_LOCK;
         if (id.equals("cyclotron_release_button")) return Bind.CYCLOTRON_RELEASE;
@@ -153,12 +136,6 @@ public final class PanelDefs {
         if (id.equals("shop_up_key")) return Bind.SHOP_UP;
         if (id.equals("shop_down_key")) return Bind.SHOP_DOWN;
         if (id.equals("shop_buy_key")) return Bind.SHOP_BUY;
-        if (id.equals("code_clear_key")) return Bind.CODE_CLEAR;
-        if (id.equals("code_enter_key")) return Bind.CODE_ENTER;
-        if ((m = CODE_KEY.matcher(id)).matches()) {
-            arg[0] = Integer.parseInt(m.group(1));
-            return Bind.CODE_DIGIT;
-        }
         return Bind.NONE;
     }
 
@@ -189,14 +166,7 @@ public final class PanelDefs {
 
     public static int notch(Control c, Snapshot s) {
         return switch (c.bind()) {
-            case CBL_LEVEL -> level(s.cblLevel()[c.arg()], c.notches());
-            case PUMP_LEVEL -> level(s.pumpLevel()[c.arg()], c.notches());
-            case MASS_LEVEL -> level(s.massLevel()[c.arg()], c.notches());
-            case OVERCLOCK -> level(s.overclock(), c.notches());
-            case VENT -> s.vent(c.arg()) ? c.notches() - 1 : 0;
-            case RESERVOIR_PUMP -> s.reservoirPumpOn(c.arg()) ? c.notches() - 1 : 0;
             case RCMS_LINK -> s.rcmsLinked() ? c.notches() - 1 : 0;
-            case MASTER -> s.mode() == dev.mirny.zarya.common.Mode.OFFLINE.ordinal() ? (s.prep() ? 1 : 0) : 2;
             default -> -1;
         };
     }

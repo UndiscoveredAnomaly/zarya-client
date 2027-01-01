@@ -1,6 +1,6 @@
 package dev.mirny.zarya.client.monitor;
 
-final class GarbleCanvas implements Canvas {
+public final class GarbleCanvas implements Canvas {
     private static final String GLYPHS = "#$%&@?!*+=<>/\\|~^0123456789ABCDEFXZ";
 
     static final long SHIFT_MILLIS = 500;
@@ -27,8 +27,15 @@ final class GarbleCanvas implements Canvas {
     }
 
     String scrub(String text) {
-        if (!text.contains("NaN")) return text;
-        java.util.Random r = new java.util.Random(seed * 31L + text.hashCode() * 17L + bucket() * 0x9E3779B97F4A7C15L);
+        return text.contains("NaN") ? glyphs(text, seed, bucket()) : text;
+    }
+
+    public static String glitch(String text) {
+        return text.isBlank() ? text : glyphs(text, 0, System.currentTimeMillis() / SHIFT_MILLIS);
+    }
+
+    private static String glyphs(String text, int seed, long bucket) {
+        java.util.Random r = new java.util.Random(seed * 31L + text.hashCode() * 17L + bucket * 0x9E3779B97F4A7C15L);
         int len = MIN_LEN + r.nextInt(MAX_LEN - MIN_LEN + 1);
         StringBuilder out = new StringBuilder();
         for (int k = 0; k < len; k++) out.append(GLYPHS.charAt(r.nextInt(GLYPHS.length())));

@@ -1,5 +1,7 @@
 package dev.mirny.zarya.client.monitor;
 
+import dev.mirny.zarya.ClientPlant;
+import dev.mirny.zarya.common.PlantControl;
 import static dev.mirny.zarya.client.monitor.MonitorScreens.AMBER;
 import static dev.mirny.zarya.client.monitor.MonitorScreens.BG;
 import static dev.mirny.zarya.client.monitor.MonitorScreens.CYAN;
@@ -69,7 +71,16 @@ public final class MiniScreens {
             return;
         }
         if (variant.content().cyclotron()) {
+            if (ClientPlant.get().get(PlantControl.BREAKER_52F2) != 1) {
+                c.layer(0);
+                c.rect(0, 0, w, h, MonitorScreens.OFF);
+                return;
+            }
             CyclotronScreen.draw(c, w, h, s, time, bsodAge);
+            return;
+        }
+        if (variant.content() == dev.mirny.zarya.block.MiniMonitorContent.CREW) {
+            CrewScreen.draw(c, w, h, s, dev.mirny.zarya.client.CrewState.crew(), time);
             return;
         }
         if (variant.content().synth()) {
@@ -131,8 +142,8 @@ public final class MiniScreens {
                 Op.F.temp("CORE TEMPERATURE  TI-101", s.temp(), MonitorScreens.tempState(s.temp())),
                 new Op.F("CHAMBER PRESSURE  PI-102", MonitorScreens.num(s.pressure()), "KPA", MonitorScreens.pressureState(s.pressure())),
                 new Op.F("MRSA STRESS  SI-103", s.stressErr() ? "ERR" : Op.pct(s.stress()), "%", s.stressErr() ? 2 : MonitorScreens.stressState(s.stress())),
-                new Op.F("FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0),
-                new Op.F("CBL PRESSURE (PEAK)  PI-111", Op.pct(peak), "%", peak >= 80 ? 2 : peak >= 60 ? 1 : 0),
+                new Op.F("FUEL CELLS  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0),
+                new Op.F("CBL PRESSURE (PEAK)  PI-111", Op.pct(peak), "%", peak >= 100 ? 2 : peak >= 60 ? 1 : 0),
                 new Op.F("NET OUTPUT  JI-202", MonitorScreens.num(s.powerMw()), "MW", 0)};
     }
 
@@ -153,10 +164,10 @@ public final class MiniScreens {
                 float lw = 740;
                 float rx = 14 + lw + 12;
                 float rw = w - 28 - lw - 12;
-                boolean live = MonitorScreens.live(s);
+                boolean live = s.lasersFiring() && s.mode() != dev.mirny.zarya.common.Mode.OFFLINE.ordinal();
                 int tripped = 0;
                 for (int i = 0; i < ReactorConstants.CBLS; i++) if (s.tripped(i)) tripped++;
-                String lasers = tripped > 0 ? tripped + " TRIPPED" : live ? ReactorConstants.CBLS + " / " + ReactorConstants.CBLS : "OFFLINE";
+                String lasers = tripped > 0 ? tripped + " TRIPPED" : live ? ReactorConstants.CBLS + " / " + ReactorConstants.CBLS : "OFF";
                 int ic = MonitorScreens.integrityColor(s.integrity());
                 double rate = TempRate.rate(s.temp(), time);
                 Op.F[] all = java.util.Arrays.copyOf(f, f.length + 4);
@@ -171,7 +182,7 @@ public final class MiniScreens {
                 Op.grid(c, 14, y, lw, gH + Math.max(13, namePx * 0.56F) + 4, all, 2, 12, namePx);
                 Op.blk(c, rx, y, rw, gH, "REACTOR", 26);
                 float u = Math.min(105, (gH - 42) / 3.1F);
-                ReactorFan.draw(c, rx + rw / 2, y + 42 + (gH - 42) / 2, u, MonitorScreens.lasers(s, 0, 8), MonitorScreens.live(s),
+                ReactorFan.draw(c, rx + rw / 2, y + 42 + (gH - 42) / 2, u, MonitorScreens.lasers(s), s.coreLit(),
                         ReactorFan.Labels.NONE);
             }
             case W3H1 -> Op.grid(c, 14, y, w - 28, y1 - y, f, 3, 12, 27);

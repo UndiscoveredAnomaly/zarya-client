@@ -5,7 +5,6 @@ import dev.mirny.zarya.common.Meltdown;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.PurgeTimeline;
-import dev.mirny.zarya.common.StartupTimeline;
 import dev.mirny.zarya.common.Snapshot;
 
 public record CblLook(boolean live, float beam, float heat, boolean tripped, Lamps lamps, float charge, float power) {
@@ -28,24 +27,22 @@ public record CblLook(boolean live, float beam, float heat, boolean tripped, Lam
     public static final double BLINK = 2.0;
     public static final double HEAT_FROM = 80;
     public static final float BEAM = 1F;
+    public static final float BEAM_LEAST = 0.12F;
+    public static final double BEAM_FULL = 60;
 
     public CblLook(boolean live, float beam, float heat, boolean tripped) {
         this(live, beam, heat, tripped, tripped ? Lamps.RED_BLINK : live ? Lamps.GREEN : Lamps.OFF);
     }
 
     public static CblLook of(Snapshot s, int laser) {
-        return of(s, laser, s.startupAge());
+        return of(s, laser, Double.NEGATIVE_INFINITY);
     }
 
-    public static CblLook of(Snapshot s, int laser, double startupAge) {
-        return of(s, laser, startupAge, Double.NEGATIVE_INFINITY);
-    }
-
-    public static CblLook of(Snapshot s, int laser, double startupAge, double p4Clock) {
+    public static CblLook of(Snapshot s, int laser, double p4Clock) {
         if (s.outcome() == Outcome.KABOOM.ordinal()) return OFF;
         boolean p4 = s.meltdown() == Meltdown.P4.ordinal();
         if (p4 && CblDeaths.dead(laser, p4Clock)) return OFF;
-        CblLook look = ofRunning(s, laser, startupAge);
+        CblLook look = ofRunning(s, laser);
         return p4 && !CblDeaths.on(laser, p4Clock) ? look.withPower(0F) : look;
     }
 
@@ -53,21 +50,20 @@ public record CblLook(boolean live, float beam, float heat, boolean tripped, Lam
         return new CblLook(live, beam, heat, tripped, lamps, charge, power);
     }
 
-    private static CblLook ofRunning(Snapshot s, int laser, double startupAge) {
+    private static CblLook ofRunning(Snapshot s, int laser) {
         Mode mode = Mode.values()[s.mode()];
-        if (mode == Mode.STARTUP && s.meltdown() == Meltdown.NONE.ordinal() && startupAge >= 0
-                && startupAge < StartupTimeline.fireAt(laser)) {
-            return startupAge < StartupTimeline.CHARGE_AT ? OFF
-                    : new CblLook(false, 0F, 0F, false, Lamps.CHARGING, (float) StartupTimeline.charge(laser, startupAge));
-        }
         boolean melting = s.meltdown() != Meltdown.NONE.ordinal();
         if (mode == Mode.OFFLINE) return OFF;
-        if (mode == Mode.STALLING && !melting) return OFF;
+        if (!melting && (mode == Mode.STALLING || !s.lasersFiring())) return OFF;
         if (s.purgeAge() >= PurgeTimeline.OVERRIDE_AT || s.lasersDisengaged()) return OFF;
         float heat = (float) Math.max(0, Math.min(1, (s.cbl()[laser] - HEAT_FROM) / (100 - HEAT_FROM)));
         if (s.tripped(laser)) return new CblLook(false, 0F, heat, true, Lamps.RED_BLINK);
         Lamps lamps = melting ? Lamps.RED : s.codeYellow() || s.cbl()[laser] >= HEAT_FROM ? Lamps.YELLOW_FLASH : Lamps.GREEN;
-        return new CblLook(true, BEAM, heat, false, lamps);
+        return new CblLook(true, melting ? BEAM : beam(s), heat, false, lamps);
+    }
+
+    private static float beam(Snapshot s) {
+        return (float) Math.min(BEAM, BEAM_LEAST + (BEAM - BEAM_LEAST) * s.laserPercent() / BEAM_FULL);
     }
 
     public static CblLook now(int laser) {
@@ -76,7 +72,7 @@ public record CblLook(boolean live, float beam, float heat, boolean tripped, Lam
             float heat = CblSettings.testHeat();
             return new CblLook(true, BEAM, heat / 100F, false, heat >= HEAT_FROM ? Lamps.YELLOW_FLASH : Lamps.GREEN);
         }
-        return of(ClientState.get(), laser, ClientState.startupAge(), ClientState.p4Clock());
+        return of(ClientState.get(), laser, ClientState.p4Clock());
     }
 
     public float[] halo() {

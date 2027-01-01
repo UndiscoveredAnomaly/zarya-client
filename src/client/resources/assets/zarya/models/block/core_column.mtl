@@ -1,0 +1,27 @@
+newmtl steel
+Kd 1 1 1
+map_Kd zarya:block/core_column_steel
+newmtl steel_light
+Kd 1 1 1
+map_Kd zarya:block/core_column_steel_light
+newmtl dark
+Kd 1 1 1
+map_Kd zarya:block/core_column_dark
+newmtl hazard
+Kd 1 1 1
+map_Kd zarya:block/core_column_hazard
+newmtl lamp_off
+Kd 1 1 1
+map_Kd zarya:block/core_column_lamp_off
+newmtl lamp_lit
+Kd 1 1 1
+map_Kd zarya:block/core_column_lamp_lit
+newmtl pipe
+Kd 1 1 1
+map_Kd zarya:block/core_column_pipe
+newmtl void
+Kd 1 1 1
+map_Kd zarya:block/core_column_void
+newmtl steel_dark
+Kd 1 1 1
+map_Kd zarya:block/core_column_steel_dark

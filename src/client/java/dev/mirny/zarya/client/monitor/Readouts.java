@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Random;
 
 public final class Readouts {
-    public static final int KEYS = 12;
+    public static final int KEYS = 11;
     public static final int DEAD_CODE = 2;
     private static final int GLITCH_LIGHT = 0xFFE8E8F0;
     private static final int GLITCH_DARK = 0xFF020304;
@@ -59,12 +59,10 @@ public final class Readouts {
         if (stage == QpuStage.GARBLE) {
             for (int k : garbledKeys(raw.qpuSeed(), QpuStage.garbledCount(raw))) hit[k] = true;
         }
-        double[] mass = l.massStress().clone();
+        double mass = hit[8] ? nan : l.massStress();
         double[] gen = l.genFuel().clone();
-        if (hit[8]) mass[0] = nan;
-        if (hit[9]) mass[1] = nan;
-        if (hit[10]) gen[0] = nan;
-        if (hit[11]) gen[1] = nan;
+        if (hit[9]) gen[0] = nan;
+        if (hit[10]) gen[1] = nan;
         cacheRaw = raw;
         cacheStats = lagged;
         cacheView = raw.withReadouts(hit[0] ? nan : l.temp(), hit[1] ? nan : l.pressure(), hit[2] ? nan : l.stress(),

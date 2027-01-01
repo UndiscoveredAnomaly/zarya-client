@@ -1,0 +1,86 @@
+size	24
+plane	deck	13.627722	1.168559	0.241922	0.970296	9.600000
+plane	back	15.950172	10.483398	0.951057	0.309017	7.728067
+control	mass_valve	toggle	deck	4.0950	4.7505	1.4000	1.9500	1.0000	toggle_mass_valve/handle:turn:0,90:43.9050,14.7117,5.5160
+lamp	mass_valve	red	deck	3.0850	4.0550	5.7505	6.0305	0.2400
+lamp	mass_valve	green	deck	4.1350	5.1050	5.7505	6.0305	0.2400
+control	mass_intake	sel5	deck	7.0750	4.7505	1.4000	1.9500	1.0000	sel5_mass_intake/knob:turn:70,35,0,-35,-70:40.9250,14.7117,5.5160
+control	vent_1	toggle	deck	14.7850	6.7940	1.4000	1.9500	1.0000	toggle_vent_1/handle:turn:0,90:33.2150,15.2060,7.4988
+lamp	vent_1	red	deck	13.7750	14.7450	7.7940	8.0740	0.2400
+lamp	vent_1	green	deck	14.8250	15.7950	7.7940	8.0740	0.2400
+control	vent_4	toggle	deck	14.7850	2.7070	1.4000	1.9500	1.0000	toggle_vent_4/handle:turn:0,90:33.2150,14.2173,3.5332
+lamp	vent_4	red	deck	13.7750	14.7450	3.7070	3.9870	0.2400
+lamp	vent_4	green	deck	14.8250	15.7950	3.7070	3.9870	0.2400
+control	vent_2	toggle	deck	17.7650	6.7940	1.4000	1.9500	1.0000	toggle_vent_2/handle:turn:0,90:30.2350,15.2060,7.4988
+lamp	vent_2	red	deck	16.7550	17.7250	7.7940	8.0740	0.2400
+lamp	vent_2	green	deck	17.8050	18.7750	7.7940	8.0740	0.2400
+control	vent_5	toggle	deck	17.7650	2.7070	1.4000	1.9500	1.0000	toggle_vent_5/handle:turn:0,90:30.2350,14.2173,3.5332
+lamp	vent_5	red	deck	16.7550	17.7250	3.7070	3.9870	0.2400
+lamp	vent_5	green	deck	17.8050	18.7750	3.7070	3.9870	0.2400
+control	vent_3	toggle	deck	20.7450	6.7940	1.4000	1.9500	1.0000	toggle_vent_3/handle:turn:0,90:27.2550,15.2060,7.4988
+lamp	vent_3	red	deck	19.7350	20.7050	7.7940	8.0740	0.2400
+lamp	vent_3	green	deck	20.7850	21.7550	7.7940	8.0740	0.2400
+control	vent_6	toggle	deck	20.7450	2.7070	1.4000	1.9500	1.0000	toggle_vent_6/handle:turn:0,90:27.2550,14.2173,3.5332
+lamp	vent_6	red	deck	19.7350	20.7050	3.7070	3.9870	0.2400
+lamp	vent_6	green	deck	20.7850	21.7550	3.7070	3.9870	0.2400
+control	ads_arm_a	button	deck	22.9800	5.7505	0.6200	0.9000	1.0000	arms_ads_arm_a_ads_arm_b/button_a:push:0,-0.12:25.0200,14.9657,6.5348
+control	ads_arm_b	button	deck	22.9800	3.8005	0.6200	0.9000	1.0000	arms_ads_arm_a_ads_arm_b/button_b:push:0,-0.12:25.0200,14.4939,4.6427
+control	ads_inhibit	auto	deck	25.2150	4.7505	1.4000	1.9500	1.0000	auto_ads_inhibit/handle:turn:0,90,0:22.7850,14.7117,5.5160
+lamp	ads_inhibit	red	deck	24.2050	24.8250	5.7505	6.0305	0.2400
+lamp	ads_inhibit	amber	deck	24.9050	25.5250	5.7505	6.0305	0.2400
+lamp	ads_inhibit	green	deck	25.6050	26.2250	5.7505	6.0305	0.2400
+control	purge_a	auto	deck	35.0150	6.7940	1.4000	1.9500	1.0000	auto_purge_a/handle:turn:0,90,0:12.9850,15.2060,7.4988
+lamp	purge_a	red	deck	34.0050	34.6250	7.7940	8.0740	0.2400
+lamp	purge_a	amber	deck	34.7050	35.3250	7.7940	8.0740	0.2400
+lamp	purge_a	green	deck	35.4050	36.0250	7.7940	8.0740	0.2400
+control	purge_b	auto	deck	35.0150	2.7070	1.4000	1.9500	1.0000	auto_purge_b/handle:turn:0,90,0:12.9850,14.2173,3.5332
+lamp	purge_b	red	deck	34.0050	34.6250	3.7070	3.9870	0.2400
+lamp	purge_b	amber	deck	34.7050	35.3250	3.7070	3.9870	0.2400
+lamp	purge_b	green	deck	35.4050	36.0250	3.7070	3.9870	0.2400
+control	chamber_auto	auto	deck	44.8150	6.7940	1.4000	1.9500	1.0000	auto_chamber_auto/handle:turn:0,90,0:3.1850,15.2060,7.4988
+lamp	chamber_auto	red	deck	43.8050	44.4250	7.7940	8.0740	0.2400
+lamp	chamber_auto	amber	deck	44.5050	45.1250	7.7940	8.0740	0.2400
+lamp	chamber_auto	green	deck	45.2050	45.8250	7.7940	8.0740	0.2400
+control	silence	button	deck	44.1350	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_silence:push:0,-0.12:3.8650,14.4713,4.5520
+control	ack	button	deck	45.4950	3.6270	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_ack:push:0,-0.12:2.5050,14.4713,4.5520
+control	test	button	deck	44.8150	1.6770	0.6200	0.9000	1.0000	buttons_silence_ack_test/button_test:push:0,-0.12:3.1850,13.9996,2.6599
+hover	MASS_GAS	back	1.7850	4.5850	0.8900	2.7400
+read	MASS_GAS	bar	%.0f	back	2.3250	2.1750	0.2000	0.0520	0.5600	0.0000	1080.0000	2.6850	4.2650	1.8650	2.2550
+hover	GROSS_MW	back	4.7850	9.3850	0.8900	2.7400
+read	GROSS_MW	num	%,.0f MW	back	7.0850	2.0400	0.4400	0.0520	3.8000	0.0000	100.0000	0.0000	0.0000
+hover	COMP_GAS	back	18.6000	21.4000	0.8900	2.7400
+read	COMP_GAS	bar	%.0f	back	19.1400	2.1750	0.2000	0.0520	0.5600	0.0000	788.0000	19.5000	21.0800	1.8650	2.2550
+hover	STRESS	back	30.6150	33.4150	0.8900	2.7400
+read	STRESS	bar	%.0f	back	31.1550	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	31.5150	33.0950	1.8650	2.2550
+hover	INTEGRITY	back	33.6150	36.4150	0.8900	2.7400
+read	INTEGRITY	bar	%.0f	back	34.1550	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	34.5150	36.0950	1.8650	2.2550
+hover	PURGE_READY	back	36.6150	39.4150	0.8900	2.7400
+read	PURGE_READY	bar	%.0f	back	37.1550	2.1750	0.2000	0.0520	0.5600	0.0000	100.0000	37.5150	39.0950	1.8650	2.2550
+hover	CHAMBER_KPA	back	4.1000	11.1000	5.4531	7.4031
+read	CHAMBER_KPA	led	%.0f	back	10.6500	6.6281	1.0600	0.0520	6.3000	0.0000	100.0000	0.0000	0.0000
+hover	PLASMA_K	back	36.9000	43.9000	5.4531	7.4031
+read	PLASMA_K	led	%.0f	back	43.4500	6.6281	1.0600	0.0520	6.3000	0.0000	100.0000	0.0000	0.0000
+hover	MASS_INTAKE	deck	5.6750	8.4750	6.8205	8.1205
+read	MASS_INTAKE	num	%.1f %%	deck	7.0750	7.6605	0.3000	0.0520	2.2000	0.0000	100.0000	0.0000	0.0000
+tile	MASS TRIP	red	back	3.2150	4.8350	3.9000	4.7600	0.1720
+tile	PLASMA TEMP HI-HI	red	back	4.9150	6.5350	3.9000	4.7600	0.1720
+tile	PLASMA TEMP LO	amber	back	6.6150	8.2350	3.9000	4.7600	0.1720
+tile	MASS NOT READY	amber	back	3.2150	4.8350	2.9600	3.8200	0.1720
+tile	MASS ON GRID	blue	back	4.9150	6.5350	2.9600	3.8200	0.1720
+tile	CHAMBER PRESSURE HI-HI	red	back	15.0800	16.7000	3.9000	4.7600	0.1720
+tile	CHAMBER PRESSURE LO	amber	back	16.7800	18.4000	3.9000	4.7600	0.1720
+tile	EXHAUST VENT OPEN	blue	back	18.4800	20.1000	3.9000	4.7600	0.1720
+tile	EXHAUST VENT 1 OPEN	amber	back	20.1800	21.8000	3.9000	4.7600	0.1720
+tile	EXHAUST VENT 2 OPEN	amber	back	21.8800	23.5000	3.9000	4.7600	0.1720
+tile	EXHAUST VENT 3 OPEN	amber	back	23.5800	25.2000	3.9000	4.7600	0.1720
+tile	EXHAUST VENT POWER LOSS	amber	back	15.0800	16.7000	2.9600	3.8200	0.1720
+tile	EXHAUST VENT TROUBLE	amber	back	16.7800	18.4000	2.9600	3.8200	0.1720
+tile	ADS INHIBIT	red	back	18.4800	20.1000	2.9600	3.8200	0.1720
+tile	EXHAUST VENT 4 OPEN	amber	back	20.1800	21.8000	2.9600	3.8200	0.1720
+tile	EXHAUST VENT 5 OPEN	amber	back	21.8800	23.5000	2.9600	3.8200	0.1720
+tile	EXHAUST VENT 6 OPEN	amber	back	23.5800	25.2000	2.9600	3.8200	0.1720
+tile	MRSA STRESS HI	amber	back	33.4950	35.1150	3.9000	4.7600	0.1720
+tile	PURGE IN PROGRESS	blue	back	35.1950	36.8150	3.9000	4.7600	0.1720
+tile	MRSA INTEGRITY LO	red	back	33.4950	35.1150	2.9600	3.8200	0.1720
+tile	PURGE INHIBITED	amber	back	35.1950	36.8150	2.9600	3.8200	0.1720
+tile	CHAMBER IN AUTO	blue	back	44.1450	45.7650	3.9000	4.7600	0.1720

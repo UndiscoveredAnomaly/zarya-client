@@ -44,7 +44,7 @@ public record ConsoleGeometry(String model) implements IUnbakedGeometry<ConsoleG
             crops[t] = sprite.crop();
             if (particle == null || panel.textureNames[t].equals("steel")) particle = sprites[t];
         }
-        return new ConsoleBakedModel(perTexture, sprites, crops, panel.emissive, particle);
+        return new ConsoleBakedModel(perTexture, sprites, crops, panel.emissive, particle, panel);
     }
 
     private static Map<String, RackBake.Sprite> readAtlas(String model) {

@@ -113,23 +113,23 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
         ReactorTemps.Text tempText = ReactorTemps.format(s.temp(),
                 (v, u) -> font.width(v + " " + u) * 1.5F <= 156);
         bar(p, y, "TEMP", tempText.label(), internalTemp / 12000, tempColor(s.temp()),
-                new double[]{3000 / 12000.0, 4500 / 12000.0, 6500 / 12000.0, 8000 / 12000.0, 9500 / 12000.0}, GREY);
+                new double[]{2500 / 12000.0, 5700 / 12000.0, 6620 / 12000.0, 7500 / 12000.0, 9500 / 12000.0}, GREY);
         y += step;
-        boolean badPressure = s.pressure() < ReactorConstants.STALL_PRESSURE || s.pressure() > 10000;
-        bar(p, y, "PRESSURE", String.format("%,.0f KPA", s.pressure()), s.pressure() / 16000,
-                badPressure ? RED : GREEN, new double[]{1500 / 16000.0, 10000 / 16000.0}, RED);
+        boolean badPressure = s.pressure() > 7600;
+        bar(p, y, "PRESSURE", String.format("%,.0f KPA", s.pressure()), s.pressure() / 12000,
+                badPressure ? RED : GREEN, new double[]{7600 / 12000.0}, RED);
         y += step;
         bar(p, y, "MRSA STRESS", s.stressErr() ? "ERR" : String.format("%.0f%%", s.stress()), s.stress() / 100,
-                s.stress() >= 75 ? RED : s.stress() > 50 ? AMBER : GREEN, new double[]{0.75}, RED);
+                s.stress() >= 75 ? RED : s.stress() >= 70 ? AMBER : GREEN, new double[]{0.75}, RED);
         y += step;
         if (s.auxiliaryShielding()) {
             auxiliaryBar(p, y);
         } else {
             bar(p, y, "MRSA INTEGRITY", String.format("%.0f%%", s.integrity()), s.integrity() / 100,
-                    s.integrity() <= 40 ? RED : s.integrity() < 100 ? AMBER : GREEN, new double[]{0.2, 0.6}, RED);
+                    s.integrity() <= 35 ? RED : s.integrity() < 80 ? AMBER : GREEN, new double[]{0.2, 0.6}, RED);
         }
         y += step;
-        bar(p, y, "FUEL", Double.isNaN(s.fuel()) ? "ERR" : String.format("%.0f%%", s.fuel()), Double.isNaN(s.fuel()) ? 0 : s.fuel() / 100,
+        bar(p, y, "FUEL CELLS", Double.isNaN(s.fuel()) ? "ERR" : String.format("%.0f%%", s.fuel()), Double.isNaN(s.fuel()) ? 0 : s.fuel() / 100,
                 s.fuel() < 20 ? AMBER : GREEN,
                 new double[]{0.2}, AMBER);
         y += step;
@@ -253,7 +253,8 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
 
         void text(Font font, String text, float x, float y, float scale, int color) {
             Matrix4f t = new Matrix4f(m).translate(x, y, 1.6F).scale(scale, scale, 1F);
-            texts.add(() -> font.drawInBatch(text, 0, 0, color, false, t, buffers, Font.DisplayMode.NORMAL, 0,
+            String shown = Dyslexia.screen(text);
+            texts.add(() -> font.drawInBatch(shown, 0, 0, color, false, t, buffers, Font.DisplayMode.NORMAL, 0,
                     LightTexture.FULL_BRIGHT));
         }
 

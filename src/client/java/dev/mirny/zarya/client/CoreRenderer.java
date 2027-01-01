@@ -122,6 +122,7 @@ public class CoreRenderer implements BlockEntityRenderer<CoreBE> {
         }
         if (lit && look.lens() > 0.001F && CoreSettings.flare() > 0.001F) drawFlare(m, buffers, camX, camY, camZ, p.level * look.lens(), p.radius, look.bright());
         if (lensing && lit) Lens.submit(m, p.cx, p.cy, p.cz, p.radius, look.horizon() * p.level, look.diskOuter(), look.disk() * p.level, time * CoreSettings.diskSpeed());
+        if (lit && look.infall() > 0F && Lens.available()) ChamberProbe.submit(be.getBlockPos(), horizon);
         drawRings(m, look, time, p);
         drawDisk(m, look, time, p);
         drawShockwaves(be, m, buffers, time, p);
@@ -224,6 +225,7 @@ public class CoreRenderer implements BlockEntityRenderer<CoreBE> {
         d.level = p.level * look.disk();
         d.bloom = p.bloom * CoreSettings.disk() * (Lens.available() ? LENS_HALO : 1F);
         d.time = time * CoreSettings.diskSpeed();
+        d.shutter = CoreSettings.diskSpeed() * CoreDisk.FRAME;
         disk.build(d);
         if (disk.count > 0) {
             Glow.submit(m, disk.xyz, disk.argbBack, disk.count);

@@ -13,6 +13,10 @@ final class ViewCull {
         frustum = current;
     }
 
+    static Frustum current() {
+        return frustum;
+    }
+
     static boolean hidden(AABB box) {
         return frustum != null && !ShaderPacks.shadowPass() && !frustum.isVisible(box);
     }

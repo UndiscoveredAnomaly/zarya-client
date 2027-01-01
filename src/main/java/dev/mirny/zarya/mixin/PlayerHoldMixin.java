@@ -1,8 +1,10 @@
 package dev.mirny.zarya.mixin;
 
 import dev.mirny.zarya.common.Holding;
+import dev.mirny.zarya.common.Lying;
 import dev.mirny.zarya.common.NeckBreak;
 import dev.mirny.zarya.common.NeckHolder;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -15,6 +17,10 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Player.class)
 public abstract class PlayerHoldMixin extends LivingEntity implements NeckHolder {
+    @Unique
+    private static final double SHOULDER = 1.35;
+    @Unique
+    private static final double BEHIND = 0.15;
     @Unique
     private int zarya$heldId = -1;
     @Unique
@@ -42,6 +48,11 @@ public abstract class PlayerHoldMixin extends LivingEntity implements NeckHolder
 
     @Override
     protected void positionRider(Entity rider, Entity.MoveFunction move) {
+        if (!Holding.byNeck(rider)) {
+            double rad = Math.toRadians(yBodyRot);
+            Lying.place(rider, getX() + Math.sin(rad) * BEHIND, getY() + SHOULDER, getZ() - Math.cos(rad) * BEHIND, yBodyRot + 90, move);
+            return;
+        }
         float yaw = getYRot();
         if (zarya$heldId != rider.getId() || tickCount - zarya$heldLast > 2) {
             zarya$heldId = rider.getId();
@@ -70,5 +81,10 @@ public abstract class PlayerHoldMixin extends LivingEntity implements NeckHolder
     @Override
     public boolean shouldRiderSit() {
         return false;
+    }
+
+    @Override
+    public Direction getBedOrientation() {
+        return getSleepingPos().isPresent() ? super.getBedOrientation() : null;
     }
 }

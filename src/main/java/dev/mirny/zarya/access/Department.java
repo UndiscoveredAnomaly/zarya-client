@@ -1,12 +1,12 @@
 package dev.mirny.zarya.access;
 
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.util.StringRepresentable;
 
 public enum Department implements StringRepresentable {
     NONE("None", 0x64666C),
     COMMAND("Command", 0x1B67A5),
-    REACTOR_OPERATIONS("Reactor Operations", 0xCECA2B),
     ENGINEERING("Engineering", 0xFFA62B),
     SECURITY("Security", 0xCB0000),
     RESEARCH("Research", 0xC96DBF),
@@ -33,6 +33,13 @@ public enum Department implements StringRepresentable {
     public Department next() {
         Department[] all = values();
         return all[(ordinal() + 1) % all.length];
+    }
+
+    public static Optional<Department> bySavedName(String name) {
+        String key = name.toUpperCase(Locale.ROOT);
+        if (key.equals("REACTOR_OPERATIONS")) return Optional.of(ENGINEERING);
+        for (Department department : values()) if (department.name().equals(key)) return Optional.of(department);
+        return Optional.empty();
     }
 
     @Override

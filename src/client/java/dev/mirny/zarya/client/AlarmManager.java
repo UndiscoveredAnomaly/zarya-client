@@ -22,7 +22,6 @@ public final class AlarmManager {
     private static final float ALARM_VOLUME = 0.8F;
 
     private static final Loop[] LOOPS = {
-            new Loop(ModSounds.ALARM_STARTUP::get, SoundSource.MASTER, ALARM_VOLUME, Snapshot::startupAlarm),
             new Loop(ModSounds.POWERSURGE_ALARM::get, SoundSource.MASTER, ALARM_VOLUME,
                     s -> wantedInControlRoom(s.mrsaAlarm(), ClientZones.in(ZoneKind.REACTOR_CONTROL_ROOM))),
             new Loop(ModSounds.ALARM_REACTOR::get, SoundSource.MASTER, ALARM_VOLUME,

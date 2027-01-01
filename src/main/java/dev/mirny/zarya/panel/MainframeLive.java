@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 
 public final class MainframeLive {
     public static final double MAINFRAME_DOWN_AT = 12;
-    public static final double INTERLOCK_PRESSURE = 18000;
+    public static final double INTERLOCK_PRESSURE = 7600;
     public static final double INTERLOCK_CBL = 90;
     public static final double INTERLOCK_FUEL = 10;
     public static final int INTERLOCK_VENTS = 3;
@@ -110,7 +110,7 @@ public final class MainframeLive {
 
     private static int activeVents(Snapshot s) {
         int n = 0;
-        for (int i = 0; i < ReactorConstants.VENTS; i++) if (s.ventActive(i)) n++;
+        for (int i = 0; i < ReactorConstants.VENTS; i++) if (s.vent(i)) n++;
         return n;
     }
 
@@ -123,9 +123,7 @@ public final class MainframeLive {
     private static double auxLevel(String link, Snapshot s) {
         if (link.startsWith("mrsa_")) return Math.max(0, Math.min(1, s.integrity() / 100)) * (0.9 + 0.1 * unit(link.charAt(5), 6));
         if (link.equals("vent")) {
-            double sum = 0;
-            for (int i = 0; i < ReactorConstants.VENTS; i++) sum += s.ventSpeed()[i];
-            return sum / ReactorConstants.VENTS;
+            return activeVents(s) / (double) ReactorConstants.VENTS;
         }
         double sum = 0;
         for (int i = 0; i < ReactorConstants.PUMPS; i++) if (s.pumpOn(i) && s.powerOn()) sum += s.pumpLevel()[i] / 100;

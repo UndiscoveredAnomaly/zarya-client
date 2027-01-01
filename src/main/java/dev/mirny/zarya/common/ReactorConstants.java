@@ -5,21 +5,12 @@ public final class ReactorConstants {
     public static final int CBLS = 8;
     public static final int PUMPS = 3;
     public static final int RESERVOIR_PUMPS = 3;
-    public static final double RESERVOIR_LOW = 25;
-    public static final double RESERVOIR_PUMP_SPOOL = 5;
-    public static final int MASS_RAILS = 2;
-    public static final double MASS_START_LEVEL = 50;
-    public static final double MASS_WARN = 80;
     public static final int GENERATORS = 2;
     public static final double GEN_SPOOL_UP = 8;
     public static final double GEN_SPOOL_DOWN = 5;
     public static final double GEN_READY = 0.95;
-    public static final double VENT_SPOOL_UP = 10;
-    public static final double VENT_SPOOL_DOWN = 6;
     public static final double AMBIENT = 300;
-    public static final double SEALED_PRESSURE = 2000;
-    public static final double STALL_PRESSURE = 1500;
-    public static final double PURGE_COOLDOWN = 30;
+    public static final double SEALED_PRESSURE = 750;
     public static final double P1_LENGTH = 257.6;
     public static final double P2_LENGTH = 109.1;
     public static final double P3_LENGTH = 250.7;
@@ -29,6 +20,11 @@ public final class ReactorConstants {
     public static final double P4_LOCKDOWN_AT = 44;
     public static final double BOOT_LENGTH = 7.52;
     public static final double MELTDOWN_INTEGRITY = 20;
+    public static final double READING_ERR = -1;
+    public static final double STRESS_HI = 70;
+    public static final double STRESS_TRIP = 75;
+    public static final double STRESS_WEAR = 85;
+    public static final double STRESS_WEAR_UPGRADED = 90;
     public static final double FAIL_FLASH_AT = 30.7;
     public static final double FAIL_WHITE_HOLD = 1.5;
     public static final double FAIL_FADE = 3.0;
@@ -39,10 +35,6 @@ public final class ReactorConstants {
     public static final double BSOD_SETTLE = 0.35;
     public static final double POWER_SCALE = 20;
     public static final double MAX_OUTPUT_MW = 175 * POWER_SCALE;
-    public static final double OC_OUTPUT = 1.0;
-    public static final double OC_FUEL = 0.75;
-    public static final double OC_PRESSURE = 0.5;
-    public static final double OC_STRESS_SHIFT = 500;
     public static final double STRESS_FROM = 100;
     public static final double STRESS_ERR = 1000;
     public static final int FUEL_PORTS = CBLS * 2;
@@ -61,10 +53,6 @@ public final class ReactorConstants {
         if (t >= FAIL_FADE) return 0;
         double u = 1 - t / FAIL_FADE;
         return u * u;
-    }
-
-    public static double maxOutputMw(double overclockFraction) {
-        return MAX_OUTPUT_MW * (1 + OC_OUTPUT * overclockFraction);
     }
 
     public static double laserPercent(double level) {

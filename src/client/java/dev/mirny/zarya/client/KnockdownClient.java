@@ -4,7 +4,6 @@ import dev.mirny.zarya.ZaryaMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.entity.Pose;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -31,6 +30,10 @@ public final class KnockdownClient {
         ScreenShakes.shake(HIT, 1.0);
     }
 
+    static boolean down() {
+        return left > 0;
+    }
+
     private static boolean helpless() {
         return left > 0 || GrabClient.held() || LimpClient.dying();
     }
@@ -41,7 +44,6 @@ public final class KnockdownClient {
         LocalPlayer player = Minecraft.getInstance().player;
         left = player == null || !player.isAlive() ? 0 : left - 1;
         if (player == null) return;
-        player.setForcedPose(left > 0 ? Pose.SWIMMING : null);
         if (left > 0) player.setSprinting(false);
     }
 

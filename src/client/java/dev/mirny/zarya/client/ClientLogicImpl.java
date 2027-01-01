@@ -29,6 +29,11 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void chemGuide(dev.mirny.zarya.common.ChemGuide guide) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new ChemGuideScreen(guide));
+    }
+
+    @Override
     public void requisitionView(boolean open, dev.mirny.zarya.common.RequisitionView view) {
         dev.mirny.zarya.client.comms.RequisitionState.set(view);
     }
@@ -60,6 +65,16 @@ public final class ClientLogicImpl implements ClientLogic {
     @Override
     public void pull(double x, double y, double z, double limit) {
         ClientPull.apply(x, y, z, limit);
+    }
+
+    @Override
+    public void chemBurst(dev.mirny.zarya.net.ChemBurstPayload burst) {
+        BurstEffects.start(burst);
+    }
+
+    @Override
+    public void explosion(dev.mirny.zarya.net.ExplosionPayload explosion) {
+        BurstEffects.explosion(explosion);
     }
 
     @Override
@@ -98,6 +113,11 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
+    public void hallucinationFigure(dev.mirny.zarya.net.HallucinationFigurePayload payload) {
+        ShadowFigure.show(payload);
+    }
+
+    @Override
     public void followSound(net.minecraft.resources.ResourceLocation sound, net.minecraft.sounds.SoundSource source, float volume) {
         net.minecraft.client.Minecraft.getInstance().getSoundManager().play(new net.minecraft.client.resources.sounds.SimpleSoundInstance(sound,
                 source, volume, 1.0F, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom(), false, 0,
@@ -130,8 +150,8 @@ public final class ClientLogicImpl implements ClientLogic {
     }
 
     @Override
-    public void cyclotronDose(float dose, float shake) {
-        CyclotronEffects.dose(dose, shake);
+    public void cyclotronDose(float dose) {
+        CyclotronEffects.dose(dose);
     }
 
     @Override
@@ -295,6 +315,57 @@ public final class ClientLogicImpl implements ClientLogic {
 
     @Override
     public void mrsaTick(dev.mirny.zarya.block.MrsaBE be) {
-        MrsaRenderer.tick(be);
+    }
+
+    @Override
+    public void bodyState(boolean lying, boolean helpless, boolean carrying) {
+        BodyClient.state(lying, helpless, carrying);
+    }
+
+    @Override
+    public void suitSensors(dev.mirny.zarya.common.SuitSensors mode) {
+        CrewSensorsClient.choose(mode);
+    }
+
+    @Override
+    public void drapes(dev.mirny.zarya.net.DrapesPayload view) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.screen instanceof DrapesScreen screen && screen.patient() == view.patient()) screen.update(view);
+        else if (view.open()) mc.setScreen(new DrapesScreen(view));
+    }
+
+    @Override
+    public void crewMonitor(boolean portable, int self, java.util.List<dev.mirny.zarya.common.CrewRow> rows) {
+        CrewState.receive(portable, self, rows);
+    }
+
+    @Override
+    public void screenEffects(dev.mirny.zarya.net.ScreenEffectsPayload effects) {
+        ScreenEffects.set(effects);
+    }
+
+    @Override
+    public void corpseHotbar(java.util.List<net.minecraft.world.item.ItemStack> items) {
+        CorpseViewClient.hotbar(items);
+    }
+
+    @Override
+    public void bodyVitals(dev.mirny.zarya.common.BodyVitals vitals) {
+        BodyVitalsClient.put(vitals);
+    }
+
+    @Override
+    public void vitals(dev.mirny.zarya.common.VitalsReading reading) {
+        VitalsToast.show(reading);
+    }
+
+    @Override
+    public void chemLabel(net.minecraft.core.BlockPos pos, String field, String text) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new ChemLabelScreen(pos, field, text));
+    }
+
+    @Override
+    public void chemReading(dev.mirny.zarya.common.ChemReading reading) {
+        VitalsToast.show(reading);
     }
 }

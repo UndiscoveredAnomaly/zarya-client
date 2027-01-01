@@ -24,10 +24,10 @@ final class ExternalScreen {
         float y1 = Op.bottom(h, footer);
         boolean big = size == MiniMonitorSize.W3H2;
         Op.F[] f = {
-                new Op.F(big ? "OUTSIDE TEMPERATURE  TE-901" : "OUTSIDE TEMPERATURE", String.format(Locale.ROOT, "%+.1f", weather.tempC()), "C", 0),
-                new Op.F(big ? "WIND  WS-902" : "WIND", String.format(Locale.ROOT, "%.1f", weather.windMs()), "M/S " + weather.windDirName(), 0),
-                new Op.F(big ? "VISIBILITY  VI-903" : "VISIBILITY", String.format(Locale.ROOT, "%.1f", weather.visibilityKm()), "KM", 0),
-                new Op.F(big ? "BACKGROUND DOSE  RE-904" : "BACKGROUND DOSE", String.format(Locale.ROOT, "%.2f", weather.dose()), "uSv/H", 0)};
+                new Op.F(big ? "OUTSIDE TEMPERATURE  TE-901" : "OUTSIDE TEMPERATURE", String.format(Locale.ROOT, "%.1f", weather.tempC()), "C", 0),
+                new Op.F(big ? "PRESSURE  PE-902" : "PRESSURE", Op.n0(weather.pressureKpa()), "KPA", 0),
+                new Op.F(big ? "WIND  WS-903" : "WIND", String.format(Locale.ROOT, "%.1f", weather.windMs()), "M/S " + weather.windDirName(), 0),
+                new Op.F(big ? "VISIBILITY  VI-904" : "VISIBILITY", String.format(Locale.ROOT, "%.1f", weather.visibilityKm()), "KM", 0)};
         if (!big) {
             Op.grid(c, 14, y, w - 28, y1 - y, f, size == MiniMonitorSize.W1H2 ? 1 : 2, 12, 26);
             return;

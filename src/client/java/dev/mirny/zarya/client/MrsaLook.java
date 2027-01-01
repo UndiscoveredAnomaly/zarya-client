@@ -6,7 +6,6 @@ import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Outcome;
 import dev.mirny.zarya.common.PurgeTimeline;
 import dev.mirny.zarya.common.ReactorConstants;
-import dev.mirny.zarya.common.StartupTimeline;
 import dev.mirny.zarya.common.Snapshot;
 
 public record MrsaLook(boolean lit, float red, float green, float blue, float intensity, float smoke, float fire, float speed,
@@ -35,25 +34,6 @@ public record MrsaLook(boolean lit, float red, float green, float blue, float in
     private static final float PURGE_SPEED = 4.4F;
     public static final double SHUTDOWN_FADE = 5;
 
-    public static final double ONLINE_FLASH = 3;
-
-    public static MrsaLook forArray(MrsaLook look, Snapshot s, int array, double startupAge) {
-        if (s.mode() != Mode.STARTUP.ordinal() || s.meltdown() != Meltdown.NONE.ordinal() || startupAge < 0) return look;
-        double since = startupAge - StartupTimeline.mrsaAt(array);
-        if (since < 0) return DIM;
-        MrsaLook bright = new MrsaLook(look.lit, look.red, look.green, look.blue, look.intensity, look.smoke, look.fire, look.speed,
-                Math.min(1F, look.bloom * (float) StartupTimeline.bloom(startupAge)));
-        look = bright;
-        if (since >= ONLINE_FLASH || !look.lit) return look;
-        float k = (float) (1 - since / ONLINE_FLASH);
-        k = k * k;
-        return new MrsaLook(true, lerp(look.red, WHITE_BLUE[0], k), lerp(look.green, WHITE_BLUE[1], k), lerp(look.blue, WHITE_BLUE[2], k),
-                lerp(look.intensity, 1F, k), look.smoke, look.fire, look.speed, lerp(look.bloom, FLASH_BLOOM, k));
-    }
-
-    private static final float FLASH_BLOOM = 0.7F;
-    private static final float STARTUP_SMOKE = 1.2F;
-
     public static MrsaLook of(Snapshot s) {
         return of(s, s.bsodAge(), s.purgeAge());
     }
@@ -74,13 +54,6 @@ public record MrsaLook(boolean lit, float red, float green, float blue, float in
         return purgeAge >= 0 && base.lit() ? purged(base, purgeAge) : base;
     }
 
-    private static float startupSmoke(Snapshot s) {
-        if (s.mode() != Mode.STARTUP.ordinal() || s.startupAge() < StartupTimeline.MRSA_AT) return 0F;
-        double rise = Math.min(1, (s.startupAge() - StartupTimeline.MRSA_AT) / 4);
-        double fall = 1 - Math.max(0, Math.min(1, (s.startupAge() - StartupTimeline.PEAK_AT) / (StartupTimeline.LENGTH - StartupTimeline.PEAK_AT)));
-        return (float) (STARTUP_SMOKE * rise * fall);
-    }
-
     private static MrsaLook base(Snapshot s, double p4Age) {
         int meltdown = s.meltdown();
         if (meltdown == Meltdown.NONE.ordinal() && s.mode() == Mode.OFFLINE.ordinal()) return DIM;
@@ -91,7 +64,7 @@ public record MrsaLook(boolean lit, float red, float green, float blue, float in
         float b = (float) (BLUE[2] + (YELLOW[2] - BLUE[2]) * yellow);
 
         if (meltdown == Meltdown.NONE.ordinal()) {
-            return new MrsaLook(true, r, g, b, RUNNING_GLOW, startupSmoke(s), 0, 1, RUNNING_BLOOM);
+            return new MrsaLook(true, r, g, b, RUNNING_GLOW, 0, 0, 1, RUNNING_BLOOM);
         }
 
         float p3 = (float) Math.max(0, Math.min(1, 1 - s.stageTimer() / ReactorConstants.P3_LENGTH));

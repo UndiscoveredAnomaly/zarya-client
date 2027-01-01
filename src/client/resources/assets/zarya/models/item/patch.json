@@ -1,0 +1,198 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/chem/patch"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -108.07,
+        -47.18,
+        179.54
+      ],
+      "translation": [
+        -0.12,
+        1.24,
+        2.14
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -108.07,
+        47.18,
+        -179.54
+      ],
+      "translation": [
+        -0.12,
+        1.24,
+        2.14
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0.0,
+        -29.89,
+        0.0
+      ],
+      "translation": [
+        1.28,
+        3.03,
+        1.21
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0.0,
+        29.89,
+        -0.0
+      ],
+      "translation": [
+        1.28,
+        3.03,
+        1.21
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "zarya:item/patch_style/patch_blank"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "zarya:item/patch_style/patch_brute_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "zarya:item/patch_style/patch_burn_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "zarya:item/patch_style/patch_both"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "zarya:item/patch_style/patch_toxin_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "zarya:item/patch_style/patch_suffocation_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "zarya:item/patch_style/patch_mix"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "zarya:item/patch_style/patch_brute"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "zarya:item/patch_style/patch_burn"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "zarya:item/patch_style/patch_toxin"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "zarya:item/patch_style/patch_suffocation"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "zarya:item/patch_style/patch_monke"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "zarya:item/patch_style/patch_clown"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "zarya:item/patch_style/patch_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "zarya:item/patch_style/patch_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "zarya:item/patch_style/patch_3"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "zarya:item/patch_style/patch_4"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "zarya:item/patch_style/patch_exclaimationpoint"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "zarya:item/patch_style/patch_questionmark"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "zarya:item/patch_style/patch_colonthree"
+    }
+  ]
+}

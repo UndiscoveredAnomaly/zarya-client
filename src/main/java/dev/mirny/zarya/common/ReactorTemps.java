@@ -6,10 +6,10 @@ public final class ReactorTemps {
     public static final double SCALE = 10_000;
     public static final double AMBIENT = ReactorConstants.AMBIENT;
     public static final double AMBIENT_K = AMBIENT;
-    public static final double STALL_K = toKelvin(3000);
-    public static final double LOW_K = toKelvin(4500);
-    public static final double STABLE_K = toKelvin(6500);
-    public static final double HIGH_K = toKelvin(8000);
+    public static final double STALL_K = toKelvin(2500);
+    public static final double LOW_K = toKelvin(5700);
+    public static final double STABLE_K = toKelvin(6620);
+    public static final double HIGH_K = toKelvin(7500);
     public static final double CRITICAL_K = toKelvin(9500);
     public static final double MAX_K = toKelvin(12000);
     public static final double STARTUP_LOW_K = toKelvin(5000);

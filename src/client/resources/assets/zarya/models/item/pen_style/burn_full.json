@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/chem/pen_burn",
+    "layer1": "zarya_ss13:item/chem/pen_tank"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -108.07,
+        -47.18,
+        -90.46
+      ],
+      "translation": [
+        -0.17,
+        1.05,
+        1.72
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -108.07,
+        47.18,
+        90.46
+      ],
+      "translation": [
+        -0.17,
+        1.05,
+        1.72
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0.0,
+        -29.89,
+        90.0
+      ],
+      "translation": [
+        1.33,
+        2.98,
+        1.24
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0.0,
+        29.89,
+        -90.0
+      ],
+      "translation": [
+        1.33,
+        2.98,
+        1.24
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    }
+  }
+}

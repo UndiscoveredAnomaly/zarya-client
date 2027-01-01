@@ -11,6 +11,12 @@
         },
         {
             "name": "Sampler1"
+        },
+        {
+            "name": "Sampler2"
+        },
+        {
+            "name": "Sampler3"
         }
     ],
     "uniforms": [
@@ -116,11 +122,31 @@
             ]
         },
         {
-            "name": "Time",
+            "name": "Layers",
+            "type": "float",
+            "count": 4,
+            "values": [
+                7,
+                1,
+                3,
+                0
+            ]
+        },
+        {
+            "name": "Seeds",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1,
+                2
+            ]
+        },
+        {
+            "name": "Shutter",
             "type": "float",
             "count": 1,
             "values": [
-                0
+                0.1
             ]
         },
         {
@@ -169,6 +195,17 @@
             "count": 1,
             "values": [
                 0.8
+            ]
+        },
+        {
+            "name": "Probe",
+            "type": "float",
+            "count": 4,
+            "values": [
+                0,
+                1,
+                -1,
+                -0.1
             ]
         }
     ]

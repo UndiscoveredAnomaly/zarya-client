@@ -32,7 +32,7 @@ public final class CyclotronRecipes {
             new Phase("FUSE", 18, 8, 4200, 4700),
             new Phase("QUENCH", 18, 8, 700, 1000)));
 
-    private static final Recipe REACTIVE = new Recipe(CellType.REACTIVE, "REACTIVE CELL", 2500, 2.5, 0, true, List.of(
+    private static final Recipe REACTIVE = new Recipe(CellType.REACTIVE, "REACTIVE CELL", 1500, 2.5, 0, true, List.of(
             new Phase("PRIME", 15, 7, 1300, 1450),
             new Phase("IONISE", 15, 7, 2400, 2650),
             new Phase("CRACK", 15, 7, 3450, 3650),

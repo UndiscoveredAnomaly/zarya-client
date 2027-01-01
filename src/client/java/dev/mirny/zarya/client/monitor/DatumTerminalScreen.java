@@ -60,7 +60,7 @@ final class DatumTerminalScreen {
         table(c, row++, x, origin, scale, "FUEL", Double.isNaN(s.fuel()) ? "ERR" : String.format(Locale.ROOT, "%.0f %%", s.fuel()),
                 Double.isNaN(s.fuel()) || s.fuel() < 20 ? TerminalText.AMBER : TerminalText.GREEN,
                 "COOLANT", String.format(Locale.ROOT, "%.0f %%", s.coolant()), TerminalText.WHITE);
-        String mass = String.format(Locale.ROOT, "R1 %.0f%%  R2 %.0f%%", s.massLevel()[0], s.massLevel()[1]);
+        String mass = String.format(Locale.ROOT, "%.0f %%", s.massLevel());
         table(c, row++, x, origin, scale, "M.A.S.S.", mass, TerminalText.WHITE,
                 "OUTPUT", String.format(Locale.ROOT, "%.0f MW", s.powerMw()), TerminalText.WHITE);
         float y = TerminalText.line(row, origin, scale);

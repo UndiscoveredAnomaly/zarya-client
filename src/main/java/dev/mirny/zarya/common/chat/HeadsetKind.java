@@ -6,7 +6,6 @@ public enum HeadsetKind {
     COMMAND("headset_command", false),
     COMMAND_ALT("headset_command_alt", true),
     ENGINEERING("headset_engineering", false),
-    REACTOR_OPS("headset_reactor_ops", false),
     RESEARCH("headset_research", false),
     SECURITY("headset_security", false),
     MEDICAL("headset_medical", false),

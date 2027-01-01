@@ -62,10 +62,23 @@ public interface ServerLogic {
         }
     }
 
+    default double columnReach(Level level, boolean upper) {
+        return ColumnShape.PARKED;
+    }
+
     default void coreTick(Level level, BlockPos pos) {
     }
 
+    default void suitSensors(net.minecraft.server.level.ServerPlayer player, SuitSensors mode) {
+    }
+
     default void tabletAction(IPayloadContext context, dev.mirny.zarya.net.TabletActionPayload payload) {
+    }
+
+    default void surgeryConsole(dev.mirny.zarya.block.SurgeryConsoleBE console) {
+    }
+
+    default void drape(IPayloadContext context, dev.mirny.zarya.net.DrapePayload payload) {
     }
 
     default void commsAction(IPayloadContext context, dev.mirny.zarya.net.CommsActionPayload payload) {
@@ -153,6 +166,10 @@ public interface ServerLogic {
     }
 
     default void cblExhaustTick(Level level, BlockPos pos, BlockState state, CblExhaustBE be) {
+    }
+
+    default InteractionResult stationClick(ConsoleBlock block, dev.mirny.zarya.panel.Station.Touch touch, ConsoleBE console, Level level, BlockPos pos, Player player) {
+        return InteractionResult.PASS;
     }
 
     default InteractionResult consoleClick(ConsoleBlock block, int index, ConsoleBE console, float b, Level level, BlockPos pos, Player player) {
@@ -290,7 +307,7 @@ public interface ServerLogic {
     default void readerConfigSave(IPayloadContext context, dev.mirny.zarya.access.ReaderConfigData data) {
     }
 
-    default InteractionResult keycardAuthPress(dev.mirny.zarya.block.KeycardAuthBE be, Level level, BlockPos pos, Player player, dev.mirny.zarya.common.AlertCode code) {
+    default InteractionResult keycardAuthPress(dev.mirny.zarya.block.KeycardAuthBE be, Level level, BlockPos pos, Player player, dev.mirny.zarya.common.AuthAction code) {
         return InteractionResult.PASS;
     }
 
@@ -304,6 +321,9 @@ public interface ServerLogic {
     }
 
     default void inspectRequest(IPayloadContext context, int targetId, boolean full) {
+    }
+
+    default void leaveCorpse(IPayloadContext context) {
     }
 
     default void grabAction(IPayloadContext context, int action, int targetId) {
@@ -320,5 +340,45 @@ public interface ServerLogic {
     }
 
     default void crossingRemoved(Level level, BlockPos pos) {
+    }
+
+    default void analyze(Player medic, net.minecraft.world.entity.Entity patient, boolean chemicals) {
+    }
+
+    default void stretcherUse(dev.mirny.zarya.entity.StretcherEntity stretcher, Player player) {
+    }
+
+    default void organ(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.Level level) {
+    }
+
+    default void medicalUse(Player medic, net.minecraft.world.InteractionHand hand) {
+    }
+
+    default void chemUse(Player player) {
+    }
+
+    default void hypoUse(Player player, boolean inject) {
+    }
+
+    default void hypoVial(Player player, boolean loading) {
+    }
+
+    default void chemTick(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.Entity holder) {
+    }
+
+    default void chemGuide(Player player) {
+    }
+
+    default void chemLabel(Player player, net.minecraft.core.BlockPos pos, String field, String text) {
+    }
+
+    default void openPouch(Player player, net.minecraft.world.InteractionHand hand) {
+    }
+
+    default void packKit(net.minecraft.world.item.ItemStack stack) {
+    }
+
+    default boolean holdsPaddles(Player player) {
+        return true;
     }
 }

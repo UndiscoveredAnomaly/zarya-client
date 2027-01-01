@@ -4,7 +4,6 @@ public enum RadioChannel {
     COMMON(';', "Common"),
     COMMAND('c', "Command"),
     ENGINEERING('e', "Engineering"),
-    REACTOR_OPS('r', "Reactor Ops"),
     REQUISITIONS('u', "Requisitions"),
     MEDICAL('m', "Medical"),
     CENTRAL_COMMAND('y', "Central Command"),

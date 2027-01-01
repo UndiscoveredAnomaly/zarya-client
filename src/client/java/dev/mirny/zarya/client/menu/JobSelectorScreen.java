@@ -26,14 +26,13 @@ public final class JobSelectorScreen extends Screen {
 
     private static final List<List<Section>> COLUMNS = List.of(
             List.of(new Section("Command", Department.COMMAND, List.of(IdJob.SITE_DIRECTOR, IdJob.EXECUTIVE_OFFICER, IdJob.RESEARCH_DIRECTOR,
-                    IdJob.CHIEF_ENGINEER, IdJob.CHIEF_MEDICAL_OFFICER, IdJob.HEAD_SECURITY, IdJob.HEAD_REACTOR_OPERATIONS, IdJob.REQUISITIONS_LEAD))),
-            List.of(new Section("Reactor Operations", Department.REACTOR_OPERATIONS, List.of(IdJob.HEAD_REACTOR_OPERATIONS, IdJob.REACTOR_OPERATOR, IdJob.REACTOR_TECHNICIAN)),
-                    new Section("Engineering", Department.ENGINEERING, List.of(IdJob.CHIEF_ENGINEER, IdJob.ENGINEER, IdJob.TECHNICAL_ASSISTANT))),
+                    IdJob.CHIEF_ENGINEER, IdJob.CHIEF_MEDICAL_OFFICER, IdJob.HEAD_SECURITY, IdJob.REQUISITIONS_LEAD))),
+            List.of(new Section("Engineering", Department.ENGINEERING, List.of(IdJob.CHIEF_ENGINEER, IdJob.REACTOR_OPERATOR, IdJob.ENGINEER, IdJob.TECHNICAL_ASSISTANT)),
+                    new Section("Logistics", Department.REQUISITIONS, List.of(IdJob.REQUISITIONS_LEAD, IdJob.REQUISITIONS_TECHNICIAN))),
             List.of(new Section("R&D", Department.RESEARCH, List.of(IdJob.RESEARCH_DIRECTOR, IdJob.SCIENTIST, IdJob.INTERN)),
                     new Section("Residential / Service", Department.SERVICE, List.of(IdJob.FACILITY_TECHNICIAN, IdJob.MESS_TECHNICIAN, IdJob.JANITORIAL))),
             List.of(new Section("Security", Department.SECURITY, List.of(IdJob.HEAD_SECURITY, IdJob.SECURITY_OFFICER, IdJob.SECURITY_CADET)),
-                    new Section("Medical", Department.MEDICAL, List.of(IdJob.CHIEF_MEDICAL_OFFICER, IdJob.MEDICAL_DOCTOR, IdJob.MEDICAL_RESIDENT)),
-                    new Section("Logistics", Department.REQUISITIONS, List.of(IdJob.REQUISITIONS_LEAD, IdJob.REQUISITIONS_TECHNICIAN))));
+                    new Section("Medical", Department.MEDICAL, List.of(IdJob.CHIEF_MEDICAL_OFFICER, IdJob.MEDICAL_DOCTOR, IdJob.CHEMIST, IdJob.MEDICAL_RESIDENT))));
 
     private static final int WHITE = 0xFFF1EDE6;
     private static final int GREY = 0xFF8F8A80;
@@ -169,6 +168,7 @@ public final class JobSelectorScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
         Theme.drawBackground(g, width, height, 1f);
+        g.fill(0, 0, width, height, Theme.LIST_WASH);
     }
 
     @Override
@@ -208,7 +208,7 @@ public final class JobSelectorScreen extends Screen {
     private void drawHeader(GuiGraphics g, float s, Section section, Rect r) {
         int open = 0;
         for (IdJob job : section.jobs()) if (takeable(job)) open++;
-        float em = 21 * s;
+        float em = 17 * s;
         float base = r.y() + r.h() * 0.66f;
         MenuText.draw(g, section.title().toUpperCase(Locale.ROOT), r.x() + 24 * s, base, em, 0.18f, WHITE);
         double h = section.department().ordinal() < data.departments().length ? data.departments()[section.department().ordinal()] : 0;
@@ -282,7 +282,7 @@ public final class JobSelectorScreen extends Screen {
         int bar = Math.max(2, Math.round(4 * s));
         g.fill(button.x(), button.y(), button.x() + bar, button.y() + button.h(), dim << 24 | 0xFFFFFF);
         g.fill(button.x(), button.y() + button.h() - 2, button.x() + button.w(), button.y() + button.h(), dim << 24 | 0xFFFFFF);
-        MenuText.draw(g, label, button.x() + 30 * s, button.y() + 52 * s, 40 * s, 0.22f, dim << 24 | 0xF1EDE6);
+        MenuText.draw(g, label, button.x() + 30 * s, button.y() + 52 * s, (can ? 40 : 28) * s, 0.22f, dim << 24 | 0xF1EDE6);
         if (can) MenuText.draw(g, "PRESS ENTER", button.x() + 30 * s, button.y() + 78 * s, 13 * s, 0.22f, GREY);
     }
 }

@@ -151,15 +151,15 @@ public final class PurgeTimeline {
         }
         add(l, breakerAt(ReactorConstants.BREAKERS - 1) + 1.2, "ALL 8 BREAKER SETS CONFIRMED", "OK", Tone.OK);
 
-        add(l, MASS_START, String.format(Locale.ROOT, "M.A.S.S. RAILS: SETTING %.0f%% CAPACITY. " + DAMAGE, MASS_TARGET), null, Tone.WARN);
-        add(l, MASS_START + 2, "M.A.S.S. RAILS CHARGING", null, Tone.INFO);
-        add(l, MASS_START + massStressAt(2 * ReactorConstants.STRESS_FROM), "M.A.S.S. RAIL STRESS AT 200%", null, Tone.WARN);
-        add(l, MASS_START + 4.5, "M.A.S.S. RAILS AT 100% CAPACITY", null, Tone.INFO);
-        add(l, MASS_START + massStressAt(5 * ReactorConstants.STRESS_FROM), "M.A.S.S. RAIL STRESS AT 500%", null, Tone.WARN);
-        add(l, MASS_START + 7, "M.A.S.S. RAILS AT 200% CAPACITY", null, Tone.INFO);
-        add(l, MASS_START + MASS_RAMP, "M.A.S.S. RAIL STRESS AT 1000%", null, Tone.WARN);
-        add(l, MASS_START + MASS_RAMP + 0.5, "M.A.S.S. RAILS", "NOMINAL", Tone.OK);
-        add(l, MASS_START + MASS_RAMP + 1.2, "M.A.S.S. RAIL STRESS SENSORS", "ERR", Tone.WARN);
+        add(l, MASS_START, String.format(Locale.ROOT, "M.A.S.S.: SETTING %.0f%% CAPACITY. " + DAMAGE, MASS_TARGET), null, Tone.WARN);
+        add(l, MASS_START + 2, "M.A.S.S. CHARGING", null, Tone.INFO);
+        add(l, MASS_START + massStressAt(2 * ReactorConstants.STRESS_FROM), "M.A.S.S. STRESS AT 200%", null, Tone.WARN);
+        add(l, MASS_START + 4.5, "M.A.S.S. AT 100% CAPACITY", null, Tone.INFO);
+        add(l, MASS_START + massStressAt(5 * ReactorConstants.STRESS_FROM), "M.A.S.S. STRESS AT 500%", null, Tone.WARN);
+        add(l, MASS_START + 7, "M.A.S.S. AT 200% CAPACITY", null, Tone.INFO);
+        add(l, MASS_START + MASS_RAMP, "M.A.S.S. STRESS AT 1000%", null, Tone.WARN);
+        add(l, MASS_START + MASS_RAMP + 0.5, "M.A.S.S.", "NOMINAL", Tone.OK);
+        add(l, MASS_START + MASS_RAMP + 1.2, "M.A.S.S. STRESS SENSORS", "ERR", Tone.WARN);
         add(l, HDEF_START, String.format(Locale.ROOT, "HDEF: SETTING %.0f%% CAPACITY", HDEF_TARGET), null, Tone.WARN);
         add(l, HDEF_START + 2, "HDEF CHARGING", null, Tone.INFO);
         add(l, HDEF_START + 5, "HDEF AT 200% CAPACITY", null, Tone.INFO);

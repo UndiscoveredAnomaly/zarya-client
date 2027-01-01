@@ -1,6 +1,8 @@
 package dev.mirny.zarya.client;
 
+import dev.mirny.zarya.ClientPlant;
 import dev.mirny.zarya.ClientState;
+import dev.mirny.zarya.common.PlantValue;
 import dev.mirny.zarya.common.Meltdown;
 import dev.mirny.zarya.common.Mode;
 import dev.mirny.zarya.common.Outcome;
@@ -8,7 +10,6 @@ import dev.mirny.zarya.common.PurgeTimeline;
 import dev.mirny.zarya.common.ReactorConstants;
 import dev.mirny.zarya.common.ReactorTemps;
 import dev.mirny.zarya.common.ShutdownTimeline;
-import dev.mirny.zarya.common.StartupTimeline;
 import dev.mirny.zarya.common.Snapshot;
 
 public record CoreLook(boolean lit, float unrest, boolean startup, float bright, float lens, float scale, float ejecta, float infall,
@@ -30,7 +31,10 @@ public record CoreLook(boolean lit, float unrest, boolean startup, float bright,
 
     public static final double LENS_FADE_IN = 6;
     public static final float[] RIM = {0.475F, 0.685F, 1F};
-    public static final float STARTUP_UNREST = 0.8F;
+    public static final double CORE_LIT = 2;
+    public static final double CORE_FULL = 3.9;
+    public static final double BALL = 5;
+    public static final double SPARK = 0.03;
     public static final float MAX_UNREST = 3F;
     public static final int FLARES = 8;
 
@@ -38,32 +42,23 @@ public record CoreLook(boolean lit, float unrest, boolean startup, float bright,
     private static final float[] SPEED = {0.25F, 0.8F, 1.2F, 1.8F};
 
     public static CoreLook of(Snapshot s, double purgeAge) {
-        return of(s, purgeAge, s.startupAge());
+        return of(s, purgeAge, s.meltdown() == Meltdown.P4.ordinal() ? ReactorConstants.P4_LENGTH - s.stageTimer() : Double.NEGATIVE_INFINITY);
     }
 
-    public static CoreLook of(Snapshot s, double purgeAge, double startupAge) {
-        return of(s, purgeAge, startupAge, s.meltdown() == Meltdown.P4.ordinal() ? ReactorConstants.P4_LENGTH - s.stageTimer() : Double.NEGATIVE_INFINITY);
+    public static CoreLook of(Snapshot s, double purgeAge, double p4Clock) {
+        return of(s, purgeAge, p4Clock, s.shutdownAge());
     }
 
-    public static CoreLook of(Snapshot s, double purgeAge, double startupAge, double p4Clock) {
-        return of(s, purgeAge, startupAge, p4Clock, s.shutdownAge());
-    }
-
-    public static CoreLook of(Snapshot s, double purgeAge, double startupAge, double p4Clock, double shutdownAge) {
+    public static CoreLook of(Snapshot s, double purgeAge, double p4Clock, double shutdownAge) {
         if (s.outcome() == Outcome.KABOOM.ordinal()) return OFF;
         if (purgeAge >= PurgeTimeline.SHUTDOWN_AT) return OFF;
         if (s.lasersDisengaged() && shutdownAge >= ShutdownTimeline.CORE_OUT_AT) return OFF;
         int meltdown = s.meltdown();
         boolean melting = meltdown != Meltdown.NONE.ordinal();
         int mode = s.mode();
-        boolean starting = mode == Mode.STARTUP.ordinal() && !melting;
-        boolean lit = mode == Mode.RUNNING.ordinal() || starting && StartupTimeline.coreLit(startupAge)
+        boolean lit = !melting && s.coreLit()
                 || melting && mode != Mode.OFFLINE.ordinal();
         if (!lit) return OFF;
-        if (starting) {
-            return new CoreLook(true, (float) Math.max(0, Math.min(1, (s.temp() - ReactorTemps.STARTUP_LOW_K) / ReactorTemps.STARTUP_SPAN_K)) * STARTUP_UNREST, true,
-                    (float) StartupTimeline.bloom(startupAge), 1F);
-        }
         if (melting && meltdown == Meltdown.P4.ordinal()) return atP4(p4Clock);
         float dim = (float) ShutdownTimeline.coreDim(shutdownAge, s.shutdownResult());
         return new CoreLook(true, unrest(s) * dim, false, 1F, lens(s), 1F, 1F, 0F, 0F, 0F, 0F, dim);
@@ -80,7 +75,15 @@ public record CoreLook(boolean lit, float unrest, boolean startup, float bright,
         double clock = CoreSettings.clock();
         if (!Double.isNaN(clock)) return atP4(clock);
         if (test >= 0) return new CoreLook(true, test, false, 1F, test >= 2F ? 1F : 0F);
-        return of(ClientState.get(), ClientState.purgeAge(), ClientState.startupAge(), ClientState.p4Clock(), ClientState.shutdownAge());
+        Snapshot s = ClientState.get();
+        CoreLook look = of(s, ClientState.purgeAge(), ClientState.p4Clock(), ClientState.shutdownAge());
+        return look.lit && s.meltdown() == Meltdown.NONE.ordinal() ? look.sized(ClientPlant.shown(PlantValue.CORE_SIZE)) : look;
+    }
+
+    CoreLook sized(double metres) {
+        double ball = metres <= CORE_LIT ? metres : CORE_LIT + (metres - CORE_LIT) * (BALL - CORE_LIT) / (CORE_FULL - CORE_LIT);
+        float to = (float) Math.max(SPARK, Math.min(1, ball / BALL));
+        return new CoreLook(lit, unrest, startup, bright, lens, to, ejecta, infall, disk, diskOuter, horizon, dim);
     }
 
     private static float lens(Snapshot s) {

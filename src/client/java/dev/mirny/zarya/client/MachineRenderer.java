@@ -31,6 +31,15 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
     private static final double DOOR_SPEED = 0.18;
     private static final double FAN_SPEED = 37;
     private static final float MODULE_SLIDE = 8;
+    private static final double PRESS_TRAVEL = 1.4;
+    private static final double PRESS_SPEED = Math.PI / 10;
+    private static final double CANOPY_TRAVEL = 15.4;
+    private static final double TRAY_TRAVEL = 22;
+    private static final int BLINK = 20;
+    private static final float LIQUID_FULL = 1.8F;
+    private static final int LIQUID_ALPHA = 0xD0000000;
+    private static final int VAT_ALPHA = 0x90000000;
+    private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
 
     public MachineRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -47,8 +56,8 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
     }
 
     private static boolean door(String part) {
-        return part.startsWith("door_") || part.startsWith("cabinet_door") || part.equals("maintenance_panel")
-                || part.equals("pipe_good") || part.equals("pipe_cracked") || part.startsWith("casing_");
+        return part.equals("door") || part.equals("stock_door") || part.startsWith("door_") || part.startsWith("cabinet_door") || part.equals("maintenance_panel")
+                || part.equals("pipe_good") || part.equals("pipe_cracked") || part.startsWith("casing_") || part.startsWith("canopy") || part.equals("tray") || part.equals("body_bag") || part.startsWith("beaker_vat");
     }
 
     @Override
@@ -66,9 +75,10 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
         boolean first = Double.isNaN(be.spinAt);
         be.spinAt = now;
         if (be.running()) be.spin = (be.spin + step * FAN_SPEED) % 360;
-        String[] doors = kind == MachineKind.TRANSFORMER ? new String[]{"cabinet_door"} : new String[]{"door_controls", "door_engine"};
+        String[] doors = kind == MachineKind.TRANSFORMER ? new String[]{"cabinet_door"} : kind == MachineKind.CHEM_DISPENSER ? new String[]{"stock_door"} : kind == MachineKind.MORGUE_DRAWER ? new String[]{"door", "tray"} : kind == MachineKind.CRYO_SLEEPER ? new String[]{"canopy"} : cupboard(kind) ? new String[]{"door"} : new String[]{"door_controls", "door_engine"};
+        if (kind == MachineKind.ORGAN_GROWER) doors = new String[0];
         for (int i = 0; i < doors.length; i++) {
-            double target = be.open(doors[i]) ? 1 : 0;
+            double target = kind == MachineKind.MORGUE_DRAWER ? morgue(be, i) : be.open(doors[i]) ? 1 : 0;
             be.shownDoor[i] = first ? target : be.shownDoor[i] + (target - be.shownDoor[i]) * (1 - Math.exp(-step * DOOR_SPEED));
         }
 
@@ -86,20 +96,38 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
         pose.mulPose(Axis.YP.rotationDegrees(quarter * 90F));
         pose.translate(-(shape.anchorI * 16 + 8) / 16F, 0, -(shape.anchorK * 16 + 8) / 16F);
         pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
-        int glass = model.part("cabinet_door_glass");
+        String pane = cupboard(kind) ? "door" : "cabinet_door_glass";
+        int glass = model.part(pane);
         Labels.draw(kind.model, "static", pose.last(), buffers, light(level, anchor, shape, quarter, "static"));
+        if (detail) OrganModels.draw(be, pose, buffers, light(level, anchor, shape, quarter, "static"), step);
         boolean nuke = kind == MachineKind.SELF_DESTRUCT;
         for (int p = 0; p < model.partNames.length; p++) {
             String part = model.partNames[p];
-            if (p == glass || part.equals("static") || be.hidden(part) || !detail && !door(part) && !part.equals("status_light")
+            if (p == glass || part.equals("static") || be.hidden(part) || part.startsWith("light_") && !be.open(part) || kind == MachineKind.MORGUE_DRAWER && shut(be, level, part) || !detail && !door(part) && !part.equals("status_light")
                     || covered(be, kind, part) || nuke && NukeRender.hidden(part)) continue;
             draw(be, model, p, pose, buffers, light(level, anchor, shape, quarter, part), channel, module);
         }
         if (nuke && detail) NukeRender.screen(pose, buffers);
-        if (glass >= 0 && !be.hidden("cabinet_door_glass")) {
-            draw(be, model, glass, pose, buffers, light(level, anchor, shape, quarter, "cabinet_door_glass"), channel, module);
+        if (glass >= 0 && !be.hidden(pane)) {
+            draw(be, model, glass, pose, buffers, light(level, anchor, shape, quarter, pane), channel, module);
         }
+        if (distance <= ChemDisplays.RANGE) ChemDisplays.draw(be, pose, buffers);
         pose.popPose();
+    }
+
+    private static boolean shut(MachineBE be, Level level, String part) {
+        if (part.equals("light_green")) return Math.floorMod(level.getGameTime(), BLINK) >= BLINK / 2;
+        return (part.equals("tray") || part.equals("body_bag")) && be.shownDoor[0] < 0.001;
+    }
+
+    private static double morgue(MachineBE be, int part) {
+        boolean open = be.open("door");
+        if (part == 0) return open || be.shownDoor[1] > 0.15 ? 1 : 0;
+        return open && be.shownDoor[0] > 0.6 ? 1 : 0;
+    }
+
+    private static boolean cupboard(MachineKind kind) {
+        return kind == MachineKind.FIRST_AID_CABINET || kind == MachineKind.BLOOD_FRIDGE;
     }
 
     private static boolean covered(MachineBE be, MachineKind kind, String part) {
@@ -131,14 +159,36 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
         else if (part.equals("door_controls")) swing(pose, pivot, -115 * be.shownDoor[0]);
         else if (part.equals("door_engine")) swing(pose, pivot, -115 * be.shownDoor[1]);
         else if (part.startsWith("cabinet_door")) swing(pose, be.kind().shape().pivot("cabinet_door"), 115 * be.shownDoor[0]);
+        else if (part.equals("stock_door")) swing(pose, pivot, 110 * be.shownDoor[0]);
+        else if (part.equals("press_head") && be.running()) pose.translate(0, -PRESS_TRAVEL * Math.abs(Math.sin(be.spinAt * PRESS_SPEED)), 0);
+        else if (part.equals("door")) swing(pose, pivot, -115 * be.shownDoor[0]);
+        else if (be.kind() == MachineKind.MORGUE_DRAWER && (part.equals("tray") || part.equals("body_bag"))) pose.translate(0, 0, -TRAY_TRAVEL * be.shownDoor[1]);
+        else if (part.equals("canopy")) pose.translate(0, CANOPY_TRAVEL * be.shownDoor[0], 0);
         else if (part.startsWith("contact_module")) pose.translate(0, 0, module);
         else if (part.startsWith("fan_")) swing(pose, pivot, be.spin);
         else if (part.equals("disk_latch_left") && be.open(part)) pose.translate(LATCH_TRAVEL, 0, 0);
         else if (part.equals("disk_latch_right") && be.open(part)) pose.translate(-LATCH_TRAVEL, 0, 0);
-        boolean translucent = part.equals("cabinet_door_glass");
-        for (int t = 0; t < model.textures.length; t++) {
+        boolean vessel = part.startsWith("beaker_") || part.startsWith("vial");
+        if (vessel && part.endsWith("_liquid")) {
+            boolean vat = be.kind() == MachineKind.ORGAN_GROWER;
+            float tall = Math.max(0.02F, be.liquid() * (vat ? 1 : LIQUID_FULL));
+            pose.translate(0, pivot[1], 0);
+            pose.scale(1, tall, 1);
+            pose.translate(0, -pivot[1], 0);
+            for (float[] quads : model.parts[p]) {
+                if (quads.length > 0) PanelRenderer.write(buffers.getBuffer(RenderType.entityTranslucent(WHITE)), pose.last(), quads, 0, 0, 0, null, 0, 0, light, (vat ? VAT_ALPHA : LIQUID_ALPHA) | be.liquidColor());
+            }
+            pose.popPose();
+            return;
+        }
+        boolean paned = cupboard(be.kind()) && part.equals("door") || part.startsWith("canopy");
+        for (int n = 0; n < model.textures.length * (paned ? 2 : 1); n++) {
+            int t = n % model.textures.length;
             float[] quads = model.parts[p][t];
             if (quads.length == 0) continue;
+            boolean clear = paned && (model.textureNames[t].equals("glass") || model.textureNames[t].equals("glass_cryo"));
+            if (paned && clear != n >= model.textures.length) continue;
+            boolean translucent = clear || vessel || part.equals("splash_guard") || part.equals("cabinet_door_glass") || model.textureNames[t].startsWith("item_gl");
             if (glow != 0 && model.textureNames[t].equals("lamps")) {
                 PanelRenderer.write(buffers.getBuffer(ZaryaRenderTypes.glass()), pose.last(), quads, 0, 0, 0, null, 0, 0, LightTexture.FULL_BRIGHT, glow);
                 if (NukeRender.shines(glow)) Glow.submit(pose.last().pose(), quads, glow);
@@ -146,7 +196,7 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
             }
             ResourceLocation texture = texture(model, t, channel);
             VertexConsumer vc = buffers.getBuffer(translucent ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture));
-            boolean lit = model.emissive[t] || part.equals("channel") && be.running();
+            boolean lit = model.emissive[t] || part.startsWith("light_") || part.equals("channel") && be.running();
             PanelRenderer.write(vc, pose.last(), quads, 0, 0, 0, null, 0, 0, lit ? LightTexture.FULL_BRIGHT : light);
         }
         Labels.draw(be.kind().model, part, pose.last(), buffers, light);

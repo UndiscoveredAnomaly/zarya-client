@@ -23,7 +23,6 @@ public enum AccessFlag {
     DIRECTOR("Site Director"),
     VAULT("Vault"),
     TELECOM("Telecom"),
-    REACTOR_HEAD("Reactor Ops Head"),
     ENGINEERING_HEAD("Chief Engineer"),
     SECURITY_HEAD("Security Head"),
     RESEARCH_HEAD("Research Director"),
@@ -33,7 +32,8 @@ public enum AccessFlag {
     SUPPLY_CONSOLE("Supply Console"),
     CENTRAL_COMMAND("Central Command"),
     ELECTRICAL("Electrical"),
-    COOLANT_HALL("Coolant Hall");
+    COOLANT_HALL("Coolant Hall"),
+    CHEMISTRY("Chemistry");
 
     private final String displayName;
 
@@ -53,6 +53,7 @@ public enum AccessFlag {
         if (key.equals("personnel")) return Optional.of(XO);
         if (key.equals("reactor_hall")) return Optional.of(REACTOR_CHAMBER);
         if (key.equals("codes")) return Optional.of(ADMIN);
+        if (key.equals("reactor_head")) return Optional.of(ENGINEERING_HEAD);
         for (AccessFlag flag : values()) if (flag.key().equals(key)) return Optional.of(flag);
         return Optional.empty();
     }

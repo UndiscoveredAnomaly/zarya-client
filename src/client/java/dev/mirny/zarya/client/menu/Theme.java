@@ -16,6 +16,7 @@ public final class Theme {
     static final int CREAM = 0xF1EDE6;
     static final int LABEL = 0x8F8A80;
     static final int BUTTON = 0xD9D4CB;
+    static final int LIST_WASH = 0xB3000000;
     static final float HEADING_EM = 92f;
     static final float HEADING_SPACING = 0.2f;
 

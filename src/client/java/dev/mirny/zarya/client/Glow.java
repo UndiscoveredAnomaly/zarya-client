@@ -265,6 +265,9 @@ public final class Glow {
         } else {
             return t;
         }
+        GlStateManager._bindTexture(t.getColorTextureId());
+        GlStateManager._texImage2D(TEXTURE_2D, 0, GL11.GL_RGB10_A2, width, height, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, null);
+        GlStateManager._bindTexture(0);
         t.setClearColor(0F, 0F, 0F, 0F);
         t.setFilterMode(GL11.GL_LINEAR);
         return t;

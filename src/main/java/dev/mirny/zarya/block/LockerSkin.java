@@ -5,7 +5,7 @@ public enum LockerSkin {
     SECURE("locker_secure", "Secure Locker", true),
     SITE_DIRECTOR("locker_site_director", "Site Director Locker", true),
     EXECUTIVE_OFFICER("locker_executive_officer", "Executive Officer Locker", true),
-    HEAD_REACTOR_OPERATIONS("locker_head_reactor_operations", "Head of Reactor Operations Locker", true),
+    REACTOR_OPERATOR("locker_head_reactor_operations", "Reactor Operator Locker", true),
     CHIEF_ENGINEER("locker_chief_engineer", "Chief Engineer Locker", true),
     HEAD_SECURITY("locker_head_security", "Head of Security Locker", true),
     RESEARCH_DIRECTOR("locker_research_director", "Research Director Locker", true),

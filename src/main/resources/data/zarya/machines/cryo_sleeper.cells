@@ -1,0 +1,17 @@
+size 2 3 1
+cell 0 0 0 0 0 0 16 16 16
+cell 0 1 0 0 0 1 16 16 16
+cell 0 2 0 0 0 0 16 15 16
+cell 1 0 0 0 0 0 16 16 16
+cell 1 1 0 0 0 1 16 16 16
+cell 1 2 0 0 0 0 16 15 16
+part canopy 5.300 11.530 0.193 26.700 27.600 10.500
+part canopy_fixed 6.150 26.900 2.100 25.850 43.000 10.500
+part light_inside 6.930 13.500 10.850 25.070 41.300 11.550
+part light_occupied 15.520 6.670 0.560 16.180 7.330 0.700
+part light_vacant 20.920 6.670 0.560 21.580 7.330 0.700
+pivot canopy 16.000 11.500 10.500
+pivot canopy_fixed 16.000 0.000 8.000
+pivot light_inside 16.000 0.000 8.000
+pivot light_occupied 16.000 0.000 8.000
+pivot light_vacant 16.000 0.000 8.000

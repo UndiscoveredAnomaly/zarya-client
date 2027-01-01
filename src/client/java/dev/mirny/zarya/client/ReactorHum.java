@@ -61,7 +61,7 @@ public final class ReactorHum {
             level = now;
         }
         Snapshot s = ClientState.get();
-        boolean audible = ReactorHumLook.audible(s, ClientState.startupAge(), ClientState.p4Clock());
+        boolean audible = ReactorHumLook.audible(s, ClientState.p4Clock());
         if (!audible && HUMS.isEmpty()) return;
         if (ticks++ % RESCAN_TICKS == 0 || audible && HUMS.isEmpty() && FOUND.isEmpty()) scan(now, mc.player.chunkPosition());
         var sounds = mc.getSoundManager();

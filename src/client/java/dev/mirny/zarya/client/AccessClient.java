@@ -22,6 +22,7 @@ public final class AccessClient {
         event.registerBlockEntityRenderer(ZaryaMod.INTERCOM_BE.get(), IntercomRenderer::new);
         event.registerBlockEntityRenderer(ZaryaMod.KEYCARD_AUTH_BE.get(), KeycardAuthRenderer::new);
         event.registerBlockEntityRenderer(ZaryaMod.COMMS_CONSOLE_BE.get(), CommsConsoleRenderer::new);
+        event.registerBlockEntityRenderer(ZaryaMod.SURGERY_CONSOLE_BE.get(), SurgeryConsoleRenderer::new);
     }
 
     @SubscribeEvent

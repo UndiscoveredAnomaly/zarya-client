@@ -1,7 +1,6 @@
 package dev.mirny.zarya.client;
 
 import dev.mirny.zarya.block.MassCoilBE;
-import dev.mirny.zarya.block.MassCoilBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.BlockPos;
@@ -19,7 +18,7 @@ public final class MassCoilEffects {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, MassCoilBE be) {
-        MassLook look = MassLook.now(((MassCoilBlock) state.getBlock()).rail());
+        MassLook look = MassLook.now();
         if (look.sparks() <= 0 && look.fire() <= 0) return;
         Direction[] open = openFaces(level, pos);
         if (open.length == 0) return;

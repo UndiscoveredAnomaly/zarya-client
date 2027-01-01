@@ -596,6 +596,11 @@
       "zarya_ss13:tool/welderdeactivate"
     ]
   },
+  "tool.welder_refill": {
+    "sounds": [
+      "zarya_ss13:tool/refill"
+    ]
+  },
   "tool.drill_use": {
     "sounds": [
       "zarya_ss13:tool/drill_use"
@@ -623,14 +628,26 @@
   },
   "sfx.doorjack_spark": {
     "sounds": [
-      { "name": "zarya_ss13:door/doorjack_spark_1", "attenuation_distance": 4 },
-      { "name": "zarya_ss13:door/doorjack_spark_2", "attenuation_distance": 4 },
-      { "name": "zarya_ss13:door/doorjack_spark_3", "attenuation_distance": 4 }
+      {
+        "name": "zarya_ss13:door/doorjack_spark_1",
+        "attenuation_distance": 4
+      },
+      {
+        "name": "zarya_ss13:door/doorjack_spark_2",
+        "attenuation_distance": 4
+      },
+      {
+        "name": "zarya_ss13:door/doorjack_spark_3",
+        "attenuation_distance": 4
+      }
     ]
   },
   "sfx.doorjack_alert": {
     "sounds": [
-      { "name": "zarya_ss13:door/doorjack_alert", "attenuation_distance": 6 }
+      {
+        "name": "zarya_ss13:door/doorjack_alert",
+        "attenuation_distance": 6
+      }
     ]
   },
   "tool.sparks": {
@@ -661,6 +678,158 @@
   "sfx.neck_twist": {
     "sounds": [
       "zarya_ss13:grab/grab"
+    ]
+  },
+  "sfx.chem_click": {
+    "sounds": [
+      "zarya_ss13:chem/click"
+    ]
+  },
+  "sfx.chem_bubbles": {
+    "sounds": [
+      "zarya_ss13:chem/bubbles"
+    ]
+  },
+  "sfx.chem_bubbles_warning": {
+    "sounds": [
+      "zarya_ss13:chem/bubbles_warning"
+    ]
+  },
+  "sfx.explosion_near": {
+    "sounds": [
+      "zarya_ss13:explosion/near1",
+      "zarya_ss13:explosion/near2",
+      "zarya_ss13:explosion/near3",
+      "zarya_ss13:explosion/creak1",
+      "zarya_ss13:explosion/creak2"
+    ]
+  },
+  "sfx.explosion_far": {
+    "sounds": [
+      {
+        "name": "zarya_ss13:explosion/far",
+        "weight": 3
+      },
+      "zarya_ss13:explosion/distant"
+    ]
+  },
+  "sfx.explosion_creak": {
+    "sounds": [
+      "zarya_ss13:explosion/creak1",
+      "zarya_ss13:explosion/creak2"
+    ]
+  },
+  "sfx.explosion_distant": {
+    "sounds": [
+      "zarya_ss13:explosion/distant"
+    ]
+  },
+  "sfx.explosion_hull_creak": {
+    "sounds": [
+      "zarya_ss13:explosion/hull_creak1",
+      "zarya_ss13:explosion/hull_creak2",
+      "zarya_ss13:explosion/hull_creak3"
+    ]
+  },
+  "sfx.chem_shockwave": {
+    "sounds": [
+      "zarya_ss13:chem/shockwave"
+    ]
+  },
+  "sfx.chem_hypospray": {
+    "sounds": [
+      "zarya_ss13:chem/hypospray"
+    ]
+  },
+  "sfx.chem_hypo_spray_1": {
+    "sounds": [
+      "zarya_ss13:chem/hypo_spray_1"
+    ]
+  },
+  "sfx.chem_hypo_spray_2": {
+    "sounds": [
+      "zarya_ss13:chem/hypo_spray_2"
+    ]
+  },
+  "sfx.chem_hypo_spray_long": {
+    "sounds": [
+      "zarya_ss13:chem/hypo_spray_long"
+    ]
+  },
+  "sfx.chem_hypo_load": {
+    "sounds": [
+      "zarya_ss13:chem/hypo_load"
+    ]
+  },
+  "sfx.chem_hypo_unload": {
+    "sounds": [
+      "zarya_ss13:chem/hypo_unload"
+    ]
+  },
+  "sfx.chem_beaker_place": {
+    "sounds": [
+      "zarya_ss13:chem/beaker_place"
+    ]
+  },
+  "sfx.chem_beaker_pickup": {
+    "sounds": [
+      "zarya_ss13:chem/beaker_pickup"
+    ]
+  },
+  "sfx.chem_pill_bottle_open": {
+    "sounds": [
+      "zarya_ss13:chem/pill_bottle_open"
+    ]
+  },
+  "sfx.chem_pill_bottle_pickup": {
+    "sounds": [
+      "zarya_ss13:chem/pill_bottle_pickup"
+    ]
+  },
+  "sfx.chem_pill_bottle_place": {
+    "sounds": [
+      "zarya_ss13:chem/pill_bottle_place"
+    ]
+  },
+  "sfx.chem_drink": {
+    "sounds": [
+      "zarya_ss13:chem/drink"
+    ]
+  },
+  "sfx.cryo_hiss": {
+    "sounds": [
+      "zarya_ss13:cryo/hiss"
+    ]
+  },
+  "sfx.morgue_beep": {
+    "sounds": [
+      "zarya_ss13:medical/morgue_beep"
+    ]
+  },
+  "sfx.morgue_latch": {
+    "sounds": [
+      "zarya_ss13:medical/morgue_latch"
+    ]
+  },
+  "sfx.morgue_roll": {
+    "sounds": [
+      "zarya_ss13:medical/morgue_roll"
+    ]
+  },
+  "sfx.stasis_on": {
+    "sounds": [
+      "zarya_ss13:medical/stasis_on"
+    ]
+  },
+  "sfx.stasis_off": {
+    "sounds": [
+      "zarya_ss13:medical/stasis_off"
+    ]
+  },
+  "sfx.sizzle": {
+    "sounds": [
+      "zarya_ss13:medical/sizzle1",
+      "zarya_ss13:medical/sizzle2"
     ]
   },
   "sfx.neck_snap": {
@@ -755,6 +924,460 @@
   "nuke.countdown": {
     "sounds": [
       "zarya_ss13:nuke/delta_countdown"
+    ]
+  },
+  "thermite.splash": {
+    "sounds": [
+      "zarya_ss13:thermite/slosh"
+    ]
+  },
+  "thermite.ignite": {
+    "sounds": [
+      "zarya_ss13:thermite/fire_puff",
+      "zarya_ss13:thermite/jet_ignite"
+    ]
+  },
+  "thermite.crackle1": {
+    "sounds": [
+      "zarya_ss13:thermite/fireclip1"
+    ]
+  },
+  "thermite.crackle2": {
+    "sounds": [
+      "zarya_ss13:thermite/fireclip2"
+    ]
+  },
+  "thermite.crackle3": {
+    "sounds": [
+      "zarya_ss13:thermite/fireclip3"
+    ]
+  },
+  "thermite.sparks1": {
+    "sounds": [
+      "zarya_ss13:thermite/sparks1"
+    ]
+  },
+  "thermite.sparks2": {
+    "sounds": [
+      "zarya_ss13:thermite/sparks2"
+    ]
+  },
+  "thermite.sparks3": {
+    "sounds": [
+      "zarya_ss13:thermite/sparks3"
+    ]
+  },
+  "thermite.hiss": {
+    "sounds": [
+      "zarya_ss13:thermite/hiss"
+    ]
+  },
+  "polish.splat": {
+    "sounds": [
+      "zarya_ss13:polish/splat1"
+    ]
+  },
+  "polish.mop": {
+    "sounds": [
+      "zarya_ss13:polish/mop1"
+    ]
+  },
+  "hallucination.vent": {
+    "sounds": [
+      "zarya_ss13:hallucination/vent"
+    ]
+  },
+  "hallucination.behind": {
+    "sounds": [
+      "zarya_ss13:hallucination/behind1",
+      "zarya_ss13:hallucination/behind2"
+    ]
+  },
+  "hallucination.laughter": {
+    "sounds": [
+      "zarya_ss13:hallucination/laughter1",
+      "zarya_ss13:hallucination/laughter2",
+      "zarya_ss13:hallucination/laughter3"
+    ]
+  },
+  "hallucination.skitter": {
+    "sounds": [
+      "zarya_ss13:hallucination/skitter"
+    ]
+  },
+  "hallucination.reality": {
+    "sounds": [
+      "zarya_ss13:hallucination/reality"
+    ]
+  },
+  "polish.cough_male": {
+    "sounds": [
+      "zarya_ss13:polish/cough_male1",
+      "zarya_ss13:polish/cough_male2",
+      "zarya_ss13:polish/cough_male3",
+      "zarya_ss13:polish/cough_male4",
+      "zarya_ss13:polish/cough_male5",
+      "zarya_ss13:polish/cough_male6"
+    ]
+  },
+  "polish.sneeze_male": {
+    "sounds": [
+      "zarya_ss13:polish/sneeze_male1"
+    ]
+  },
+  "polish.gasp_male": {
+    "sounds": [
+      "zarya_ss13:polish/gasp_male1",
+      "zarya_ss13:polish/gasp_male2"
+    ]
+  },
+  "polish.scream_male": {
+    "sounds": [
+      "zarya_ss13:polish/scream_male1",
+      "zarya_ss13:polish/scream_male2",
+      "zarya_ss13:polish/scream_male3",
+      "zarya_ss13:polish/scream_male4",
+      "zarya_ss13:polish/scream_male5",
+      "zarya_ss13:polish/scream_male6"
+    ]
+  },
+  "polish.cough_female": {
+    "sounds": [
+      "zarya_ss13:polish/cough_female1",
+      "zarya_ss13:polish/cough_female2",
+      "zarya_ss13:polish/cough_female3",
+      "zarya_ss13:polish/cough_female4",
+      "zarya_ss13:polish/cough_female5",
+      "zarya_ss13:polish/cough_female6"
+    ]
+  },
+  "polish.sneeze_female": {
+    "sounds": [
+      "zarya_ss13:polish/sneeze_female1"
+    ]
+  },
+  "polish.gasp_female": {
+    "sounds": [
+      "zarya_ss13:polish/gasp_female1",
+      "zarya_ss13:polish/gasp_female2",
+      "zarya_ss13:polish/gasp_female3"
+    ]
+  },
+  "polish.scream_female": {
+    "sounds": [
+      "zarya_ss13:polish/scream_female1",
+      "zarya_ss13:polish/scream_female2",
+      "zarya_ss13:polish/scream_female3",
+      "zarya_ss13:polish/scream_female4",
+      "zarya_ss13:polish/scream_female5"
+    ]
+  },
+  "melee.punch": {
+    "sounds": [
+      "zarya_ss13:melee/punch1",
+      "zarya_ss13:melee/punch2",
+      "zarya_ss13:melee/punch3",
+      "zarya_ss13:melee/punch4"
+    ]
+  },
+  "melee.blunt": {
+    "sounds": [
+      "zarya_ss13:melee/genhit1",
+      "zarya_ss13:melee/genhit2",
+      "zarya_ss13:melee/genhit3"
+    ]
+  },
+  "melee.slice": {
+    "sounds": [
+      "zarya_ss13:melee/bladeslice"
+    ]
+  },
+  "melee.snip": {
+    "sounds": [
+      "zarya_ss13:melee/wirecutter"
+    ]
+  },
+  "melee.saw": {
+    "sounds": [
+      "zarya_ss13:melee/circsawhit"
+    ]
+  },
+  "melee.drill": {
+    "sounds": [
+      "zarya_ss13:melee/drill_hit"
+    ]
+  },
+  "melee.welder": {
+    "sounds": [
+      "zarya_ss13:melee/welder"
+    ]
+  },
+  "wound.cut_moderate": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/blood1"
+    ]
+  },
+  "wound.cut_severe": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/blood2"
+    ]
+  },
+  "wound.cut_critical": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/blood3"
+    ]
+  },
+  "wound.puncture_moderate": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/pierce1"
+    ]
+  },
+  "wound.puncture_severe": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/pierce2"
+    ]
+  },
+  "wound.puncture_critical": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/pierce3"
+    ]
+  },
+  "wound.bone_moderate": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/crack1"
+    ]
+  },
+  "wound.bone_severe": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/crack1"
+    ]
+  },
+  "wound.bone_critical": {
+    "sounds": [
+      "zarya_ss13:medical/wounds/crack2"
+    ]
+  },
+  "wound.burn_moderate": {
+    "sounds": [
+      "zarya_ss13:medical/sizzle1"
+    ]
+  },
+  "wound.burn_severe": {
+    "sounds": [
+      "zarya_ss13:medical/sizzle1"
+    ]
+  },
+  "wound.burn_critical": {
+    "sounds": [
+      "zarya_ss13:medical/sizzle2"
+    ]
+  },
+  "sfx.defib_charge": {
+    "sounds": [
+      "zarya_ss13:medical/defib/charge"
+    ]
+  },
+  "sfx.defib_zap": {
+    "sounds": [
+      "zarya_ss13:medical/defib/zap"
+    ]
+  },
+  "sfx.defib_success": {
+    "sounds": [
+      "zarya_ss13:medical/defib/success"
+    ]
+  },
+  "sfx.defib_failed": {
+    "sounds": [
+      "zarya_ss13:medical/defib/failed"
+    ]
+  },
+  "sfx.defib_bodyfall": {
+    "sounds": [
+      "zarya_ss13:medical/defib/bodyfall1",
+      "zarya_ss13:medical/defib/bodyfall2",
+      "zarya_ss13:medical/defib/bodyfall3",
+      "zarya_ss13:medical/defib/bodyfall4"
+    ]
+  },
+  "sfx.surgery_click": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/click"
+    ]
+  },
+  "sfx.surgery_tap": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/tap"
+    ]
+  },
+  "sfx.surgery_scalpel1": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/scalpel1"
+    ]
+  },
+  "sfx.surgery_scalpel2": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/scalpel2"
+    ]
+  },
+  "sfx.surgery_retractor1": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/retractor1"
+    ]
+  },
+  "sfx.surgery_retractor2": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/retractor2"
+    ]
+  },
+  "sfx.surgery_hemostat1": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/hemostat1"
+    ]
+  },
+  "sfx.surgery_saw": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/saw"
+    ]
+  },
+  "sfx.surgery_organ1": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/organ1"
+    ]
+  },
+  "sfx.surgery_organ2": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/organ2"
+    ]
+  },
+  "sfx.surgery_cautery1": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/cautery1"
+    ]
+  },
+  "sfx.surgery_cautery2": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/cautery2"
+    ]
+  },
+  "sfx.surgery_soggy": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/soggy"
+    ]
+  },
+  "sfx.surgery_tape": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/tape"
+    ]
+  },
+  "sfx.surgery_filter": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/filter"
+    ]
+  },
+  "sfx.surgery_ping": {
+    "sounds": [
+      "zarya_ss13:medical/surgery/ping"
+    ]
+  },
+  "annunciator.low": {
+    "sounds": [
+      {
+        "name": "zarya:annun_low",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.moderate": {
+    "sounds": [
+      {
+        "name": "zarya:annun_moderate",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.high": {
+    "sounds": [
+      {
+        "name": "zarya:annun_high",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.critical": {
+    "sounds": [
+      {
+        "name": "zarya:annun_critical",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.electrical": {
+    "sounds": [
+      {
+        "name": "zarya:annun_electrical",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.pump": {
+    "sounds": [
+      {
+        "name": "zarya:annun_pump",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.transformer": {
+    "sounds": [
+      {
+        "name": "zarya:annun_transformer",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.mrsa": {
+    "sounds": [
+      {
+        "name": "zarya:annun_mrsa",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.mass_trip": {
+    "sounds": [
+      {
+        "name": "zarya:annun_mass_trip",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "annunciator.reactor_trip": {
+    "sounds": [
+      {
+        "name": "zarya:annun_reactor_trip",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "control.breaker": {
+    "sounds": [
+      "zarya:control_breaker"
+    ]
+  },
+  "control.toggle": {
+    "sounds": [
+      "zarya:control_toggle"
+    ]
+  },
+  "control.dial": {
+    "sounds": [
+      "zarya:control_dial"
+    ]
+  },
+  "control.button": {
+    "sounds": [
+      "zarya:control_button"
     ]
   }
 }

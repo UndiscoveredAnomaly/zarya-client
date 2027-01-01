@@ -41,6 +41,7 @@ public final class CharacterScreen extends Screen {
     private Field focus = Field.NONE;
     private int loadedActive = -2;
     private String model = "";
+    private boolean feminine;
     private String clicked;
     private String beforeClick;
     private int slotScroll;
@@ -48,7 +49,7 @@ public final class CharacterScreen extends Screen {
     private long armedAt = -1;
     private String message = "";
 
-    private Box nameBox, ageBox, pronounsBox, descBox, editorBox, jobsBox, deleteBox, backBox, slotsBox, modelsBox;
+    private Box nameBox, ageBox, pronounsBox, voiceBox, descBox, editorBox, jobsBox, deleteBox, backBox, slotsBox, modelsBox;
 
     public CharacterScreen(Screen parent) {
         super(Component.literal("Character"));
@@ -90,12 +91,14 @@ public final class CharacterScreen extends Screen {
                 pronouns.set(p.pronouns());
                 description.set(p.description());
                 model = p.model();
+                feminine = p.feminine();
             } else {
                 name.clear();
                 age.set("30");
                 pronouns.clear();
                 description.clear();
                 model = "";
+                feminine = false;
             }
             clicked = null;
             ModelClient.pick(model, false);
@@ -144,7 +147,7 @@ public final class CharacterScreen extends Screen {
             a = p.age();
         }
         PacketDistributor.sendToServer(new CharacterActionPayload(CharacterActionPayload.Action.SAVE, p.active(), name.text(), a,
-                pronouns.text(), description.text(), model));
+                pronouns.text(), description.text(), model, feminine));
     }
 
     private void select(int slot) {
@@ -163,7 +166,8 @@ public final class CharacterScreen extends Screen {
         nameBox = new Box(Math.round(392 * s), Math.round(262 * s), Math.round(420 * s), Math.round(80 * s));
         ageBox = new Box(Math.round(392 * s), Math.round(352 * s), Math.round(190 * s), Math.round(80 * s));
         pronounsBox = new Box(Math.round(612 * s), Math.round(352 * s), Math.round(200 * s), Math.round(80 * s));
-        descBox = new Box(Math.round(392 * s), Math.round(456 * s), Math.round(420 * s), Math.round(480 * s));
+        voiceBox = new Box(Math.round(392 * s), Math.round(442 * s), Math.round(420 * s), Math.round(80 * s));
+        descBox = new Box(Math.round(392 * s), Math.round(546 * s), Math.round(420 * s), Math.round(390 * s));
         modelsBox = new Box(Math.round(1312 * s), Math.round(306 * s), Math.round(560 * s), Math.round(40 * s) * MODEL_ROWS);
         editorBox = new Box(Math.round(1312 * s), Math.round(526 * s), Math.round(560 * s), Math.round(50 * s));
         jobsBox = new Box(Math.round(1312 * s), Math.round(660 * s), Math.round(560 * s), Math.round(58 * s));
@@ -211,7 +215,13 @@ public final class CharacterScreen extends Screen {
         else if (pronounsBox.has(mx, my)) setFocus(Field.PRONOUNS);
         else if (descBox.has(mx, my)) setFocus(Field.DESCRIPTION);
         else setFocus(Field.NONE);
-        if (modelsBox.has(mx, my)) {
+        if (voiceBox.has(mx, my)) {
+            boolean wanted = mx >= voiceBox.x() + voiceBox.w() / 2.0;
+            if (wanted != feminine) {
+                feminine = wanted;
+                commit();
+            }
+        } else if (modelsBox.has(mx, my)) {
             List<String> choices = ModelClientCommands.choices();
             int row = (int) ((my - modelsBox.y()) / (modelsBox.h() / MODEL_ROWS)) + modelScroll;
             if (row >= 0 && row < choices.size()) {
@@ -387,6 +397,7 @@ public final class CharacterScreen extends Screen {
         field(g, s, nameBox, "NAME", name, Field.NAME, on);
         field(g, s, ageBox, "AGE", age, Field.AGE, on);
         field(g, s, pronounsBox, "PRONOUNS", pronouns, Field.PRONOUNS, on);
+        drawVoice(g, s, on);
         Box d = descBox;
         g.fill(d.x(), d.y(), d.x() + d.w(), d.y() + d.h(), 0x8C030509);
         int c = focus == Field.DESCRIPTION ? 0x90FFFFFF : 0x38FFFFFF;
@@ -424,6 +435,21 @@ public final class CharacterScreen extends Screen {
             g.fill(cx, li * step - 1, cx + 1, li * step + 10, 0xFFFFFFFF);
         }
         g.pose().popPose();
+    }
+
+    private void drawVoice(GuiGraphics g, float s, boolean on) {
+        Box b = voiceBox;
+        MenuText.draw(g, "VOICE", b.x() + 4 * s, b.y() + 14 * s, 12 * s, 0.22f, on ? GREY : DIM);
+        int half = b.w() / 2;
+        int gap = Math.round(10 * s);
+        int line = b.y() + Math.round(70 * s);
+        for (int i = 0; i < 2; i++) {
+            int x = b.x() + i * (half + gap);
+            int w = half - gap;
+            boolean chosen = on && feminine == (i == 1);
+            MenuText.draw(g, i == 0 ? "MASCULINE" : "FEMININE", x + 4 * s, b.y() + 52 * s, 18 * s, 0.15f, !on ? DIM : chosen ? 0xFFFFFFFF : GREY);
+            g.fill(x, line - (chosen ? 1 : 0), x + w, line + 1, chosen ? 0xFFFFFFFF : 0x4DFFFFFF);
+        }
     }
 
     private List<int[]> wrap(String text, int maxPx) {

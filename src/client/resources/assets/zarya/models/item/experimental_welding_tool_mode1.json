@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "zarya:item/experimental_welding_tool",
   "textures": {
-    "layer0": "zarya_ss13:item/tool/experimental_welder_lit"
+    "layer0": "zarya_ss13:item/tool/experimental_welder",
+    "layer1": "zarya_ss13:item/tool/experimental_welder_flame"
   }
 }

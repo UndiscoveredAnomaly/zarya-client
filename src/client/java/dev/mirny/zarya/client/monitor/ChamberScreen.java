@@ -85,7 +85,7 @@ final class ChamberScreen {
                 : new Op.F("INTEGRITY  ZI-104", Op.pct(s.integrity()), "%", ic == RED ? 2 : ic == AMBER ? 1 : 0);
         Op.F fuel = new Op.F("FUEL  LI-201", Op.pct(s.fuel()), "%", s.fuel() < 20 ? 1 : 0);
         Op.F output = new Op.F("OUTPUT  JI-202", MonitorScreens.num(s.powerMw()), "MW", 0);
-        Op.F overclock = new Op.F("OVERCLOCK  SC-203", Op.pct(s.overclock()), "%", 0);
+        Op.F lasers = new Op.F("LASERS  XC-121", Op.pct(s.laserPercent()), "%", 0);
         Op.F doseF = new Op.F("DOSE  RE-905", String.format(Locale.ROOT, "%.1f", dose), "uSv/H",
                 state == ScreenLogic.ChamberState.SAFE_TO_ENTER ? 0 : state == ScreenLogic.ChamberState.SUIT_REQUIRED ? 1 : 2);
         boolean footer = h >= 500;
@@ -101,7 +101,7 @@ final class ChamberScreen {
             float px = Op.fit(c, banner, 130, w - 90);
             Op.tc(c, banner, w / 2, y + bh / 2 + px * 0.36F, px, bannerColor);
             Op.grid(c, 14, y + bh + 10, w - 28, y1 - y - bh - 10,
-                    new Op.F[]{temp, fuel, pressure, output, stress, overclock, integrity, doseF}, 4, 14, 30);
+                    new Op.F[]{temp, fuel, pressure, output, stress, lasers, integrity, doseF}, 4, 14, 30);
             return;
         }
         int cut = banner.lastIndexOf(' ');

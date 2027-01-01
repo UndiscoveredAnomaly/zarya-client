@@ -16,7 +16,7 @@ public final class ScreenLogic {
         CLOSED, INBOUND, BOARDING, DOORS_CLOSING, DEPARTED, ARRIVED
     }
 
-    public record Weather(double tempC, double windMs, int windDir, double visibilityKm, double dose) {
+    public record Weather(double tempC, double windMs, int windDir, double visibilityKm, double pressureKpa) {
         private static final String[] COMPASS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
         public String windDirName() {
@@ -82,13 +82,13 @@ public final class ScreenLogic {
     }
 
     public static Weather weather(float time) {
-        double temp = -18 + 6 * Math.sin(time / 900.0) + 2 * Math.sin(time / 137.0 + 0.7);
-        double wind = clamp(9 + 6 * Math.sin(time / 420.0 + 1.3) + 2 * Math.sin(time / 97.0), 0.4, 32);
+        double temp = 487 + 2.5 * Math.sin(time / 900.0) + 0.6 * Math.sin(time / 137.0 + 0.7);
+        double wind = clamp(1.6 + 0.9 * Math.sin(time / 420.0 + 1.3) + 0.3 * Math.sin(time / 97.0), 0.2, 3);
         double bearing = 0.5 + 0.5 * Math.sin(time / 730.0 + 0.4);
         int dir = (int) Math.floor(bearing * 8) % 8;
-        double visibility = clamp(6 + 5 * Math.sin(time / 600.0 + 2), 0.4, 20);
-        double dose = clamp(0.12 + 0.04 * Math.sin(time / 700.0), 0.04, 0.24);
-        return new Weather(temp, wind, dir, visibility, dose);
+        double visibility = 2.4 + 0.8 * Math.sin(time / 600.0 + 2);
+        double pressure = 12_000 + 35 * Math.sin(time / 1100.0) + 8 * Math.sin(time / 160.0);
+        return new Weather(temp, wind, dir, visibility, pressure);
     }
 
     public static int noticeIndex(float time, int count) {

@@ -3,6 +3,7 @@ package dev.mirny.zarya.common;
 import dev.mirny.zarya.entity.SleeperEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,6 +17,10 @@ public final class Holding {
     public static boolean canHold(Entity target) {
         return target instanceof LivingEntity living && living.isAlive() && !living.isSpectator() && !(target instanceof ArmorStand) && !(target instanceof SleeperEntity)
                 && target.getBbHeight() < 2.4F && target.getBbWidth() < 1.2F && target.getPassengers().isEmpty();
+    }
+
+    public static boolean byNeck(Entity rider) {
+        return rider instanceof LivingEntity && !(rider instanceof SleeperEntity) && rider.getPose() != Pose.SLEEPING && rider.getPose() != Pose.SWIMMING;
     }
 
     public static Vec3 at(Entity holder, Entity held, int ticks, int breakTicks) {

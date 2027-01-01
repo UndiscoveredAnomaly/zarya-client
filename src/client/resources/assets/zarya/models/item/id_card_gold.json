@@ -17,119 +17,113 @@
       "predicate": {
         "zarya:trim": 3
       },
-      "model": "zarya:item/id_card_gold/head_reactor_operations"
+      "model": "zarya:item/id_card_gold/chief_engineer"
     },
     {
       "predicate": {
         "zarya:trim": 4
       },
-      "model": "zarya:item/id_card_gold/chief_engineer"
+      "model": "zarya:item/id_card_gold/head_security"
     },
     {
       "predicate": {
         "zarya:trim": 5
       },
-      "model": "zarya:item/id_card_gold/head_security"
+      "model": "zarya:item/id_card_gold/research_director"
     },
     {
       "predicate": {
         "zarya:trim": 6
       },
-      "model": "zarya:item/id_card_gold/research_director"
+      "model": "zarya:item/id_card_gold/chief_medical_officer"
     },
     {
       "predicate": {
         "zarya:trim": 7
       },
-      "model": "zarya:item/id_card_gold/chief_medical_officer"
+      "model": "zarya:item/id_card_gold/requisitions_lead"
     },
     {
       "predicate": {
         "zarya:trim": 8
       },
-      "model": "zarya:item/id_card_gold/requisitions_lead"
+      "model": "zarya:item/id_card_gold/reactor_operator"
     },
     {
       "predicate": {
         "zarya:trim": 9
       },
-      "model": "zarya:item/id_card_gold/reactor_technician"
+      "model": "zarya:item/id_card_gold/engineer"
     },
     {
       "predicate": {
         "zarya:trim": 10
       },
-      "model": "zarya:item/id_card_gold/reactor_operator"
+      "model": "zarya:item/id_card_gold/technical_assistant"
     },
     {
       "predicate": {
         "zarya:trim": 11
       },
-      "model": "zarya:item/id_card_gold/engineer"
+      "model": "zarya:item/id_card_gold/scientist"
     },
     {
       "predicate": {
         "zarya:trim": 12
       },
-      "model": "zarya:item/id_card_gold/technical_assistant"
+      "model": "zarya:item/id_card_gold/intern"
     },
     {
       "predicate": {
         "zarya:trim": 13
       },
-      "model": "zarya:item/id_card_gold/scientist"
+      "model": "zarya:item/id_card_gold/security_officer"
     },
     {
       "predicate": {
         "zarya:trim": 14
       },
-      "model": "zarya:item/id_card_gold/intern"
+      "model": "zarya:item/id_card_gold/security_cadet"
     },
     {
       "predicate": {
         "zarya:trim": 15
       },
-      "model": "zarya:item/id_card_gold/security_officer"
+      "model": "zarya:item/id_card_gold/medical_doctor"
     },
     {
       "predicate": {
         "zarya:trim": 16
       },
-      "model": "zarya:item/id_card_gold/security_cadet"
+      "model": "zarya:item/id_card_gold/chemist"
     },
     {
       "predicate": {
         "zarya:trim": 17
       },
-      "model": "zarya:item/id_card_gold/medical_doctor"
+      "model": "zarya:item/id_card_gold/medical_resident"
     },
     {
       "predicate": {
         "zarya:trim": 18
       },
-      "model": "zarya:item/id_card_gold/medical_resident"
+      "model": "zarya:item/id_card_gold/requisitions_technician"
     },
     {
       "predicate": {
         "zarya:trim": 19
       },
-      "model": "zarya:item/id_card_gold/requisitions_technician"
+      "model": "zarya:item/id_card_gold/facility_technician"
     },
     {
       "predicate": {
         "zarya:trim": 20
       },
-      "model": "zarya:item/id_card_gold/facility_technician"
-    },
-    {
-      "predicate": {
-        "zarya:trim": 21
-      },
       "model": "zarya:item/id_card_gold/mess_technician"
     },
     {
       "predicate": {
-        "zarya:trim": 22
+        "zarya:trim": 21
       },
       "model": "zarya:item/id_card_gold/janitorial"
     }

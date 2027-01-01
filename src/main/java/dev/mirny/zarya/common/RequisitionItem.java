@@ -16,7 +16,12 @@ public enum RequisitionItem {
     TURBOCHARGERS("Turbocharger", "TURBO", 1, 1400),
     FUSES("Comms Server Fuse", "FUSE", 4, 400),
     CABLE_COILS("Cable Coil", "CABLE", 8, 400),
-    READER_BOARDS("Reader Board", "RDR BOARD", 2, 400);
+    READER_BOARDS("Reader Board", "RDR BOARD", 2, 400),
+    CHEM_P("Chemical Canister (P)", "CHEM P", 9, 450),
+    CHEM_S("Chemical Canister (S)", "CHEM S", 8, 400),
+    CHEM_D("Chemical Canister (D)", "CHEM D", 8, 400),
+    CHEM_SUPPLIES("Chemistry Supplies", "CHEM SUPPLIES", 1, 350),
+    MEDICAL_SUPPLIES("Medical Supplies", "MED SUPPLIES", 1, 450);
 
     public final String name;
     public final String shortName;

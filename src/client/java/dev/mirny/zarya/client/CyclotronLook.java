@@ -14,7 +14,7 @@ public final class CyclotronLook {
     }
 
     public static double fraction(double dose) {
-        return Math.max(0, Math.min(1, dose / CyclotronParts.DOSE_LIMIT));
+        return Math.max(0, Math.min(1, dose / CyclotronParts.GEIGER_FULL));
     }
 
     public static int level(double dose) {

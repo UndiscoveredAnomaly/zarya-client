@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zarya_ss13:item/medical/laser_scalpel_mode1"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        80.0,
+        -90.0,
+        0.0
+      ],
+      "translation": [
+        0.0,
+        2.07,
+        3.39
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        80.0,
+        90.0,
+        -0.0
+      ],
+      "translation": [
+        0.0,
+        2.07,
+        3.39
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        110.0,
+        -90.0,
+        0.0
+      ],
+      "translation": [
+        1.13,
+        2.39,
+        3.37
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        110.0,
+        90.0,
+        -0.0
+      ],
+      "translation": [
+        1.13,
+        2.39,
+        3.37
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

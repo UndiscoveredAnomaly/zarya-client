@@ -42,6 +42,16 @@ public final class ModSounds {
         return ALERTS.get(code);
     }
 
+    static {
+        for (String name : java.util.List.of("drink", "click", "bubbles", "bubbles_warning", "shockwave", "hypospray", "hypo_spray_1", "hypo_spray_2", "hypo_spray_long", "hypo_load", "hypo_unload", "beaker_place", "beaker_pickup", "pill_bottle_open", "pill_bottle_pickup", "pill_bottle_place")) sound("sfx.chem_" + name);
+    }
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> EXPLOSION_NEAR = sound("sfx.explosion_near");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EXPLOSION_FAR = sound("sfx.explosion_far");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EXPLOSION_CREAK = sound("sfx.explosion_creak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EXPLOSION_DISTANT = sound("sfx.explosion_distant");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EXPLOSION_HULL_CREAK = sound("sfx.explosion_hull_creak");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> TARTARUS_SEAL_MOVE = sound("sfx.tartarus_seal_move");
     public static final DeferredHolder<SoundEvent, SoundEvent> TARTARUS_SEAL_ALARM = sound("sfx.tartarus_seal_alarm");
 
@@ -149,6 +159,64 @@ public final class ModSounds {
         return java.util.Collections.unmodifiableMap(files);
     }
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUNCH = sound("melee.punch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLUNT_HIT = sound("melee.blunt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLICE = sound("melee.slice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNIP = sound("melee.snip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SAW = sound("melee.saw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRILL_HIT = sound("melee.drill");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WELDER_HIT = sound("melee.welder");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPLAT = sound("polish.splat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOP = sound("polish.mop");
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> WOUND_CUT = wounds("cut");
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> WOUND_PUNCTURE = wounds("puncture");
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> WOUND_BONE = wounds("bone");
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> WOUND_BURN = wounds("burn");
+    public static final Voiced COUGH = voiced("cough");
+    public static final Voiced SNEEZE = voiced("sneeze");
+    public static final Voiced GASP = voiced("gasp");
+    public static final Voiced SCREAM = voiced("scream");
+
+    public record Voiced(DeferredHolder<SoundEvent, SoundEvent> male, DeferredHolder<SoundEvent, SoundEvent> female) {
+    }
+
+    private static java.util.List<DeferredHolder<SoundEvent, SoundEvent>> wounds(String kind) {
+        return java.util.List.of(sound("wound." + kind + "_moderate"), sound("wound." + kind + "_severe"), sound("wound." + kind + "_critical"));
+    }
+
+    private static Voiced voiced(String name) {
+        return new Voiced(sound("polish." + name + "_male"), sound("polish." + name + "_female"));
+    }
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> HALLUCINATION_VENT = sound("hallucination.vent");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HALLUCINATION_BEHIND = sound("hallucination.behind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HALLUCINATION_LAUGHTER = sound("hallucination.laughter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HALLUCINATION_SKITTER = sound("hallucination.skitter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HALLUCINATION_REALITY = sound("hallucination.reality");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> THERMITE_SPLASH = sound("thermite.splash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> THERMITE_IGNITE = sound("thermite.ignite");
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> THERMITE_CRACKLE =
+            java.util.List.of(sound("thermite.crackle1"), sound("thermite.crackle2"), sound("thermite.crackle3"));
+    public static final int[] THERMITE_CRACKLE_TICKS = {40, 40, 40};
+    public static final java.util.List<DeferredHolder<SoundEvent, SoundEvent>> THERMITE_SPARKS =
+            java.util.List.of(sound("thermite.sparks1"), sound("thermite.sparks2"), sound("thermite.sparks3"));
+    public static final int[] THERMITE_SPARKS_TICKS = {15, 16, 22};
+    public static final DeferredHolder<SoundEvent, SoundEvent> THERMITE_HISS = sound("thermite.hiss");
+
+    public static final java.util.Map<dev.mirny.zarya.common.AlarmSound, DeferredHolder<SoundEvent, SoundEvent>> ANNUNCIATORS =
+            new java.util.EnumMap<>(dev.mirny.zarya.common.AlarmSound.class);
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONTROL_BREAKER = sound("control.breaker");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONTROL_TOGGLE = sound("control.toggle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONTROL_DIAL = sound("control.dial");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CONTROL_BUTTON = sound("control.button");
+
+    static {
+        for (dev.mirny.zarya.common.AlarmSound s : dev.mirny.zarya.common.AlarmSound.values()) {
+            if (s != dev.mirny.zarya.common.AlarmSound.NONE) ANNUNCIATORS.put(s, sound("annunciator." + s.id.substring(6)));
+        }
+    }
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(ZaryaMod.ID, name)));
@@ -172,6 +240,11 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> NECK_THROW = sound("sfx.neck_throw");
     public static final DeferredHolder<SoundEvent, SoundEvent> NECK_TWIST = sound("sfx.neck_twist");
     public static final DeferredHolder<SoundEvent, SoundEvent> NECK_SNAP = sound("sfx.neck_snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEFIB_CHARGE = sound("sfx.defib_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEFIB_ZAP = sound("sfx.defib_zap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEFIB_SUCCESS = sound("sfx.defib_success");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEFIB_FAILED = sound("sfx.defib_failed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEFIB_BODYFALL = sound("sfx.defib_bodyfall");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOORJACK_SPARK = sound("sfx.doorjack_spark");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOORJACK_ALERT = sound("sfx.doorjack_alert");
     public static final DeferredHolder<SoundEvent, SoundEvent> COOLANT_SPRAY = sound("sfx.coolant_spray");
@@ -180,7 +253,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GENERATOR_SHUTDOWN = sound("sfx.generator_shutdown");
 
     static {
-        for (String name : new String[]{"screwdriver", "screwdriver_operating", "wirecutter", "wirecutter_cut", "ratchet_slow", "ratchet_fast", "crowbar", "crowbar_prying", "welder", "welder2", "welder_on", "welder_off", "drill_use", "change_drill", "jaws_cut", "jaws_pry", "change_jaws", "sparks"}) {
+        for (String name : new String[]{"screwdriver", "screwdriver_operating", "wirecutter", "wirecutter_cut", "ratchet_slow", "ratchet_fast", "crowbar", "crowbar_prying", "welder", "welder2", "welder_on", "welder_off", "welder_refill", "drill_use", "change_drill", "jaws_cut", "jaws_pry", "change_jaws", "sparks"}) {
             TOOLS.put(name, sound("tool." + name));
         }
     }
