@@ -83,8 +83,9 @@ public class MrsaRenderer implements BlockEntityRenderer<MrsaBE> {
         java.util.Arrays.fill(tint, 0xFFFFFFFF);
         show[0] = true;
         int argb = look.argb();
+        double fill = ClientState.get().mrsaFill();
         for (int i = 0; i < MrsaStrips.COUNT; i++) {
-            boolean on = look.lit() && MrsaStrips.on(array, i, stripAge);
+            boolean on = look.lit() && MrsaStrips.filled(i, fill) && MrsaStrips.on(array, i, stripAge);
             show(model, show, STRIP_OFF[i], !on);
             int lit = model.part(STRIP_LIT[i]);
             if (lit >= 0) {

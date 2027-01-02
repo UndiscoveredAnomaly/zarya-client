@@ -25,7 +25,7 @@ control	aprm_50	button	deck	21.8600	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_2
 control	aprm_70	button	deck	23.2800	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_70:push:0,-0.12:24.7200,14.4939,4.6427
 control	aprm_80	button	deck	24.7000	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_80:push:0,-0.12:23.3000,14.4939,4.6427
 control	aprm_100	button	deck	26.1200	3.7205	0.6600	0.9000	1.0000	presets_5%_10%_20%_30%_50%_70%_80%_100%/button_100:push:0,-0.12:21.8800,14.4939,4.6427
-control	manual_setpoint	sel3	deck	28.4600	4.7505	1.4000	1.9500	1.0000	sel3_manual_setpoint/knob:turn:45,0,-45:19.5400,14.7117,5.5160
+control	manual_setpoint	sel5	deck	28.4600	4.7505	1.4000	1.9500	1.0000	sel5_manual_setpoint/knob:turn:70,35,0,-35,-70:19.5400,14.7117,5.5160
 control	gst_makeup	toggle	deck	35.1650	6.7940	1.4000	1.9500	1.0000	toggle_gst_makeup/handle:turn:0,90:12.8350,15.2060,7.4988
 lamp	gst_makeup	red	deck	34.1550	35.1250	7.7940	8.0740	0.2400
 lamp	gst_makeup	green	deck	35.2050	36.1750	7.7940	8.0740	0.2400

@@ -21,7 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 final class AnnunciatorSounds {
-    private static final double RANGE = 40;
+    private static final double RANGE = 24;
     private static final Map<BlockPos, Map<AlarmSound, Horn>> PLAYING = new HashMap<>();
     private static final Map<BlockPos, AlarmOrder> ORDER = new HashMap<>();
 

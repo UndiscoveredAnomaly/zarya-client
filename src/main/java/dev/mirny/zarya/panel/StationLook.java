@@ -15,14 +15,13 @@ import java.util.Set;
 import java.util.function.ToDoubleFunction;
 
 public final class StationLook {
-    public static final double PURGE_ACTIVE = 114;
     public static final String PRESET = "aprm_";
     public static final double APRM_ERR = 10_000;
     public static final double ENDLESS = 998;
     private static final double STOPPED = 1;
     private static final String[] MACHINES = {"LP_A", "LP_B", "HP_A", "HP_B", "P_101", "P_102", "P_103", "P_201", "P_202", "P_203"};
     private static final double FLASHES = 3;
-    private static final String[] MODES = {"0 OFFLINE", "1 INJECTION", "2 RAMP UP", "3 RUN"};
+    private static final String[] MODES = {"OFF", "INJ", "HTG", "RUN"};
 
     private StationLook() {
     }
@@ -65,13 +64,12 @@ public final class StationLook {
     }
 
     private static Station.Colour shown(PlantControl c, PlantView v) {
-        if (c == PlantControl.PURGE_A || c == PlantControl.PURGE_B) {
-            double left = v.get(c == PlantControl.PURGE_A ? PlantValue.PURGE_A_LEFT : PlantValue.PURGE_B_LEFT);
-            return left > PURGE_ACTIVE ? Station.Colour.GREEN : left > 0 ? Station.Colour.AMBER : Station.Colour.RED;
-        }
         if (c == PlantControl.ADS_INHIBIT) return v.get(c) == 1 ? Station.Colour.RED : v.get(c) == PlantControl.AUTO_COOLING ? Station.Colour.AMBER : Station.Colour.GREEN;
         int vent = c.ordinal() - PlantControl.VENT_1.ordinal();
-        if (vent >= 0 && vent < 6) return ((int) v.get(PlantValue.VENT_BITS) & 1 << vent) != 0 ? Station.Colour.GREEN : Station.Colour.RED;
+        if (vent >= 0 && vent < 6) {
+            int bits = (int) v.get(PlantValue.VENT_BITS);
+            return (bits & 1 << vent + 6) != 0 ? Station.Colour.GREEN : (bits & 1 << vent) != 0 ? Station.Colour.AMBER : Station.Colour.RED;
+        }
         if (c.kind == PlantControl.Kind.AUTO) {
             return switch (v.get(c)) {
                 case 1 -> Station.Colour.GREEN;

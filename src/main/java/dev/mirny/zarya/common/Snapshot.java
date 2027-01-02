@@ -12,7 +12,7 @@ public record Snapshot(
         int mode, int phase, int meltdown, int outcome,
         double temp, double pressure, double stress, double integrity, double fuel,
         double coolant, double reservoir, double cblPower, double powerMw,
-        double purgeCooldown, double stageTimer,
+        double stageTimer,
         boolean gensOn, boolean powerOn, boolean evacOpen, boolean codeYellow,
         int ventBits, int trippedBits, double[] cbl, double[] cblLevel, double[] pumpLevel, int pumpBits,
         int reservoirBits,
@@ -25,7 +25,7 @@ public record Snapshot(
         int alert, double standDown, double endAge,
         int grid, int gridBits, double demandMw, boolean meetingDemand, double[] genFuel,
         int qpuBits, int qpuSeed, double qpuGlitchAge, double evacDepartAt, boolean evacTransfer,
-        boolean mrsaMusic) {
+        boolean mrsaMusic, double mrsaFill) {
 
     public static final double LASERS_OFF = -25;
 
@@ -39,42 +39,42 @@ public record Snapshot(
     public Snapshot withReadouts(double temp, double pressure, double stress, double integrity, double fuel, double powerMw,
                                  double reservoir, double demandMw, double massStress, double[] genFuel) {
         return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
-                cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                cblPower, powerMw, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
                 ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massOn, massLevel,
                 massStress, cblPurgeBits, cblCooldown, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
-                qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic);
+                qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic, mrsaFill);
     }
 
     public Snapshot withMonitorError(int code) {
         return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
-                cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                cblPower, powerMw, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
                 ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
                 code, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massOn, massLevel,
                 massStress, cblPurgeBits, cblCooldown, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
-                qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic);
+                qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic, mrsaFill);
     }
 
     public Snapshot withQpu(int bits, int seed, double glitch) {
         return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
-                cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                cblPower, powerMw, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
                 ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massOn, massLevel,
                 massStress, cblPurgeBits, cblCooldown, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, bits, seed,
-                glitch, evacDepartAt, evacTransfer, mrsaMusic);
+                glitch, evacDepartAt, evacTransfer, mrsaMusic, mrsaFill);
     }
 
     public Snapshot withMonitorState(int state) {
         return new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity, fuel, coolant, reservoir,
-                cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
+                cblPower, powerMw, stageTimer, gensOn, powerOn, evacOpen, codeYellow,
                 ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, state, bootAge,
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed, massOn, massLevel,
                 massStress, cblPurgeBits, cblCooldown, ports, evacAge, shutdownAge,
                 shutdownResult, alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed,
-                qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic);
+                qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic, mrsaFill);
     }
 
     public QpuHealth qpuHealth(int unit) {
@@ -160,11 +160,6 @@ public record Snapshot(
         return ventSpeed[i] > 0 ? FanState.SLOWING : FanState.OFF;
     }
 
-    public boolean atmosphericPurgeReady() {
-        return powerOn && mode != Mode.OFFLINE.ordinal() && meltdown == Meltdown.NONE.ordinal()
-                && failAge < 0 && purgeCooldown <= 0;
-    }
-
     public boolean genRunning(int i) {
         return (genBits & (1 << i)) != 0;
     }
@@ -241,12 +236,12 @@ public record Snapshot(
 
     public static Snapshot idle() {
         return new Snapshot(0, 0, 0, 0, ReactorTemps.AMBIENT_K, ReactorConstants.SEALED_PRESSURE, 0, 100, 100,
-                0, 50, 0, 0, 0, 0, false, true, false, false, 0b111111, 0, new double[ReactorConstants.CBLS],
+                0, 50, 0, 0, 0, false, true, false, false, 0b111111, 0, new double[ReactorConstants.CBLS],
                 new double[ReactorConstants.CBLS], new double[ReactorConstants.PUMPS], 0b111, 0b111, new double[ReactorConstants.RESERVOIR_PUMPS], MONITORS_OFF, -1, -1, -1, -1, true, -1, 0, new double[ReactorConstants.GENERATORS],
                 new double[ReactorConstants.VENTS], true, 0,
                 0, 0, new double[ReactorConstants.CBLS],
                 idlePorts(), -1, -1, 0, AlertCode.GREEN.ordinal(), -1, -1,
-                Grid.EXTERNAL.ordinal(), 1 << Grid.EXTERNAL.ordinal(), 0, false, filled(ReactorConstants.GENERATORS, 1), 0, 0, -1, EvacScript.IDLE_DEPART_AT, false, false);
+                Grid.EXTERNAL.ordinal(), 1 << Grid.EXTERNAL.ordinal(), 0, false, filled(ReactorConstants.GENERATORS, 1), 0, 0, -1, EvacScript.IDLE_DEPART_AT, false, false, 1);
     }
 
     private static int[] idlePorts() {

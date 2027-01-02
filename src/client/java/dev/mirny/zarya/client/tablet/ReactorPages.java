@@ -20,9 +20,9 @@ final class ReactorPages {
     private static final int WIDE = 734;
     private static final int SIDE = 758;
     private static final int SIDE_W = 300;
-    private static final String[] MODES = {"0  OFFLINE", "1  INJECTION", "2  RAMP UP", "3  RUN"};
+    private static final String[] MODES = {"OFF", "INJ", "HTG", "RUN"};
     private static final String[] CODES = {"NU", "ND", "EU", "ED", "SU", "SD", "WU", "WD"};
-    private static final String[] SECTORS = {"RESEARCH", "MEDICAL", "RESIDENTIAL", "LOGISTICS", "ENGINEERING", "SERVICE", "ADMINISTRATION"};
+    private static final String[] SECTORS = {"RESEARCH", "MEDICAL", "RESIDENTIAL", "LOGISTICS", "ENGINEERING", "REACTOR OPS", "ADMINISTRATION"};
 
     private ReactorPages() {
     }

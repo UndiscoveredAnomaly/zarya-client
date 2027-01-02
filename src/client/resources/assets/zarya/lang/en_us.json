@@ -14,6 +14,7 @@
   "block.zarya.panel_sync": "Sync Panel",
   "block.zarya.flow_diagram_4x2": "Reactor Flow Diagram (4x2)",
   "block.zarya.flow_diagram_3x2": "Reactor Flow Diagram (3x2)",
+  "block.zarya.eop_board_3x2": "Emergency Operating Procedure (3x2)",
   "block.zarya.panel_mainframe_processing": "Mainframe Processing Control Panel",
   "block.zarya.panel_mainframe_storage": "Mainframe Storage Control Panel",
   "block.zarya.panel_cyclotron": "Cyclotron Control Panel",
@@ -740,8 +741,8 @@
   "block.zarya.signal_logistics_power_off": "Signal: Logistics Power Off",
   "block.zarya.signal_engineering_power_on": "Signal: Engineering Power On",
   "block.zarya.signal_engineering_power_off": "Signal: Engineering Power Off",
-  "block.zarya.signal_service_power_on": "Signal: Service Power On",
-  "block.zarya.signal_service_power_off": "Signal: Service Power Off",
+  "block.zarya.signal_service_power_on": "Signal: Reactor Ops Power On",
+  "block.zarya.signal_service_power_off": "Signal: Reactor Ops Power Off",
   "block.zarya.signal_administration_power_on": "Signal: Administration Power On",
   "block.zarya.signal_administration_power_off": "Signal: Administration Power Off"
 }

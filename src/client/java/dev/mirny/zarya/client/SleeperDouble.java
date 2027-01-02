@@ -18,6 +18,11 @@ final class SleeperDouble extends RemotePlayer {
     }
 
     @Override
+    public boolean isSpectator() {
+        return false;
+    }
+
+    @Override
     public boolean isInvisibleTo(Player viewer) {
         return true;
     }

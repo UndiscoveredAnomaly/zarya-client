@@ -36,6 +36,11 @@ public final class MrsaStrips {
     private MrsaStrips() {
     }
 
+    public static boolean filled(int strip, double fill) {
+        int pairs = (int) Math.floor(fill * COUNT / 2 + 1e-6);
+        return Math.abs(2 * strip - (COUNT - 1)) < 2 * pairs;
+    }
+
     public static double death(int array, int strip) {
         return DEATH[array][strip];
     }

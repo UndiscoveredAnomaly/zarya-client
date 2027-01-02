@@ -32,7 +32,8 @@ lower_injector	Lower injector switch	This injector feeds fuel into the core from
 lower_feed	Lower injector feed	This dial controls how much fuel the lower injector feeds.
 lower_up	Lower column out	This button moves the lower column away from the core.
 lower_down	Lower column in	This button moves the lower column closer to the core.
-constriction	Constriction	This dial controls how tightly the core is squeezed together.
+mrsa_coils	MRSA coils	This dial powers the coils that squeeze the core together.
+mrsa_trim	MRSA trim	This dial makes fine changes to the constriction.
 core_auto	Core autocontrol	This system automatically controls the constriction.
 lasers	Laser switch	This switch turns on the lasers that power the core.
 laser_power	Laser power	This dial controls the power of the lasers. More laser power makes more reactor power.
@@ -71,9 +72,7 @@ vent_4	Exhaust vent 4	This valve sends plasma around the MASS to lower the chamb
 vent_5	Exhaust vent 5	This valve sends plasma around the MASS to lower the chamber pressure.
 vent_6	Exhaust vent 6	This valve sends plasma around the MASS to lower the chamber pressure.
 ads_arm_a	ADS arm A	This button arms the ADS inhibit switch. Both arm buttons must be pushed.
-purge_a	Atmospheric purge A	This purge quickly dumps chamber gas into the gas storage tank.
 ads_arm_b	ADS arm B	This button arms the ADS inhibit switch. Both arm buttons must be pushed.
-purge_b	Atmospheric purge B	This purge quickly dumps chamber gas into the gas storage tank.
 ads_inhibit	ADS inhibit	This switch stops the ADS from opening and closing the exhaust vents.
 chamber_auto	Chamber autocontrol	This system automatically controls the chamber pressure. It only works in mode 3.
 lp_a_starter	LP compressor A starter	This compressor moves gas from the receiver into the drum.
@@ -123,7 +122,6 @@ cooler_fans	Cooler fans switch	These fans cool the salt on the surface.
 fan_speed	Cooler fan speed	This dial controls the speed of the cooler fans.
 turbine_start	Emergency turbine starter	This turbine runs on chamber gas. It keeps the gas and salt moving when there is no power.
 turbine_inlet	Emergency turbine inlet valve	This valve allows chamber gas to flow into the emergency turbine.
-turbine_speed	Emergency turbine speed	This dial controls the speed of the emergency turbine.
 vent_chamber	Chamber vent	This valve dumps the chamber into the gas storage tank in an emergency.
 flood_a_starter	Flood pump A starter	This pump floods the chamber with nitrogen to put the core out.
 flood_a_inlet	Flood pump A inlet valve	This valve allows nitrogen to flow into flood pump A.
@@ -145,7 +143,7 @@ breaker_52f3	Breaker 52F3	This breaker connects the Medical department to the Fa
 breaker_52f4	Breaker 52F4	This breaker connects the Residential department to the Facility Bus.
 breaker_52f5	Breaker 52F5	This breaker connects the Logistics department to the Facility Bus.
 breaker_52f6	Breaker 52F6	This breaker connects the Engineering department to the Facility Bus.
-breaker_52f7	Breaker 52F7	This breaker connects the Service department to the Facility Bus.
+breaker_52f7	Breaker 52F7	This breaker connects the Reactor Ops department to the Facility Bus.
 breaker_52f8	Breaker 52F8	This breaker connects the Administration department to the Facility Bus.
 start_circuit	Start circuit breaker	This breaker powers the generator start circuit. The generators cannot start without it.
 mass_auto	MASS autocontrol	This system automatically warms up the MASS and brings it up to 50 Hz. It also controls the cooling and magnet current.
@@ -176,7 +174,6 @@ CHAMBER_KPA	Chamber pressure	This shows the gas pressure inside the reactor cham
 PLASMA_K	Plasma temperature	This shows the temperature of the plasma around the core. It should stay near 4,000 K.
 STRESS	MRSA stress	This shows the strain on the Magnetic Restriction Shielding Array, which holds the core in place. The reactor trips at 75%.
 INTEGRITY	MRSA integrity	This shows the condition of the Magnetic Restriction Shielding Array. The reactor melts down at 20%.
-PURGE_READY	Purge ready	This shows how close the next atmospheric purge is to being ready.
 MASS_GAS	Gas to MASS	This shows how much plasma flows from the chamber into the MASS.
 MASS_INTAKE	MASS intake setting	This shows how far the MASS intake is set to open.
 COMP_GAS	Gas to chamber	This shows how much gas the HP compressors move from the drum back into the chamber.
@@ -212,7 +209,6 @@ HEAT_OUT	Heat to surface	This shows how much heat the coolers release on the sur
 FAN	Cooler fan speed	This shows the speed of the cooler fans. SET means they are stopped.
 TURBINE	Emergency turbine speed	This shows the speed of the emergency turbine.
 TURBINE_VALVE	Emergency turbine inlet	This shows how far the emergency turbine inlet valve is open.
-SET_TURBINE	Emergency turbine setting	This shows the speed the emergency turbine is set to.
 NITROGEN	Nitrogen level	This shows how much nitrogen is left for the flood pumps.
 FLOOD_A	Flood pump A speed	This shows the speed of flood pump A.
 FLOOD_B	Flood pump B speed	This shows the speed of flood pump B.
@@ -238,5 +234,6 @@ FEED_UPPER	Upper feed	This shows how much fuel the upper injector is set to feed
 FEED_LOWER	Lower feed	This shows how much fuel the lower injector is set to feed.
 INJECTOR_FUEL	Injector fuel left	This shows how much fuel the injectors have left.
 CONSTRICTION	Constriction	This shows how tightly the core is squeezed together.
-BALANCE	Balance	This shows if the constriction is right for the core. It should stay at 0. Turn constriction up when it is below 0.
+CONSTRICTION_KN	Constriction	This shows the constriction in finer steps.
+BALANCE	Balance	This shows if the constriction is right for the core. It should stay at 0. Turn the coils or trim up when it is below 0.
 BREAKER_SETS	Breakers closed	This shows how many laser breaker sets are closed. All 8 are needed for the lasers.

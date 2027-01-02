@@ -1010,6 +1010,9 @@ public class ZaryaMod {
     public static final DeferredBlock<dev.mirny.zarya.block.FlowDiagramBlock> FLOW_DIAGRAM_3X2 =
             BLOCKS.registerBlock("flow_diagram_3x2", props -> new dev.mirny.zarya.block.FlowDiagramBlock(props, 3), plate());
     public static final DeferredItem<BlockItem> FLOW_DIAGRAM_3X2_ITEM = ITEMS.registerSimpleBlockItem(FLOW_DIAGRAM_3X2);
+    public static final DeferredBlock<dev.mirny.zarya.block.FlowDiagramBlock> EOP_BOARD_3X2 =
+            BLOCKS.registerBlock("eop_board_3x2", props -> new dev.mirny.zarya.block.FlowDiagramBlock(props, 3), plate());
+    public static final DeferredItem<BlockItem> EOP_BOARD_3X2_ITEM = ITEMS.registerSimpleBlockItem(EOP_BOARD_3X2);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConsoleBE>> CONSOLE_BE =
             BLOCK_ENTITIES.register("console", () -> BlockEntityType.Builder.of(ConsoleBE::new,
@@ -1138,6 +1141,7 @@ public class ZaryaMod {
                         output.accept(STATUS_SCREEN_ITEM.get());
                         output.accept(FLOW_DIAGRAM_4X2_ITEM.get());
                         output.accept(FLOW_DIAGRAM_3X2_ITEM.get());
+                        output.accept(EOP_BOARD_3X2_ITEM.get());
                     })
                     .build());
 

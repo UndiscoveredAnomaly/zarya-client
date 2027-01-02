@@ -32,7 +32,6 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         buf.writeDouble(s.reservoir());
         buf.writeDouble(s.cblPower());
         buf.writeDouble(s.powerMw());
-        buf.writeDouble(s.purgeCooldown());
         buf.writeDouble(s.stageTimer());
         buf.writeBoolean(s.gensOn());
         buf.writeBoolean(s.powerOn());
@@ -79,6 +78,7 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         buf.writeDouble(s.evacDepartAt());
         buf.writeBoolean(s.evacTransfer());
         buf.writeBoolean(s.mrsaMusic());
+        buf.writeDouble(s.mrsaFill());
     }
 
     private static SnapshotPayload read(FriendlyByteBuf buf) {
@@ -95,7 +95,6 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         double reservoir = buf.readDouble();
         double cblPower = buf.readDouble();
         double powerMw = buf.readDouble();
-        double purgeCooldown = buf.readDouble();
         double stageTimer = buf.readDouble();
         boolean gensOn = buf.readBoolean();
         boolean powerOn = buf.readBoolean();
@@ -151,12 +150,13 @@ public record SnapshotPayload(Snapshot snapshot) implements CustomPacketPayload 
         double evacDepartAt = buf.readDouble();
         boolean evacTransfer = buf.readBoolean();
         boolean mrsaMusic = buf.readBoolean();
+        double mrsaFill = buf.readDouble();
         return new SnapshotPayload(new Snapshot(mode, phase, meltdown, outcome, temp, pressure, stress, integrity,
-                fuel, coolant, reservoir, cblPower, powerMw, purgeCooldown, stageTimer, gensOn, powerOn, evacOpen,
+                fuel, coolant, reservoir, cblPower, powerMw, stageTimer, gensOn, powerOn, evacOpen,
                 codeYellow, ventBits, trippedBits, cbl, cblLevel, pumpLevel, pumpBits, reservoirBits, reservoirSpeed, monitorState, bootAge,
                 monitorError, failAge, bsodAge, rcmsLinked, purgeAge, genBits, genSpeed, ventSpeed,
                 massOn, massLevel, massStress, cblPurgeBits, cblCooldown, ports, evacAge, shutdownAge, shutdownResult,
-                alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed, qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic));
+                alert, standDown, endAge, grid, gridBits, demandMw, meetingDemand, genFuel, qpuBits, qpuSeed, qpuGlitchAge, evacDepartAt, evacTransfer, mrsaMusic, mrsaFill));
     }
 
     @Override

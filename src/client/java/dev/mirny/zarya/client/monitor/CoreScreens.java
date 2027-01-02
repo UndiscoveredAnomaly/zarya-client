@@ -14,8 +14,8 @@ import dev.mirny.zarya.common.TripCause;
 import java.util.Locale;
 
 final class CoreScreens {
-    static final String[] MODES = {"0  OFFLINE", "1  INJECTION", "2  RAMP UP", "3  RUN"};
-    static final String[] DEPARTMENTS = {"RESEARCH", "MEDICAL", "RESIDENTIAL", "LOGISTICS", "ENGINEERING", "SERVICE", "ADMIN."};
+    static final String[] MODES = {"OFF", "INJ", "HTG", "RUN"};
+    static final String[] DEPARTMENTS = {"RESEARCH", "MEDICAL", "RESIDENTIAL", "LOGISTICS", "ENGINEERING", "REACTOR OPS", "ADMIN."};
     private static final String[] PAGES = {"REACTOR", "LASERS", "GAS AND COOLANT", "PROTECTION", "GRID AND MASS"};
     private static final String[] TITLES = {"MAIN REACTOR", "COMBUSTION LASERS 1-8", "GAS AND COOLANT", "PROTECTION", "GRID AND MASS"};
     private static final double APRM_TOP = 150;
@@ -224,10 +224,10 @@ final class CoreScreens {
         Op.row(c, l, 452, 300, "MODE", MODES[1], Op.FV, 28);
         side(c, l, 466, gap("UPPER GAP  ZI-107", v.get(PlantValue.GAP_UPPER), lit));
         side(c, l, 590, gap("LOWER GAP  ZI-108", v.get(PlantValue.GAP_LOWER), lit));
-        double hold = v.get(PlantValue.CONSTRICTION) / 100;
+        double hold = v.get(PlantValue.CONSTRICTION) / CoreNeeds.MN;
         double need = CoreNeeds.constriction(v.get(PlantValue.CORE_GAS));
         double off = hold / need - 1;
-        side(c, r, 62, new Op.F("CONSTRICTION  SC-109", Op.pct(hold * 100), "%", lit ? over(Math.abs(off), 0.1, 0.2) : 0));
+        side(c, r, 62, new Op.F("CONSTRICTION  SC-109", fmt("%.0f", v.get(PlantValue.CONSTRICTION)), "MN", lit ? over(Math.abs(off), 0.1, 0.2) : 0));
         bar(c, r, 176, 300, 24, hold, 30, Op.WATER, need * 0.9, need * 1.1);
         String core = !lit ? "---" : off < -0.1 ? "LO" : off > 0.1 ? "HI" : "NORMAL";
         Op.row(c, r, 236, 300, "BALANCE", core, !lit ? Op.DIM2 : Math.abs(off) <= 0.1 ? Op.OK : Op.WARN, 28);

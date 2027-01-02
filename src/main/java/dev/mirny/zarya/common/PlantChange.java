@@ -39,7 +39,7 @@ public record PlantChange(boolean full, int[] at, float[] values, int[] controlA
     }
 
     private static boolean differs(float a, float b) {
-        return Math.abs(a - b) > CLOSE * Math.max(0.01, Math.abs(a));
+        return a != b && (a == 0 || b == 0 || Math.abs(a - b) > CLOSE * Math.max(0.01, Math.abs(a)));
     }
 
     public PlantView onto(PlantView base) {

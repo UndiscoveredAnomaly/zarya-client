@@ -209,8 +209,6 @@ public class StatusScreenRenderer implements BlockEntityRenderer<StatusScreenBE>
 
         p.text(font, "GRID " + (s.powerOn() ? "OK" : "FAIL"), 196, 242, 1F, s.powerOn() ? GREEN : RED);
         p.text(font, "GEN " + (s.gensOn() ? "ON" : "OFF"), 262, 242, 1F, s.gensOn() ? AMBER : GREY);
-        String purge = s.purgeCooldown() > 0 ? "PURGE " + (int) Math.ceil(s.purgeCooldown()) + "s" : "PURGE READY";
-        p.text(font, purge, 316, 242, 1F, s.purgeCooldown() > 0 ? AMBER : GREEN);
     }
 
     private static int phaseColor(Phase p) {

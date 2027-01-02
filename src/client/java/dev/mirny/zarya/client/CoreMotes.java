@@ -23,6 +23,7 @@ final class CoreMotes {
     private static final double NEAR_GONE = 1.5;
     private static final double INFALL_SECONDS = 20;
     private static final double INFALL_TURN = 3.2;
+    private static final double INFALL_HIDES_BY = 0.02;
 
     float[] xyz = new float[MAX_TOTAL * 4 * 3];
     int[] argb = new int[MAX_TOTAL * 4];
@@ -42,7 +43,7 @@ final class CoreMotes {
     static double[] at(Params p, int i, double time) {
         double near = p.ballRadius + 1.5;
         double far = Math.max(near + 1, p.radius);
-        double r = Math.cbrt(near * near * near + (far * far * far - near * near * near) * CoreMesh.hash(i, 1));
+        double r = home(near, far, i);
         double y = 2 * CoreMesh.hash(i, 2) - 1;
         double phi = 2 * Math.PI * CoreMesh.hash(i, 3);
         double flat = Math.sqrt(1 - y * y);
@@ -50,7 +51,9 @@ final class CoreMotes {
         double hy = r * y * 0.8;
         double hz = r * flat * Math.sin(phi);
 
-        double swirl = 0.025 * (1.2 - Math.min(1, r / far)) * time;
+        double still = CoreSettings.DEFAULT_RADIUS + 1.5;
+        double stillFar = Math.max(still + 1, p.radius);
+        double swirl = 0.025 * (1.2 - Math.min(1, home(still, stillFar, i) / stillFar)) * time;
         double cs = Math.cos(swirl);
         double sn = Math.sin(swirl);
         double sx = hx * cs - hz * sn;
@@ -78,9 +81,13 @@ final class CoreMotes {
             x = p.cx + (dx * tc - dz * ts) * keep;
             z = p.cz + (dx * ts + dz * tc) * keep;
             yy = p.cy + dy * keep;
-            edge *= 1 - p.infall * (1 - smooth(0, 0.1, s) * (1 - smooth(0.85, 1, s)));
+            edge *= 1 - smooth(0, INFALL_HIDES_BY, p.infall) * (1 - smooth(0, 0.1, s) * (1 - smooth(0.85, 1, s)));
         }
         return new double[]{x, yy, z, twinkle * edge};
+    }
+
+    private static double home(double near, double far, int i) {
+        return Math.cbrt(near * near * near + (far * far * far - near * near * near) * CoreMesh.hash(i, 1));
     }
 
     private void mote(Params p, int i) {

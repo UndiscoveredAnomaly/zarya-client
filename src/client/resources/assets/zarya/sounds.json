@@ -1284,7 +1284,7 @@
     "sounds": [
       {
         "name": "zarya:annun_low",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1292,7 +1292,7 @@
     "sounds": [
       {
         "name": "zarya:annun_moderate",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1300,7 +1300,7 @@
     "sounds": [
       {
         "name": "zarya:annun_high",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1308,7 +1308,7 @@
     "sounds": [
       {
         "name": "zarya:annun_critical",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1316,7 +1316,7 @@
     "sounds": [
       {
         "name": "zarya:annun_electrical",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1324,7 +1324,7 @@
     "sounds": [
       {
         "name": "zarya:annun_pump",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1332,7 +1332,7 @@
     "sounds": [
       {
         "name": "zarya:annun_transformer",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1340,7 +1340,7 @@
     "sounds": [
       {
         "name": "zarya:annun_mrsa",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1348,7 +1348,7 @@
     "sounds": [
       {
         "name": "zarya:annun_mass_trip",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },
@@ -1356,7 +1356,7 @@
     "sounds": [
       {
         "name": "zarya:annun_reactor_trip",
-        "attenuation_distance": 32
+        "attenuation_distance": 16
       }
     ]
   },

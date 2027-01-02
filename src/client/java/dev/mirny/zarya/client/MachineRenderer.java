@@ -101,11 +101,13 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
         Labels.draw(kind.model, "static", pose.last(), buffers, light(level, anchor, shape, quarter, "static"));
         if (detail) OrganModels.draw(be, pose, buffers, light(level, anchor, shape, quarter, "static"), step);
         boolean nuke = kind == MachineKind.SELF_DESTRUCT;
-        for (int p = 0; p < model.partNames.length; p++) {
-            String part = model.partNames[p];
-            if (p == glass || part.equals("static") || be.hidden(part) || part.startsWith("light_") && !be.open(part) || kind == MachineKind.MORGUE_DRAWER && shut(be, level, part) || !detail && !door(part) && !part.equals("status_light")
-                    || covered(be, kind, part) || nuke && NukeRender.hidden(part)) continue;
-            draw(be, model, p, pose, buffers, light(level, anchor, shape, quarter, part), channel, module);
+        for (int pass = 0; pass < 2; pass++) {
+            for (int p = 0; p < model.partNames.length; p++) {
+                String part = model.partNames[p];
+                if (liquid(part) != (pass == 0) || p == glass || part.equals("static") || be.hidden(part) || part.startsWith("light_") && !be.open(part) || kind == MachineKind.MORGUE_DRAWER && shut(be, level, part) || !detail && !door(part) && !part.equals("status_light")
+                        || covered(be, kind, part) || nuke && NukeRender.hidden(part)) continue;
+                draw(be, model, p, pose, buffers, light(level, anchor, shape, quarter, part), channel, module);
+            }
         }
         if (nuke && detail) NukeRender.screen(pose, buffers);
         if (glass >= 0 && !be.hidden(pane)) {
@@ -113,6 +115,14 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
         }
         if (distance <= ChemDisplays.RANGE) ChemDisplays.draw(be, pose, buffers);
         pose.popPose();
+    }
+
+    private static boolean vessel(String part) {
+        return part.startsWith("beaker_") || part.startsWith("vial");
+    }
+
+    private static boolean liquid(String part) {
+        return vessel(part) && part.endsWith("_liquid");
     }
 
     private static boolean shut(MachineBE be, Level level, String part) {
@@ -168,8 +178,8 @@ public class MachineRenderer implements BlockEntityRenderer<MachineBE> {
         else if (part.startsWith("fan_")) swing(pose, pivot, be.spin);
         else if (part.equals("disk_latch_left") && be.open(part)) pose.translate(LATCH_TRAVEL, 0, 0);
         else if (part.equals("disk_latch_right") && be.open(part)) pose.translate(-LATCH_TRAVEL, 0, 0);
-        boolean vessel = part.startsWith("beaker_") || part.startsWith("vial");
-        if (vessel && part.endsWith("_liquid")) {
+        boolean vessel = vessel(part);
+        if (liquid(part)) {
             boolean vat = be.kind() == MachineKind.ORGAN_GROWER;
             float tall = Math.max(0.02F, be.liquid() * (vat ? 1 : LIQUID_FULL));
             pose.translate(0, pivot[1], 0);
